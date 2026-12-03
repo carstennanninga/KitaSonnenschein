@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1160" viewBox="0 0 680 1160" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="680" height="1160" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#000"/></marker></defs>
+<text x="175" y="30" text-anchor="middle" font-size="14" font-weight="bold">Ayleen</text>
+<text x="505" y="30" text-anchor="middle" font-size="14" font-weight="bold">Carsten</text>
+<path d="M300 132 V156 H175 V178" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M175 262 V308" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M270 221 H340 V351 H408" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M175 392 V438" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M175 522 V568" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M110 652 V828" fill="none" stroke="#000" stroke-width="1" marker-end="url(#a)"/>
+<path d="M380 132 V156 H505 V178" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M505 262 V308" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M505 392 V438" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M505 522 V568" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M505 652 V698" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M505 782 V806 H175 V828" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M220 871 H243" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M435 871 H458" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="245" y="50" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M245 76H435M245 106H435M308.3 50V76M371.7 50V76M308.3 106V132M371.7 106V132" fill="none" stroke="#000"/>
+<text x="276.7" y="63" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="340.0" y="63" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="403.3" y="63" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="340.0" y="91" text-anchor="middle" dominant-baseline="central" font-size="14">1/2 Kick-off</text>
+<text x="276.7" y="119" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="340.0" y="119" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="403.3" y="119" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<rect x="80" y="180" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M80 206H270M80 236H270M143.3 180V206M206.7 180V206M143.3 236V262M206.7 236V262" fill="none" stroke="#000"/>
+<text x="111.7" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="175.0" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">0,5</text>
+<text x="238.3" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">1,25</text>
+<text x="175.0" y="221" text-anchor="middle" dominant-baseline="central" font-size="14">5 Testfälle</text>
+<text x="111.7" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">1,25</text>
+<text x="175.0" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">0,5</text>
+<text x="238.3" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">1,75</text>
+<rect x="410" y="180" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M410 206H600M410 236H600M473.3 180V206M536.7 180V206M473.3 236V262M536.7 236V262" fill="none" stroke="#000"/>
+<text x="441.7" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="505.0" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">1,0</text>
+<text x="568.3" y="193" text-anchor="middle" dominant-baseline="central" font-size="12">1,75</text>
+<text x="505.0" y="221" text-anchor="middle" dominant-baseline="central" font-size="14">7 Technik &amp; Setup</text>
+<text x="441.7" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="505.0" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="568.3" y="249" text-anchor="middle" dominant-baseline="central" font-size="12">1,75</text>
+<rect x="80" y="310" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M80 336H270M80 366H270M143.3 310V336M206.7 310V336M143.3 366V392M206.7 366V392" fill="none" stroke="#000"/>
+<text x="111.7" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">1,25</text>
+<text x="175.0" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">1,0</text>
+<text x="238.3" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">2,25</text>
+<text x="175.0" y="351" text-anchor="middle" dominant-baseline="central" font-size="14">3 Anforderungen</text>
+<text x="111.7" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">3,5</text>
+<text x="175.0" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">2,25</text>
+<text x="238.3" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">4,5</text>
+<rect x="410" y="310" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M410 336H600M410 366H600M473.3 310V336M536.7 310V336M473.3 366V392M536.7 366V392" fill="none" stroke="#000"/>
+<text x="441.7" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">1,75</text>
+<text x="505.0" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="568.3" y="323" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<text x="505.0" y="351" text-anchor="middle" dominant-baseline="central" font-size="14">6 UI/UX-Entwurf</text>
+<text x="441.7" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">1,75</text>
+<text x="505.0" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="568.3" y="379" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<rect x="80" y="440" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M80 466H270M80 496H270M143.3 440V466M206.7 440V466M143.3 496V522M206.7 496V522" fill="none" stroke="#000"/>
+<text x="111.7" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">2,25</text>
+<text x="175.0" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">0,25</text>
+<text x="238.3" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<text x="175.0" y="481" text-anchor="middle" dominant-baseline="central" font-size="14">4 Annahmen</text>
+<text x="111.7" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">4,5</text>
+<text x="175.0" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">2,25</text>
+<text x="238.3" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<rect x="410" y="440" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M410 466H600M410 496H600M473.3 440V466M536.7 440V466M473.3 496V522M536.7 496V522" fill="none" stroke="#000"/>
+<text x="441.7" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<text x="505.0" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">1,25</text>
+<text x="568.3" y="453" text-anchor="middle" dominant-baseline="central" font-size="12">3,75</text>
+<text x="505.0" y="481" text-anchor="middle" dominant-baseline="central" font-size="14">8 Rechenkern</text>
+<text x="441.7" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<text x="505.0" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="568.3" y="509" text-anchor="middle" dominant-baseline="central" font-size="12">3,75</text>
+<rect x="80" y="570" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M80 596H270M80 626H270M143.3 570V596M206.7 570V596M143.3 626V652M206.7 626V652" fill="none" stroke="#000"/>
+<text x="111.7" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">2,5</text>
+<text x="175.0" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="238.3" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">3,25</text>
+<text x="175.0" y="611" text-anchor="middle" dominant-baseline="central" font-size="14">12a Drehbuch</text>
+<text x="111.7" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<text x="175.0" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">2,25</text>
+<text x="238.3" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">5,5</text>
+<rect x="410" y="570" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M410 596H600M410 626H600M473.3 570V596M536.7 570V596M473.3 626V652M536.7 626V652" fill="none" stroke="#000"/>
+<text x="441.7" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">3,75</text>
+<text x="505.0" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">1,0</text>
+<text x="568.3" y="583" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<text x="505.0" y="611" text-anchor="middle" dominant-baseline="central" font-size="14">9 Oberfläche MA</text>
+<text x="441.7" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">3,75</text>
+<text x="505.0" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="568.3" y="639" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<rect x="410" y="700" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M410 726H600M410 756H600M473.3 700V726M536.7 700V726M473.3 756V782M536.7 756V782" fill="none" stroke="#000"/>
+<text x="441.7" y="713" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<text x="505.0" y="713" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="568.3" y="713" text-anchor="middle" dominant-baseline="central" font-size="12">5,5</text>
+<text x="505.0" y="741" text-anchor="middle" dominant-baseline="central" font-size="14">10 Bereich Leitung</text>
+<text x="441.7" y="769" text-anchor="middle" dominant-baseline="central" font-size="12">4,75</text>
+<text x="505.0" y="769" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="568.3" y="769" text-anchor="middle" dominant-baseline="central" font-size="12">5,5</text>
+<rect x="30" y="830" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M30 856H220M30 886H220M93.3 830V856M156.7 830V856M93.3 886V912M156.7 886V912" fill="none" stroke="#000"/>
+<text x="61.7" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">5,5</text>
+<text x="125.0" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">1,25</text>
+<text x="188.3" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">6,75</text>
+<text x="125.0" y="871" text-anchor="middle" dominant-baseline="central" font-size="14">11 Test &amp; Korrektur</text>
+<text x="61.7" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">5,5</text>
+<text x="125.0" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="188.3" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">6,75</text>
+<rect x="245" y="830" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M245 856H435M245 886H435M308.3 830V856M371.7 830V856M308.3 886V912M371.7 886V912" fill="none" stroke="#000"/>
+<text x="276.7" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">6,75</text>
+<text x="340.0" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="403.3" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">7,5</text>
+<text x="340.0" y="871" text-anchor="middle" dominant-baseline="central" font-size="14">12b Aufnahme &amp; Schnitt</text>
+<text x="276.7" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">6,75</text>
+<text x="340.0" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="403.3" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">7,5</text>
+<rect x="460" y="830" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M460 856H650M460 886H650M523.3 830V856M586.7 830V856M523.3 886V912M586.7 886V912" fill="none" stroke="#000"/>
+<text x="491.7" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">7,5</text>
+<text x="555.0" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">0,75</text>
+<text x="618.3" y="843" text-anchor="middle" dominant-baseline="central" font-size="12">8,25</text>
+<text x="555.0" y="871" text-anchor="middle" dominant-baseline="central" font-size="14">13 Kurzdoku &amp; Abgabe</text>
+<text x="491.7" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">7,5</text>
+<text x="555.0" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">0</text>
+<text x="618.3" y="899" text-anchor="middle" dominant-baseline="central" font-size="12">8,25</text>
+<text x="30" y="955" font-size="14">Legende:</text>
+<rect x="30" y="968" width="190" height="82" fill="#fff" stroke="#000"/>
+<path d="M30 994H220M30 1024H220M93.3 968V994M156.7 968V994M93.3 1024V1050M156.7 1024V1050" fill="none" stroke="#000"/>
+<text x="61.7" y="981" text-anchor="middle" dominant-baseline="central" font-size="12">FAZ</text>
+<text x="125.0" y="981" text-anchor="middle" dominant-baseline="central" font-size="12">Dauer</text>
+<text x="188.3" y="981" text-anchor="middle" dominant-baseline="central" font-size="12">FEZ</text>
+<text x="125.0" y="1009" text-anchor="middle" dominant-baseline="central" font-size="14">Vorgang Beschreibung</text>
+<text x="61.7" y="1037" text-anchor="middle" dominant-baseline="central" font-size="12">SAZ</text>
+<text x="125.0" y="1037" text-anchor="middle" dominant-baseline="central" font-size="12">GP</text>
+<text x="188.3" y="1037" text-anchor="middle" dominant-baseline="central" font-size="12">SEZ</text>
+<text x="30" y="1072" font-size="12">FAZ: Frühester Anfangszeitpunkt</text>
+<text x="30" y="1089" font-size="12">FEZ: Frühester Endzeitpunkt</text>
+<text x="30" y="1106" font-size="12">SAZ: Spätester Anfangszeitpunkt</text>
+<text x="30" y="1123" font-size="12">GP: Gesamtpuffer</text>
+<text x="30" y="1140" font-size="12">SEZ: Spätester Endzeitpunkt</text>
+<path d="M250 990 H290" stroke="#000" stroke-width="3"/><text x="298" y="990" dominant-baseline="central" font-size="12">Kritischer Pfad (8,25 h)</text>
+<text x="250" y="1012" dominant-baseline="central" font-size="12">Zeiten in Stunden ab Projektstart</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2MzUwOTAyYi1iOGEwLTRkYjQtOTQzZi1lNDhmOGFjYzE5NWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKnOjz0OkIfhZoGmIug1zXoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozNGU3NTQ0Zi1lYzZmLTQ1NmQtOWM1NC00NTg2YTRlNGRlNDlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFnqcuVdap8QYym1dKf2L2QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggln4sc1+Yw3SC8Ramf4BqjQxkqGelianObi0V1Kpf7+WkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCFRXFdBbuMIelwSK34pxAMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDhY1+/UPrwkrH/lZ8/wfTBHy5V8g20PpkH5Xn+kWnSPZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTtOZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjYzNTA5MDJiLWI4YTAtNGRiNC05NDNmLWU0OGY4YWNjMTk1Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjBkYjJkZGNlLWY1MmEtNDYzZi1iZjBkLTEwMjYzMjIxZTg3MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCWfixzX5jDdILxFqZ/gGqNDGSoZ6WJqc5uLRXUql/v5aJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggVWPkGJ7J4XTH5sPEuY1GHZNItZHu6vCphok8ufKqroaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggMQM5g2RXV7jssNyd8N/k7q8Geei9afzn0Rf6CdxeoL90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPCiEhIutvY+iX0CqFu89K7Ie53lRjh9oZMqS/v5GnRrlZ8LjC+TFEiG+t0QsLtb69fG2naKYcerHRnptBjgu5U=</c2pa:manifest></metadata></svg>

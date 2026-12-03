@@ -1,0 +1,13 @@
+# Geheimnisse – niemals committen
+.env
+.env.*
+!.env.example
+docs/aufgabe/
+
+# Supabase CLI (lokale Arbeitsdateien)
+supabase/.temp/
+supabase/.branches/
+
+# System / Tools
+.DS_Store
+node_modules/
