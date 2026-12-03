@@ -290,7 +290,10 @@ Zusätzlich angelegt: `docs/KI-Nutzung.md` (Nachweis der KI-Nutzung für die Kur
   - Deploy-Befehl war `npx wrangler deploy` (Standard der Workers-Builds). Fehler: „Could not detect a directory containing static files (e.g. html, css and js)“.
   - Ursache: Im Repo gibt es noch keinen Frontend-Ordner (`web/`). Der Fehler ist erwartet, solange die Oberfläche fehlt.
   - Gewählt: Weg 1, `wrangler.jsonc` im Root mit `assets.directory = "./web"`. Angelegt (nicht committet): `web/index.html` als Platzhalter, `wrangler.jsonc`.
-  - Offen: Commit und Push (nach Freigabe), dann erneuter Deploy in Cloudflare und Prüfung der Live-Adresse.
+  - Commit `640ac93`, Push nach GitHub ✅. Der Cloudflare-Deploy ist laut Carsten (03.12.2026, 14:02) durchgelaufen. Die Build-Ausgabe ist nicht gesichert.
+  - Worker im Dashboard heißt `kitasonnenschein` (Abweichung zum Namen in `wrangler.jsonc`, dort auf `kitasonnenschein` angeglichen, noch nicht committet). workers.dev-URL zunächst deaktiviert, Schalter von Carsten eingeschaltet.
+  - **Live-Prüfung (03.12.2026, 14:14):** `https://kitasonnenschein.carstennanninga.workers.dev/` → HTTP 200, `text/html`, Platzhalterseite ausgeliefert. Vorher (14:13) 404 mit „error code: 1042“, also vermutlich Verbreitungsverzögerung nach dem Einschalten.
+  - Offen: Commit der Namensänderung in `wrangler.jsonc` (und dieses Protokoll), danach Push und erneuter Deploy.
 - **Offen:** Free-Konto ohne Zahlungsmittel (nicht geprüft).
 - **Alternative:** Netlify (Free) wurde nicht geprüft.
 
