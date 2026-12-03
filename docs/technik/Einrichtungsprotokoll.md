@@ -23,6 +23,9 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 8 | | Login (SMTP oder Passwort-Konten) | ⬜ offen |
 | 9 | | Cron-Job gegen Pausieren | ⬜ offen |
 | 10 | 03.12.2026 | Claude-Code-Konfiguration (`.claude/`) für die Arbeit in VS Code | ✅ erledigt |
+| 11 | 03.12.2026 | Frontend-Technologie entschieden (Vanilla JS, ES-Module, kein Build) | ✅ entschieden |
+| 12 | 03.12.2026 | Hosting: Cloudflare-Verbindung zum privaten Repo steht (Klonen erfolgreich); erster Deploy schlug fehl, weil noch kein Frontend-Ordner existiert | 🟡 teilweise |
+| 13 | | Node.js für Rechenkern-Tests prüfen | ⬜ offen |
 
 ---
 
@@ -249,3 +252,48 @@ Für die weitere Umsetzung in VS Code mit Claude Code wurde ein Ordner `.claude/
 | `.claude/commands/*.md` | Befehle `/protokoll`, `/neue-migration`, `/status` |
 
 Zusätzlich angelegt: `docs/KI-Nutzung.md` (Nachweis der KI-Nutzung für die Kurzdoku, Aufgabe 5).
+
+---
+
+## 11 · Entscheidung Frontend-Technologie (03.12.2026)
+
+**Entscheidung:** Vanilla JavaScript mit ES-Modulen, ohne Framework und ohne Build-Schritt. `supabase-js` wird als Datenzugriff eingebunden. Der Rechenkern liegt als reine Funktionen in eigenen Modul-Dateien und wird mit dem Node-Testrunner geprüft.
+
+**Vorgeschlagene Ordnerstruktur (noch nicht angelegt):** `web/` für die Oberfläche, `web/js/rechenkern.js` für die reinen Rechenfunktionen, `web/tests/` für die Tests.
+
+**Begründung:**
+- Zeitbudget: Carsten hat rund 7,25 h Arbeit plus 2,25 h Puffer je Person. Ein Framework mit Build-Schritt würde Einrichtung und Fehlersuche zusätzlich kosten, vor allem bis M1 (nach Std 2) und M2 (nach Std 4).
+- Lehrkraft-Leitsatz „einfache, zuverlässig rechnende Lösung“: weniger bewegliche Teile, weniger Fehlerquellen.
+- Supabase liefert Daten und Rechte (RLS). Ein Framework würde daran nichts ändern.
+- Mobile Bedienung (AP 6) ist mit CSS und großen Schaltflächen ohne Framework machbar. Die Druckansicht läuft über `@media print`.
+- Übergabe an den Träger: Der Code ist ohne Toolchain lesbar und lauffähig.
+- Carsten nutzt React und Svelte bereits viel. Das Framework wurde trotzdem bewusst nicht gewählt, um das Setup-Risiko im Projekt niedrig zu halten.
+
+**Verworfene Optionen:**
+- React + Vite + TypeScript: Setup und Build-Kette zu aufwendig für das Zeitbudget.
+- Svelte oder Vue + Vite: ebenfalls Build-Schritt, geringerer Nutzen gegenüber dem Aufwand.
+- Low-Code (Glide, AppSheet, Softr): Rechenlogik und Rollen mit RLS nicht abbildbar, Free-Limits.
+
+**Konsequenzen:**
+- Zustand (Auswahl Woche, Person) wird von Hand gehalten.
+- Datenstrukturen werden über zentrale Feldnamen und die Rechenkern-Tests abgesichert.
+- `supabase-js` in fester Version einbinden oder lokal ablegen (keine ungeprüfte Versionsänderung über CDN).
+
+**Hosting (Recherche 03.12.2026, Websuche, nicht im Dashboard geprüft):**
+- **GitHub Pages:** Für private Repos ist ein kostenpflichtiger Plan nötig (GitHub Pro oder höher). Laut [GitHub-Planübersicht](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) ist Pages im Free-Konto nur für öffentliche Repos verfügbar. Ausgeschlossen.
+- **Cloudflare Pages (Free):** Laut [Cloudflare-Limits](https://developers.cloudflare.com/pages/platform/limits) 500 Builds pro Monat und 1 gleichzeitiger Build, Build-Timeout 20 min. Die Suche ergab keine Einschränkung für private Repos, bestätigt ist das aber nicht. Die Limits betreffen Builds, die bei dieser App kaum anfallen, weil es keinen Build-Schritt gibt.
+- **Entscheidung:** Cloudflare Pages wird genutzt, das Repo bleibt **privat**. Ein öffentliches Repo wurde geprüft und verworfen: Namen in `.claude/CLAUDE.md`, Commit-E-Mail in der Historie, Ayleens Arbeitsplan-PDF und Interview-Auszüge in der Projektnotiz (Zustimmung und Schulvorgabe nicht geklärt).
+- **Erster Deploy in Cloudflare (03.12.2026, Log laut Carsten eingefügt):**
+  - Verbindung zum privaten Repo: ✅ „Cloning repository…“ erfolgreich.
+  - Deploy-Befehl war `npx wrangler deploy` (Standard der Workers-Builds). Fehler: „Could not detect a directory containing static files (e.g. html, css and js)“.
+  - Ursache: Im Repo gibt es noch keinen Frontend-Ordner (`web/`). Der Fehler ist erwartet, solange die Oberfläche fehlt.
+  - Gewählt: Weg 1, `wrangler.jsonc` im Root mit `assets.directory = "./web"`. Angelegt (nicht committet): `web/index.html` als Platzhalter, `wrangler.jsonc`.
+  - Offen: Commit und Push (nach Freigabe), dann erneuter Deploy in Cloudflare und Prüfung der Live-Adresse.
+- **Offen:** Free-Konto ohne Zahlungsmittel (nicht geprüft).
+- **Alternative:** Netlify (Free) wurde nicht geprüft.
+
+Nach der Einrichtung: Site-URL und Redirect-URLs in den Supabase-Auth-Einstellungen eintragen.
+
+**Offen:** Node.js auf dem Mac ist für die Rechenkern-Tests nötig. Ob es installiert ist, wurde noch nicht geprüft.
+
+**Ergebnis:** Technologie festgelegt, Hosting und Node-Prüfung offen.
