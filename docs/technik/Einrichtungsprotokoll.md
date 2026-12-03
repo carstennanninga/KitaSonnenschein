@@ -26,6 +26,7 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 11 | 03.12.2026 | Frontend-Technologie entschieden (Vanilla JS, ES-Module, kein Build) | ✅ entschieden |
 | 12 | 03.12.2026 | Hosting: Cloudflare-Verbindung zum privaten Repo steht (Klonen erfolgreich); erster Deploy schlug fehl, weil noch kein Frontend-Ordner existiert | 🟡 teilweise |
 | 13 | | Node.js für Rechenkern-Tests prüfen | ⬜ offen |
+| 14 | 03.12.2026 | Git-Push über SSH-Port 443 eingerichtet (Port 22 im Netz blockiert) | ✅ erledigt |
 
 ---
 
@@ -131,6 +132,7 @@ git fetch origin
 | Deploy to production | **aus** |
 | Branching / Preview-Branches | nur Pro-Plan, nicht genutzt |
 
+- **Nachtrag Push-Weg (03.12.2026):** Ein Push per SSH auf Port 22 scheiterte mit Timeout (`ssh: connect to host github.com port 22: Operation timed out`), auch über den Alias `github.com-private`. Der SSH-Test auf `ssh.github.com:443` mit dem vorhandenen Key `~/.ssh/id_ed25519_github_private` war erfolgreich („successfully authenticated“). Bei Carsten ist ein Push per HTTPS einmalig gelungen (`640ac93`). Dauerhaft eingerichtet: Eintrag `github.com-private` in `~/.ssh/config` mit `HostName ssh.github.com` und `Port 443`; `origin` zeigt auf `git@github.com-private:carstennanninga/KitaSonnenschein.git`. Prüfung: `git ls-remote origin main` liefert den aktuellen Stand. Kein neuer Key angelegt, weil der vorhandene bereits funktioniert. (`gh ssh-key` bräuchte den Scope `admin:public_key`, der fehlt.)
 - **Entscheidung:** „Deploy to production“ bleibt **aus**. Migrationen werden ausschließlich per CLI ausgerollt (`supabase db push --remote`, vorher immer `--dry-run`). So gibt es genau einen, kontrollierten und dokumentierten Weg; ein Push auf `main` verändert die Datenbank nicht. Der Push vom 03.12.2026 hat daher nichts ausgerollt.
 
 ## 5 · Supabase CLI initialisieren und Projekt verknüpfen
