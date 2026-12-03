@@ -1,5 +1,5 @@
 -- RLS-Tests mit erfundenen Personen: Lea (Leitung), Tom (Träger), Mia und Ben (Mitarbeitende)
--- Ablauf: 01_supabase_stub.sql -> supabase/migrations/20261203121500_init_schema.sql -> diese Datei
+-- Ablauf: 01_supabase_stub.sql -> Migrationen in supabase/migrations/ (in Reihenfolge) -> diese Datei
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-00000000000b'),('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
 insert into public.mitarbeitende (id, vorname, nachname, rolle) values
  ('00000000-0000-0000-0000-00000000000a','Lea','Leitung','leitung'),
@@ -42,3 +42,6 @@ begin; set local role anon; select count(*) from public.zeiteintraege; rollback;
 begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 update public.zeiteintraege set ende='13:30' where datum='2026-12-01';
 select aktion, alt->>'ende', neu->>'ende' from public.aenderungshistorie where aktion='UPDATE'; commit;
+-- T11 (ab Migration 2) Mia ruft den Rollen-Helfer direkt auf (erwartet: permission denied)
+begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select private.aktuelle_rolle(); rollback;

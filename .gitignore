@@ -11,3 +11,6 @@ supabase/.branches/
 # System / Tools
 .DS_Store
 node_modules/
+
+# Claude Code (persönliche Einstellungen)
+.claude/settings.local.json

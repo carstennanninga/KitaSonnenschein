@@ -18,10 +18,11 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 3 | | Ayleen in Supabase-Organisation einladen | ⬜ offen |
 | 4 | 03.12.2026 | Lokalen Ordner mit GitHub-Repo verbinden | ✅ erledigt |
 | 5 | 03.12.2026 | Supabase CLI initialisieren und Projekt verknüpfen | ✅ erledigt |
-| 6 | 03.12.2026 | Migration in Supabase einspielen und prüfen | 🔄 eingespielt – Dashboard-Prüfung offen |
+| 6 | 03.12.2026 | Migration in Supabase einspielen und prüfen | ✅ erledigt (inkl. Sicherheitsnachbesserung) |
 | 7 | | Erfundene Testnutzer anlegen | ⬜ offen |
 | 8 | | Login (SMTP oder Passwort-Konten) | ⬜ offen |
 | 9 | | Cron-Job gegen Pausieren | ⬜ offen |
+| 10 | 03.12.2026 | Claude-Code-Konfiguration (`.claude/`) für die Arbeit in VS Code | ✅ erledigt |
 
 ---
 
@@ -112,7 +113,22 @@ git init -b main
 git remote add origin git@github.com:carstennanninga/KitaSonnenschein.git
 git fetch origin
 ```
-**Ergebnis:** Repository initialisiert, Branch `main`, Remote `origin` → `git@github.com:carstennanninga/KitaSonnenschein.git` (geprüft in `.git/config`). Noch kein Commit.
+**Ergebnis:** Repository initialisiert, Branch `main`, Remote `origin` → `git@github.com:carstennanninga/KitaSonnenschein.git` (geprüft in `.git/config`; Push läuft über den SSH-Alias `github.com-private` für das private GitHub-Konto).
+- `docs/aufgabe/` (Material der Lehrkraft) per `.gitignore` vom Repo ausgeschlossen.
+
+**Erster Commit (03.12.2026):** `8439d35` „AP 7: Supabase-Setup, initiales Schema mit RLS, Einrichtungsprotokoll“ – 10 Dateien (u. a. Migration, `supabase/config.jsonc`, Protokoll, RLS-Tests, Planung).
+- `git push -u origin main` abgelehnt (non-fast-forward): Das GitHub-Repo enthielt bereits eigene Commits (beim Anlegen erzeugt). → Zusammengeführt mit `git pull --no-rebase origin main --allow-unrelated-histories`: Merge ohne Konflikt, vom Remote kam nur `README.md` (1 Zeile).
+- `git push -u origin main` (03.12.2026): ✅ `97626cb..35426da main -> main`, `main` verfolgt jetzt `origin/main`.
+- GitHub-Integration geprüft (Dashboard → Project Settings → Integrations → GitHub, 03.12.2026):
+
+| Einstellung | Wert |
+|---|---|
+| GitHub repository | carstennanninga/KitaSonnenschein (verbunden) |
+| Working directory | `.` (Repo-Wurzel, enthält `supabase/`) |
+| Deploy to production | **aus** |
+| Branching / Preview-Branches | nur Pro-Plan, nicht genutzt |
+
+- **Entscheidung:** „Deploy to production“ bleibt **aus**. Migrationen werden ausschließlich per CLI ausgerollt (`supabase db push --remote`, vorher immer `--dry-run`). So gibt es genau einen, kontrollierten und dokumentierten Weg; ein Push auf `main` verändert die Datenbank nicht. Der Push vom 03.12.2026 hat daher nichts ausgerollt.
 
 ## 5 · Supabase CLI initialisieren und Projekt verknüpfen
 
@@ -185,4 +201,51 @@ supabase migration list --remote
 ```
 - Bestätigung mit `Y`. Laut Carsten erfolgreich; `migration list` zeigt `20261203121500` lokal und remote. (Terminal-Ausgabe nicht gesichert.)
 
-**6.3 Prüfung im Dashboard** – _offen_: Table Editor (7 Tabellen, RLS aktiv), Security Advisor
+**6.3 Prüfung im Dashboard (03.12.2026)**
+- **Table Editor:** alle 7 Tabellen im Schema `public` vorhanden (`abwesenheiten`, `aenderungshistorie`, `arbeitsvertrag`, `dienstplan`, `feiertage`, `mitarbeitende`, `zeiteintraege`), alle leer. Globus-Symbol = über die Data API erreichbar (durch die `grant`-Befehle). Beispiel `abwesenheiten`: 4 RLS-Policies (lesen, anlegen, ändern, löschen) – entspricht der Migration.
+- **Security Advisor:** 0 Errors, **5 Warnings**, 0 Info.
+
+| Warnung | Funktion | Bewertung | Maßnahme |
+|---|---|---|---|
+| Signed-In Users Can Execute SECURITY DEFINER Function | `public.aktuelle_rolle()` | über `/rest/v1/rpc` aufrufbar; verrät nur die eigene Rolle, trotzdem unnötig offen | in Schema `private`, Aufrufrecht für Nutzer entzogen |
+| … | `public.ist_leitung()` | von RLS-Policies benötigt, aber nicht als API-Endpunkt | in Schema `private` (nicht über Data API veröffentlicht) |
+| … | `public.darf_alle_sehen()` | wie oben | in Schema `private` |
+| Public / Signed-In Users Can Execute SECURITY DEFINER Function (2×) | `public.rls_auto_enable()` | von Supabase für „RLS automatisch aktivieren“ angelegt, nur als Event-Trigger gedacht | Aufrufrecht für `public`, `anon`, `authenticated` entzogen |
+
+**6.4 Migration 2: Sicherheitsnachbesserung (03.12.2026)**
+**Datei:** `supabase/migrations/20261203130000_sicherheit_hilfsfunktionen.sql`
+- Schema `private` angelegt (wird nicht über die Data API veröffentlicht), `usage` nur für `authenticated`.
+- `aktuelle_rolle`, `ist_leitung`, `darf_alle_sehen` per `alter function … set schema private` verschoben. Die RLS-Policies verweisen intern auf die Funktion und zeigen danach automatisch `private.ist_leitung()` bzw. `private.darf_alle_sehen()`.
+- Funktionsrümpfe von `ist_leitung`/`darf_alle_sehen` neu angelegt (sie riefen `public.aktuelle_rolle()` per Namen auf).
+- `aktuelle_rolle()` ist nur noch intern aufrufbar; `ist_leitung()`/`darf_alle_sehen()` nur für `authenticated` (für die Policies nötig).
+- `public.rls_auto_enable()`: Aufrufrecht entzogen (nur wenn vorhanden).
+
+**Lokaler Test (PostgreSQL 16):** Migration 1 + 2 fehlerfrei. Rechte geprüft: `aktuelle_rolle` authenticated ✗ / anon ✗; `ist_leitung`, `darf_alle_sehen` authenticated ✓ / anon ✗; `rls_auto_enable` ✗ / ✗. Alle Tests T1–T10 unverändert bestanden, neu **T11**: direkter Aufruf von `private.aktuelle_rolle()` → ✅ permission denied.
+
+**6.5 Migration 2 einspielen (03.12.2026)**
+```bash
+supabase db push --remote --dry-run
+supabase db push --remote
+```
+- Laut Carsten erfolgreich eingespielt. (Terminal-Ausgabe nicht gesichert.)
+- **Security Advisor → Refresh:** ✅ alle 5 Warnungen verschwunden.
+
+**Ergebnis Schritt 6:** Datenbankschema mit RLS liegt in Supabase (Migrationen `20261203121500_init_schema` und `20261203130000_sicherheit_hilfsfunktionen`), Security Advisor ohne Fehler und Warnungen.
+
+---
+
+## 10 · Claude-Code-Konfiguration für VS Code (03.12.2026)
+
+Für die weitere Umsetzung in VS Code mit Claude Code wurde ein Ordner `.claude/` angelegt. Er enthält Projektwissen, Regeln und Befehle, damit der KI-Assistent die Entscheidungen dieses Protokolls kennt und einhält.
+
+| Datei | Inhalt |
+|---|---|
+| `.claude/CLAUDE.md` | Projektüberblick, Team und Zuständigkeiten, Technik, Stand, Arbeitsweise |
+| `.claude/rules/rechenregeln.md` | fachliche Rechenregeln aus Interview und Annahmen A1–A15 |
+| `.claude/rules/datenbank.md` | Regeln für Migrationen, RLS, Grants, Ausrollen per CLI (gilt für `supabase/**`) |
+| `.claude/rules/sicherheit-datenschutz.md` | Geheimnisse, erfundene Daten, Schlüssel |
+| `.claude/rules/dokumentation.md` | Protokollpflicht, KI-Nutzung, Commits, Sprache |
+| `.claude/settings.json` | Berechtigungen: Lesen von `.env` gesperrt, Ausrollen/Pushen nur nach Rückfrage |
+| `.claude/commands/*.md` | Befehle `/protokoll`, `/neue-migration`, `/status` |
+
+Zusätzlich angelegt: `docs/KI-Nutzung.md` (Nachweis der KI-Nutzung für die Kurzdoku, Aufgabe 5).
