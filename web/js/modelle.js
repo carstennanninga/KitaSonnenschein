@@ -2,8 +2,9 @@
 // from rechenkern.js; this file only picks the right period, passes the cut-off date and
 // formats. There is deliberately no second calculation here.
 import {
-  tagesBilanz, istAusEintraegen, wochenSaldo, monatsSaldo, uebertrag, hinweisPlus, resturlaub, vertragAm, dienstplanAm,
+  tagesBilanz, istAusEintraegen, wochenSaldo, monatsSaldo, uebertrag, hinweisPlus, vertragAm, dienstplanAm,
   monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll, anzahlArbeitstage,
+  offeneTage, endsaldo, nachAustritt, resturlaubMitUebertrag, STANDARD_VERFALL,
 } from './rechenkern.js';
 import { ABWESENHEIT_ARTEN, ARTEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
 import { wochenstart } from './rechenkern.js';
@@ -13,8 +14,26 @@ export const leereDaten = () => ({ vertraege: [], dienstplan: [], zeiteintraege:
 
 const startOpt = (profil) => ({ startsaldoMin: profil.startsaldo_min ?? 0, startdatum: profil.startdatum });
 
+/** F-32: the exit date lives on the profile; the core reads it from the data it is handed. */
+export const mitAustritt = (daten, profil) => (profil.austritt ? { ...daten, austritt: profil.austritt } : daten);
+
+/** True from the day after the exit date on (no target any more): the person moves to "Ausgeschieden". */
+export const istAusgeschieden = (profil, heute) => !!profil.austritt && profil.austritt < heute;
+
+/** F-32: final balance of a person with an exit date (null without one). */
+export const endsaldoPerson = (profil, daten) => endsaldo({ ...startOpt(profil), austritt: profil.austritt ?? null }, daten);
+
 /** Balance (ticks) of a person "as of today": start balance + all days up to and including today. */
-export const saldoHeute = (profil, daten, heute) => uebertrag(heute, startOpt(profil), daten);
+export const saldoHeute = (profil, daten, heute) => uebertrag(heute, startOpt(profil), mitAustritt(daten, profil));
+
+/**
+ * F-33: past duty days without entry and absence (A23: they count as minus). Today is not included,
+ * it can still be filled in. Returns { anzahl, erster, tage }.
+ */
+export function offeneTageInfo(daten, profil, heute) {
+  const tage = offeneTage(profil.startdatum, addTage(heute, -1), mitAustritt(daten, profil), profil.startdatum);
+  return { anzahl: tage.length, erster: tage[0] ?? null, tage };
+}
 
 export const hatHinweis = (saldoTick, grenzeMin) => hinweisPlus(saldoTick, grenzeMin);
 
@@ -94,13 +113,16 @@ export function tagAusgangszustand(daten, datum) {
 /** Seven day rows plus the week total ("Soll bis heute"). */
 export function wochenModell(daten, profil, datum, heute) {
   const von = wochenstart(datum);
+  daten = mitAustritt(daten, profil);
   const tage = tageZwischen(von, addTage(von, 6)).map((tag) => {
     const zukunft = tag > heute;
     const vorStart = tag < profil.startdatum;
+    const ausgeschieden = nachAustritt(tag, daten);
     const b = tagesBilanz(tag, daten);
     const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
     let status;
     if (vorStart) status = 'vor Start';
+    else if (ausgeschieden) status = 'ausgeschieden';
     else if (zukunft) status = b.abwesenheit ? `${ARTEN[b.abwesenheit]} (geplant)` : 'später';
     else if (b.abwesenheit) status = ARTEN[b.abwesenheit];
     else if (eintraege.length) status = eintraege.every((e) => e.art === 'fortbildung') ? 'Fortbildung' : 'Gearbeitet';
@@ -108,7 +130,7 @@ export function wochenModell(daten, profil, datum, heute) {
     else if (b.sollTick > 0) status = 'offen';
     else status = 'dienstfrei';
     return {
-      datum: tag, label: `${wochentagKurz(tag)} ${datumKurz(tag)}`, status, zaehlt: !zukunft && !vorStart,
+      datum: tag, label: `${wochentagKurz(tag)} ${datumKurz(tag)}`, status, zaehlt: !zukunft && !vorStart && !ausgeschieden,
       zeiten: eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + '), bil: b, offen: status === 'offen',
     };
   });
@@ -120,7 +142,8 @@ export function wochenModell(daten, profil, datum, heute) {
 // Month
 // ---------------------------------------------------------------------------
 
-export function monatsModell(daten, profil, datum, heute, grenzeMin) {
+export function monatsModell(daten, profil, datum, heute, grenzeMin, verfall = STANDARD_VERFALL) {
+  daten = mitAustritt(daten, profil);
   const { von, bis } = monatsGrenzen(datum);
   const ende = heute < bis ? heute : bis;
   const opt = startOpt(profil);
@@ -128,16 +151,18 @@ export function monatsModell(daten, profil, datum, heute, grenzeMin) {
   const uebertragTick = uebertrag(addTage(von, -1), opt, daten);
   const saldoTick = ende < von ? uebertragTick : uebertrag(ende, opt, daten);
   const vertrag = vertragAm(daten.vertraege, ende < von ? von : ende);
-  let urlaub = null;
+  let urlaub = null, urlaubUebertrag = null;
   if (vertrag) {
-    const r = resturlaub(Number(datum.slice(0, 4)), Number(vertrag.urlaubstage_jahr), daten);
+    // F-34: carry-over from the previous year, expiring at the cut-off day set by the Leitung
+    const r = resturlaubMitUebertrag(Number(datum.slice(0, 4)), daten, { startdatum: profil.startdatum, stichtag: verfall, bezugsdatum: ende < von ? von : ende });
     urlaub = { anspruch: Number(vertrag.urlaubstage_jahr), genommen: r.genommenTage, rest: r.resturlaubTage };
+    if (r.uebertragOffenTage > 0) urlaubUebertrag = { tage: r.uebertragOffenTage, verfallDatum: r.verfallDatum };
   }
   return {
     von, bis, ende, laufend: heute >= von && heute <= bis, istZukunft: heute < von,
     sollTick: m.sollTick, istTick: m.istTick, monatSaldoTick: m.saldoTick,
     uebertragTick, uebertragAusStart: addTage(von, -1) < profil.startdatum, saldoTick,
-    hinweis: hinweisPlus(saldoTick, grenzeMin), urlaub,
+    hinweis: hinweisPlus(saldoTick, grenzeMin), urlaub, urlaubUebertrag,
   };
 }
 
@@ -166,16 +191,18 @@ export function stammdatenAktuell(daten, heute) {
 export const tagessollTick = (grundMin, vzMin, n) => tagessoll(grundMin, vzMin, n);
 
 /** Rows of the Monatsbogen (print sheet). Days after today and before the start do not count. */
-export function bogenModell(daten, profil, datum, heute, grenzeMin) {
+export function bogenModell(daten, profil, datum, heute, grenzeMin, verfall = STANDARD_VERFALL) {
+  const roh = daten;
+  daten = mitAustritt(daten, profil);
   const { von, bis } = monatsGrenzen(datum);
   const zeilen = tageZwischen(von, bis).map((tag) => {
     const b = tagesBilanz(tag, daten);
-    const zaehlt = tag <= heute && tag >= profil.startdatum;
+    const zaehlt = tag <= heute && tag >= profil.startdatum && !nachAustritt(tag, daten);
     const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
     const zeiten = eintraege.length
       ? eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + ')
       : b.abwesenheit ? ARTEN[b.abwesenheit] : b.feiertag ? 'Feiertag' : '';
     return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten, zaehlt, bil: b };
   });
-  return { zeilen, monat: monatsModell(daten, profil, datum, heute, grenzeMin) };
+  return { zeilen, monat: monatsModell(roh, profil, datum, heute, grenzeMin, verfall) };
 }

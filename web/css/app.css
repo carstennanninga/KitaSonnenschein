@@ -280,6 +280,18 @@ button.wkbtn:active{background:var(--surface-2)}
 .chk{display:flex;align-items:center;gap:var(--s3);min-height:48px;width:100%}
 .chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--accent)}
 .hol[hidden]{display:none}
+
+/* F-33: notice for days still open (Tag and Woche) */
+.offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-l);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+.offenhinweis small{display:block;font-weight:400}
+.offenhinweis .btn{min-height:44px;color:inherit;border-color:currentColor}
+.offen-n{color:var(--minus);font-weight:600}
+/* F-34: carry-over line under the vacation figures */
+.urlaubhinweis{margin:var(--s2) 0 0;font-weight:600}
+/* F-32: final balance and the folded "Ausgeschieden" list */
+.endsaldo{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.ausgeschieden{margin-top:var(--s3)}
+.ausgeschieden>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 /* four tabs in the person view of the Leitung must fit on a 360 px phone */
 .seg.vier button{padding:0 2px;font-size:.84rem;white-space:nowrap}
 .seg.vier{grid-auto-flow:row;grid-template-columns:1.45fr 1.55fr .95fr .95fr}
