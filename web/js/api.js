@@ -3,7 +3,9 @@
 // the rest of the app uses just the functions of the object returned by erzeugeApi().
 //
 // Interface (shared with demo-api.js):
-//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId } | null
+//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId, mussPasswortAendern } | null
+//   funktion(name, body) -> json (Edge Function with the JWT of the signed-in person)
+//   passwortAendern(neu)  own password via the "konten" function, then signs in again with it
 //   liste(tabelle, { filter, order, select }) -> rows (paged, no 1000-row cut-off)
 //   einfuegen(tabelle, zeilen) -> rows           aendern(tabelle, id, werte, spalte = 'id') -> row
 //   loeschen(tabelle, id, spalte = 'id')                        upsert(tabelle, zeilen, onConflict) -> rows
@@ -33,8 +35,19 @@ export function filterZuParametern(filter = {}) {
   return out;
 }
 
+/** Claims of a JWT (payload only, no signature check: the server checks it; the app only reads the flag). */
+export function jwtDaten(token) {
+  try {
+    const b64 = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
+  } catch {
+    return {};
+  }
+}
+
 /** Plain-language German message for an error body of Auth or PostgREST. */
 export function fehlerText(status, body) {
+  if (typeof body?.fehler === 'string') return body.fehler; // Edge Function: already German
   const roh = String(body?.msg ?? body?.message ?? body?.error_description ?? body?.error ?? '');
   if (/invalid login credentials|invalid_credentials/i.test(roh)) return 'E-Mail oder Passwort stimmt nicht.';
   if (status === 401 || status === 403) return 'Dafür fehlt die Berechtigung. Bitte neu anmelden.';
@@ -124,7 +137,18 @@ export function erzeugeApi({ url, anonKey, speicher = globalThis.localStorage, f
       sichern();
       if (t) await senden('/auth/v1/logout', { method: 'POST', token: t }).catch(() => {}); // local sign-out counts even if this fails
     },
-    sitzung: () => (sitz ? { userId: sitz.userId } : null),
+    // "must choose an own password" flag: set by the Leitung in app_metadata, cannot be changed by the person
+    sitzung: () => (sitz ? { userId: sitz.userId, mussPasswortAendern: jwtDaten(sitz.access_token).app_metadata?.muss_passwort_aendern === true } : null),
+
+    async funktion(name, body) {
+      return senden(`/functions/v1/${name}`, { method: 'POST', body, token: await token() });
+    },
+    async passwortAendern(neu) {
+      const email = jwtDaten(await token()).email;
+      await this.funktion('konten', { aktion: 'eigenes_passwort', passwort: neu });
+      // The old token still carries the flag: a fresh sign-in with the new password replaces it.
+      return this.anmelden(email, neu);
+    },
 
     async liste(tabelle, { filter = {}, order = null, select = '*' } = {}) {
       const alle = [];

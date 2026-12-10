@@ -3,9 +3,12 @@
 // It mimics the few RLS rules that matter for the screens (own rows, read-only Traeger).
 import { addTage, heuteIso } from './logik.js';
 
+// Invented start password for the demo (the real one is made by the Edge Function).
+const demoPasswort = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+
 const ID = { leitung: 'u-leitung', mitarbeitende: 'u-svenja', traeger: 'u-traeger' };
 
-export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso()) {
+export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso(), { muss = false } = {}) {
   const montag = addTage(heute, -((new Date(`${heute}T00:00:00Z`).getUTCDay() + 6) % 7));
   const start = addTage(montag, -28);
   const p = (id, vorname, nachname, r, saldo = 0) => ({ id, vorname, nachname, rolle: r, aktiv: true, startdatum: start, startsaldo_min: saldo });
@@ -43,6 +46,10 @@ export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso()) {
   db.abwesenheiten.push({ id: 'a1', mitarbeiter_id: 'u-svenja', von: addTage(montag, -7), bis: addTage(montag, -6), art: 'urlaub', notiz: null });
 
   let n = 100;
+  // Demo stand-in for the "konten" Edge Function: accounts live next to the profiles.
+  const konten = new Map(db.mitarbeitende.map((x) => [x.id, { email: `${x.vorname}.${x.nachname}@demo.example`.toLowerCase(), gesperrt: false, mussAendern: false }]));
+  let mussEigenes = muss;
+  const nurLeitung = () => { if (rolle !== 'leitung') throw new Error('Das darf nur die Leitung.'); };
   const eigene = ['zeiteintraege', 'abwesenheiten'];
   const sieht = (t, z) => rolle !== 'mitarbeitende' || t === 'feiertage' || t === 'einstellungen' || (z.mitarbeiter_id ?? z.id) === ID.mitarbeitende;
   const passt = (z, filter) => Object.entries(filter ?? {}).every(([k, v]) => (Array.isArray(v) ? { gte: z[k] >= v[1], lte: z[k] <= v[1] }[v[0]] : String(z[k]) === String(v)));
@@ -58,7 +65,33 @@ export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso()) {
   return {
     async anmelden() { return { userId: ID[rolle] }; },
     async abmelden() {},
-    sitzung: () => ({ userId: ID[rolle] }),
+    sitzung: () => ({ userId: ID[rolle], mussPasswortAendern: mussEigenes }),
+    async passwortAendern(neu) {
+      if (String(neu).length < 10) throw new Error('Das Passwort muss mindestens 10 Zeichen lang sein.');
+      mussEigenes = false;
+    },
+    async funktion(name, b) {
+      if (name !== 'konten') throw new Error('Unbekannte Funktion.');
+      nurLeitung();
+      if (b.aktion === 'liste') return { konten: [...konten].map(([id, k]) => ({ id, ...k })) };
+      if (b.aktion === 'anlegen') {
+        const email = String(b.email).trim().toLowerCase();
+        if ([...konten.values()].some((k) => k.email === email)) throw new Error('Zu dieser E-Mail-Adresse gibt es schon ein Konto.');
+        const id = `u-neu${n++}`;
+        db.mitarbeitende.push({ id, vorname: b.vorname.trim(), nachname: b.nachname.trim(), rolle: b.rolle, aktiv: true, startdatum: heute, startsaldo_min: 0 });
+        konten.set(id, { email, gesperrt: false, mussAendern: true });
+        return { id, email, startpasswort: demoPasswort() };
+      }
+      const k = konten.get(b.id);
+      if (!k) throw new Error('Diese Person gibt es nicht.');
+      if (b.aktion === 'passwort_setzen') { k.mussAendern = true; return { startpasswort: demoPasswort() }; }
+      if (b.aktion === 'sperren' || b.aktion === 'entsperren') {
+        if (b.aktion === 'sperren' && b.id === ID[rolle]) throw new Error('Das eigene Konto kann nicht gesperrt werden.');
+        k.gesperrt = b.aktion === 'sperren';
+        return { ok: true };
+      }
+      throw new Error('Unbekannte Aktion.');
+    },
     async liste(t, { filter, order } = {}) {
       return structuredClone(sortiere(db[t].filter((z) => sieht(t, z) && passt(z, filter)), order));
     },
