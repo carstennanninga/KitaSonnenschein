@@ -3,9 +3,13 @@ import { tip, dauer, saldo, klasse, hideTip } from './ui.js';
 import { addMonate, monatsName, monatNurName, tageText, tageWort } from './logik.js';
 import { monatsModell } from './modelle.js';
 import { oeffneBogen } from './druck.js';
+import { zeigeHistorie } from './historie.js';
 
 /** subj = { profil, daten }, st = { datum } (first of the month is enough) */
 export function renderMonat(el, ctx, subj, st) {
+  // own history only (F-20): on the staff tab "Monat", not when the Leitung looks at somebody else
+  const eigeneHistorie = ctx.state.tab === 'monat' && subj.profil.id === ctx.profil.id && ctx.profil.rolle !== 'traeger';
+  st.histGruppe ??= 'eintraege';
   const zeichne = () => {
     hideTip();
     const m = monatsModell(subj.daten, subj.profil, st.datum, ctx.heute, ctx.grenzeMin);
@@ -35,7 +39,9 @@ export function renderMonat(el, ctx, subj, st) {
         <dt>Genommen</dt><dd>${m.urlaub ? `${tageText(m.urlaub.genommen)} ${tageWort(m.urlaub.genommen)}` : '–'}</dd>
         <dt>Resturlaub${tip('Anspruch minus genommene Urlaubstage des Jahres. Zählt nur Urlaub an Diensttagen, nicht an Feiertagen. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} ${tageWort(m.urlaub.rest)}` : '–'}</dd>
       </dl></section>
-      <button class="btn ghost full" id="drucken">Monatsbogen drucken</button>`;
+      <button class="btn ghost full" id="drucken">Monatsbogen drucken</button>
+      ${eigeneHistorie ? '<div id="histWurzel"></div>' : ''}`;
+    if (eigeneHistorie) zeigeHistorie(el.querySelector('#histWurzel'), ctx, subj.profil.id, st);
   };
   el.onclick = (e) => {
     const b = e.target.closest('button');

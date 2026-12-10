@@ -260,3 +260,4 @@ button.wkbtn:active{background:var(--surface-2)}
 .dienst .tag{font-weight:700}
 .dienst .extra{grid-column:2/-1}
 .hinweis{margin:var(--s2) 0 0}
+#histWurzel{margin-top:var(--s3)}

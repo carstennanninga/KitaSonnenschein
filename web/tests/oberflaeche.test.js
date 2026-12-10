@@ -10,7 +10,7 @@ import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
-import { ladeDaten, speichereTag, speichereStammdaten } from '../js/daten.js';
+import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie } from '../js/daten.js';
 
 const MIN = 60 * 420;
 // Person: 21 h + 2 h VZ, Mon-Thu -> 5:45 per day. 2026-12-07 is a Monday.
@@ -343,5 +343,15 @@ describe('Dienstzeiten je Arbeitstag (Stammdaten)', () => {
   test('Historie nennt die Dienstzeit, auch ohne Zeiten', () => {
     assert.match(beschreibeAenderung({ tabelle: 'dienstplan', aktion: 'INSERT', alt: null, neu: { wochentag: 1, beginn: '08:00:00', ende: '13:00:00', gueltig_ab: '2026-12-14' } }).text, /Dienstplan Mo 08:00–13:00/);
     assert.match(beschreibeAenderung({ tabelle: 'dienstplan', aktion: 'INSERT', alt: null, neu: { wochentag: 3, beginn: null, ende: null, gueltig_ab: '2026-12-14' } }).text, /ohne Dienstzeit/);
+  });
+});
+
+describe('Eigene Änderungshistorie (F-20)', () => {
+  test('Mitarbeitende lesen die Historie der eigenen Person, nicht die anderer', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-10');
+    const eigene = await ladeHistorie(api, 'u-svenja');
+    assert.ok(eigene.length > 0);
+    assert.ok(eigene.every((h) => h.mitarbeiter_id === 'u-svenja'));
+    assert.ok(eigene.every((h) => ['stamm', 'eintraege'].includes(beschreibeAenderung(h).gruppe)));
   });
 });
