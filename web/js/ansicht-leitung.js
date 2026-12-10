@@ -86,6 +86,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
     else if (b.dataset.id) {
       L.id = b.dataset.id; L.sub = 'stamm';
       zeigeAnsicht('person', ctx, L);
+      scrollTo({ top: 0, left: 0, behavior: 'instant' });
       zeichneListe();
       zeigePerson($('#detailCol', wurzel()), ctx, L, nurLesen);
     }
@@ -121,8 +122,8 @@ function zeigePerson(el, ctx, L, nurLesen) {
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'zurueck') { zeigeAnsicht('liste', ctx, L); }
-    else if (b.dataset.sub) { L.sub = b.dataset.sub; zeigePerson(el, ctx, L, nurLesen); }
+    if (b.id === 'zurueck') { zeigeAnsicht('liste', ctx, L); scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+    else if (b.dataset.sub) { L.sub = b.dataset.sub; zeigePerson(el, ctx, L, nurLesen); scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
   };
   const sub = $('#sub', el);
   if (L.sub === 'woche') renderWoche(sub, ctx, subj, (L.woche ??= { datum: ctx.heute }));

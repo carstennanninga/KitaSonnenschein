@@ -36,7 +36,7 @@
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;font-size:16px;scroll-padding-bottom:112px}
-body{overflow-x:clip;margin:0;background:var(--bg);color:var(--text);font:var(--fs-1)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-1)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.25;margin:0 0 var(--s2)}
 h3{font-size:var(--fs-2)}
 button,input,select{font:inherit;font-size:1rem;color:inherit}
@@ -53,12 +53,13 @@ button{cursor:pointer}
 
 /* ---- shell, header, navigation ---- */
 .shell{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-.appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--s3);min-height:calc(60px + env(safe-area-inset-top));padding:calc(var(--s2) + env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) var(--s2) max(var(--s4),env(safe-area-inset-left));background:var(--surface);border-bottom:1px solid var(--line)}
+.appbar{position:-webkit-sticky;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--s3);min-height:calc(60px + env(safe-area-inset-top));padding:calc(var(--s2) + env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) var(--s2) max(var(--s4),env(safe-area-inset-left));background:var(--surface);border-bottom:1px solid var(--line)}
 .appbar strong{font-size:var(--fs-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .appbar .avatar{margin-left:auto;width:40px;height:40px;font-size:1rem}
 .appbar .who{display:none;min-width:0;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{flex:1;width:100%;margin:0 auto;padding:var(--s4) max(var(--s4),env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left))}
 main:focus{outline:none}
+main{overflow-x:clip}
 main.narrow{max-width:560px}
 main.wide{max-width:1080px}
 main.enter{animation:rein .18s var(--ease)}
@@ -100,7 +101,10 @@ input[type=date],input[type=time]{padding-top:0;padding-bottom:0}
 select{padding-right:var(--s2)}
 input,select{min-width:0}
 input:disabled,select:disabled{opacity:.6}
+/* one focus style for all fields: same 1.5 px border (no jump), accent colour, slim ring only for keyboard focus */
 input:focus,select:focus{border-color:var(--accent)}
+input:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
+input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input::placeholder{color:var(--muted);opacity:.8}
 
 /* segmented control and toggle chips */

@@ -114,10 +114,13 @@ async function hochfahren() {
   };
   const tabs = profil.rolle === 'traeger' ? ['leitung'] : profil.rolle === 'leitung' ? ['tag', 'woche', 'monat', 'leitung'] : ['tag', 'woche', 'monat'];
   $('#tabs').innerHTML = `<div class="tabbar-in">${tabs.map((t) => `<button data-tab="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg><span>${TABS[t]}</span></button>`).join('')}</div>`;
-  $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); $('#inhalt').focus({ preventScroll: true }); } };
+  $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); nachOben(); $('#inhalt').focus({ preventScroll: true }); } };
   kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
   zeichne();
 }
+
+/** A new screen always starts at the top, without animation. */
+export const nachOben = () => scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
 function zeichne() {
   hideTip();
