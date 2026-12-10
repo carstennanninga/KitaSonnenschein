@@ -384,4 +384,5 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 - „Freizeitausgleich“ ist zusätzlich in „Art des Tages“ (F-07). „Feiertag“ ist nur wählbar, wenn die Leitung den Tag als Feiertag angelegt hat.
 - Wer einen Tag auf Urlaub, Krank, Entlastungstag, Freizeitausgleich oder Feiertag stellt, löscht damit die Zeiteinträge des Tages (die Änderungshistorie behält sie).
 - Stammdaten: zusätzlich „Startdatum“. Ändert die Leitung die Arbeitstage, bekommen neue Tage die Kernzeit des ersten bisherigen Diensttags; ein Kernzeiten-Editor gehört nicht zu AP 10.
-- Nicht gebaut: CSV-Export (F-25), Schließzeiten für alle (F-21), Änderungshistorie für Mitarbeitende (F-20), Passwort-Zurücksetzen.
+- Gestrichen (Entscheidung Carsten, 10.12.2026, siehe Anforderungsanalyse F-25): CSV-Export und Passwort-Zurücksetzen.
+- Nicht gebaut (bleiben Anforderungen): Schließzeiten für alle (F-21), Änderungshistorie für Mitarbeitende (F-20).
