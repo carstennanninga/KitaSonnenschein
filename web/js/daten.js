@@ -2,7 +2,7 @@
 // columns, nothing else does. All access goes through the api object (api.js or demo-api.js).
 import { planeEintraege, planeAbwesenheit, planeDienstplan, planeSchliesszeit } from './logik.js';
 import { leereDaten } from './modelle.js';
-import { dienstplanAm } from './rechenkern.js';
+import { dienstplanAm, STANDARD_VERFALL } from './rechenkern.js';
 
 export const STANDARD_GRENZE_MIN = 40 * 60;
 
@@ -23,6 +23,12 @@ export async function ladeProfil(api, userId) {
 export async function ladeGrenzeMin(api) {
   const z = await api.liste('einstellungen').catch(() => []); // table may not exist yet
   return z[0]?.hinweisgrenze_min ?? STANDARD_GRENZE_MIN;
+}
+
+/** F-34: cut-off day for expiring carried-over vacation, "MM-TT" (default 03-31). */
+export async function ladeVerfall(api) {
+  const z = await api.liste('einstellungen').catch(() => []); // column may not exist yet
+  return z[0]?.urlaub_verfall_stichtag ?? STANDARD_VERFALL;
 }
 
 /** Rows of one person in the shape of the core ({vertraege, dienstplan, ...}). */
@@ -92,7 +98,8 @@ export async function speichereTag(api, { personId, datum, art, bloecke }, daten
 /**
  * Save Stammdaten (Leitung). Contract values and roster are versioned by "gueltig ab",
  * start balance and start date live on the profile.
- * `werte` = { grundMin, vzMin, urlaub, tage: bool[7], zeiten: [{beginn, ende}] x7, gueltigAb, startsaldoMin, startdatum }.
+ * `werte` = { grundMin, vzMin, urlaub, tage: bool[7], zeiten: [{beginn, ende}] x7, gueltigAb, startsaldoMin, startdatum, austritt }
+ * (austritt = last working day or '' / null for none; undefined leaves it untouched).
  */
 export async function speichereStammdaten(api, personId, werte, daten, profil) {
   await api.upsert('arbeitsvertrag', [{ mitarbeiter_id: personId, gueltig_ab: werte.gueltigAb, grundzeit_min: werte.grundMin, vz_min: werte.vzMin, urlaubstage_jahr: werte.urlaub }], 'mitarbeiter_id,gueltig_ab');
@@ -108,6 +115,9 @@ export async function speichereStammdaten(api, personId, werte, daten, profil) {
   }
   if (profil.startsaldo_min !== werte.startsaldoMin || profil.startdatum !== werte.startdatum) {
     await api.aendern('mitarbeitende', personId, { startsaldo_min: werte.startsaldoMin, startdatum: werte.startdatum });
+  }
+  if (werte.austritt !== undefined && (profil.austritt ?? null) !== (werte.austritt || null)) {
+    await api.aendern('mitarbeitende', personId, { austritt: werte.austritt || null }); // F-32
   }
 }
 
@@ -135,6 +145,10 @@ export async function loescheSchliesszeit(api, ids) {
     try { await api.loeschen('abwesenheiten', id); } catch { fehler.push(id); }
   }
   return { geloescht: ids.length - fehler.length, fehler };
+}
+
+export async function speichereVerfall(api, stichtagMD) {
+  await api.aendern('einstellungen', 'true', { urlaub_verfall_stichtag: stichtagMD });
 }
 
 /**

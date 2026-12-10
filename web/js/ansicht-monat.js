@@ -1,6 +1,6 @@
 // Screen "Monat": month totals, carry-over, balance, plus-hours hint and remaining vacation.
 import { tip, dauer, saldo, klasse, hideTip } from './ui.js';
-import { addMonate, monatsName, monatNurName, tageText, tageWort } from './logik.js';
+import { addMonate, monatsName, monatNurName, tageText, tageWort, datumKurz } from './logik.js';
 import { monatsModell } from './modelle.js';
 import { oeffneBogen } from './druck.js';
 import { zeigeHistorie } from './historie.js';
@@ -12,7 +12,7 @@ export function renderMonat(el, ctx, subj, st) {
   st.histGruppe ??= 'eintraege';
   const zeichne = () => {
     hideTip();
-    const m = monatsModell(subj.daten, subj.profil, st.datum, ctx.heute, ctx.grenzeMin);
+    const m = monatsModell(subj.daten, subj.profil, st.datum, ctx.heute, ctx.grenzeMin, ctx.verfall);
     const name = monatNurName(st.datum);
     const grenzeText = dauer(ctx.grenzeMin * 60 * 420);
     const spaetesterMonat = addMonate(ctx.heute.slice(0, 7) + '-01', 0);
@@ -37,8 +37,8 @@ export function renderMonat(el, ctx, subj, st) {
       <dl class="kv">
         <dt>Anspruch</dt><dd>${m.urlaub ? `${tageText(m.urlaub.anspruch)} ${tageWort(m.urlaub.anspruch)}` : '–'}</dd>
         <dt>Genommen</dt><dd>${m.urlaub ? `${tageText(m.urlaub.genommen)} ${tageWort(m.urlaub.genommen)}` : '–'}</dd>
-        <dt>Resturlaub${tip('Anspruch minus genommene Urlaubstage des Jahres. Zählt nur Urlaub an Diensttagen, nicht an Feiertagen. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} ${tageWort(m.urlaub.rest)}` : '–'}</dd>
-      </dl></section>
+        <dt>Resturlaub${tip('Anspruch plus Übertrag aus dem Vorjahr minus genommene Urlaubstage. Genommener Urlaub verbraucht zuerst den Übertrag. Übertrag, der bis zum Stichtag nicht genommen ist, verfällt. Zählt nur Urlaub an Diensttagen, nicht an Feiertagen. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} ${tageWort(m.urlaub.rest)}` : '–'}</dd>
+      </dl>${m.urlaubUebertrag ? `<p class="urlaubhinweis">Resturlaub: ${tageText(m.urlaub.rest)} (davon ${tageText(m.urlaubUebertrag.tage)} aus Vorjahr, verfällt am ${datumKurz(m.urlaubUebertrag.verfallDatum)})</p>` : ''}</section>
       <button class="btn ghost full" id="drucken">Monatsbogen drucken</button>
       ${eigeneHistorie ? '<div id="histWurzel"></div>' : ''}`;
     if (eigeneHistorie) zeigeHistorie(el.querySelector('#histWurzel'), ctx, subj.profil.id, st);

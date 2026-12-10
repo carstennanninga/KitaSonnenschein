@@ -1,7 +1,7 @@
 // Entry point: sign-in, role-dependent tabs, routing between the screens.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { erzeugeApi } from './api.js';
-import { ladeProfil, ladeGrenzeMin, ladeDaten } from './daten.js';
+import { ladeProfil, ladeGrenzeMin, ladeVerfall, ladeDaten } from './daten.js';
 import { leereDaten } from './modelle.js';
 import { heuteIso, esc } from './logik.js';
 import { $, initTooltips, hideTip } from './ui.js';
@@ -99,10 +99,10 @@ async function hochfahren() {
   const userId = api.sitzung().userId;
   const profil = await ladeProfil(api, userId);
   if (!profil) throw new Error('Für dieses Konto ist noch kein Profil angelegt. Bitte die Leitung informieren.');
-  const [grenzeMin, daten] = await Promise.all([ladeGrenzeMin(api), profil.rolle === 'traeger' ? leereDaten() : ladeDaten(api, profil.id)]);
+  const [grenzeMin, verfall, daten] = await Promise.all([ladeGrenzeMin(api), ladeVerfall(api), profil.rolle === 'traeger' ? leereDaten() : ladeDaten(api, profil.id)]);
   const heute = heuteFest ?? heuteIso();
   ctx = {
-    api, profil, grenzeMin, heute, daten, alle: null,
+    api, profil, grenzeMin, verfall, heute, daten, alle: null,
     state: { tab: profil.rolle === 'traeger' ? 'leitung' : 'tag', woche: { datum: heute }, monat: { datum: `${heute.slice(0, 7)}-01` }, tagDatum: heute },
     // also reloads the own profile: start date and start balance live there (a Leitung can edit them for themselves)
     async neuLaden() {
