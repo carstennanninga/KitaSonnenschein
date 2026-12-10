@@ -25,7 +25,8 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 10 | 03.12.2026 | Claude-Code-Konfiguration (`.claude/`) für die Arbeit in VS Code | ✅ erledigt |
 | 11 | 03.12.2026 | Frontend-Technologie entschieden (Vanilla JS, ES-Module, kein Build) | ✅ entschieden |
 | 12 | 03.12.2026 | Hosting: Cloudflare-Verbindung zum privaten Repo steht (Klonen erfolgreich); erster Deploy schlug fehl, weil noch kein Frontend-Ordner existiert | 🟡 teilweise |
-| 13 | | Node.js für Rechenkern-Tests prüfen | ⬜ offen |
+| 13 | 10.12.2026 | Node.js für Rechenkern-Tests geprüft (v26.5.1 vorhanden) | ✅ erledigt |
+| 15 | 10.12.2026 | Rechenkern (AP 8) mit Tests in `web/js/` und `web/tests/` | ✅ Modul und Tests da, 51 von 51 Abnahmefällen grün |
 | 14 | 03.12.2026 | Git-Push über SSH-Port 443 eingerichtet (Port 22 im Netz blockiert) | ✅ erledigt |
 
 ---
@@ -299,6 +300,44 @@ Zusätzlich angelegt: `docs/KI-Nutzung.md` (Nachweis der KI-Nutzung für die Kur
 
 Nach der Einrichtung: Site-URL und Redirect-URLs in den Supabase-Auth-Einstellungen eintragen.
 
-**Offen:** Node.js auf dem Mac ist für die Rechenkern-Tests nötig. Ob es installiert ist, wurde noch nicht geprüft.
+**Node.js (Punkt 13, geprüft 10.12.2026):** `node --version` → `v26.5.1`. Damit läuft der eingebaute Testrunner `node --test`, es ist nichts zu installieren.
 
-**Ergebnis:** Technologie festgelegt, Hosting und Node-Prüfung offen.
+**Ergebnis:** Technologie festgelegt, Node.js vorhanden, Hosting offen.
+
+---
+
+## 15 · Rechenkern AP 8 (10.12.2026)
+
+**Aufbau** (Ordnerkonvention aus Abschnitt 11):
+
+| Datei | Inhalt |
+|---|---|
+| `web/js/rechenkern.js` | reine Funktionen, keine Abhängigkeiten, ES-Modul (Browser und Node) |
+| `web/tests/rechenkern.test.js` | Tests mit `node:test`, Beschreibungen auf Deutsch |
+| `package.json` | nur `"type": "module"` und das Skript `npm test`, keine Pakete |
+
+Intern **ganze Ticks** (Felder `…Tick`), 1 Tick = 1/420 s. 420 ist das kgV von 1 bis 7, daher ist Wochensoll ÷ n für jede Zahl von 1 bis 7 Diensttagen eine ganze Zahl (27:30 ÷ 7 = 3:55:42,857… s exakt). Es wird beim Rechnen nie gerundet, Summen über Tag, Woche, Monat und Übertrag driften nicht. Gerundet wird nur in `formatDauer` (ganze Sekunden, halb auf). Minuten aus der Datenbank werden beim Eintritt umgerechnet. Mo–So sind normale Tage: Ist zählt voll mit Pausenregel, Soll gibt es nur an Dienstplan-Tagen; `Number` reicht bis 2^53 Ticks (rund 600 Mio. Stunden). Daten als `YYYY-MM-DD`, Uhrzeiten als `HH:MM` (auch `HH:MM:SS` aus Postgres). Die Eingabe hat die Form der Tabellen aus der Migration (`arbeitsvertrag`, `dienstplan`, `zeiteintraege`, `abwesenheiten`, `feiertage`).
+
+| Funktion | Zweck | Annahme |
+|---|---|---|
+| `tagessoll(grundzeitMin, vzMin, arbeitstage)` | (Grundzeit + VZ) ÷ Arbeitstage, exakt in Ticks (27:30 ÷ 4 = 6:52:30) | A4, A5, A16 |
+| `sollAm(datum, daten)` | Soll des Tages aus Vertrag und Dienstplan, an dienstfreien Tagen 0 | A5, A9 |
+| `istAusEintraegen(eintraege)` | Ist eines Tages; Lücken = Pause; > 6 h → 30 min, > 9 h → 45 min, nur die fehlende Differenz wird abgezogen | A6 |
+| `tagesBilanz(datum, daten)` | Soll, Ist, Gutschrift, Saldo; Urlaub/Krank/Entlastungstag/Feiertag schreiben das Tagessoll gut (einmal pro Tag, nur an Diensttagen); Freizeitausgleich nicht | A3, A9 |
+| `wochenSaldo`, `monatsSaldo` | Summe der Tagessalden (Woche Mo–So, Kalendermonat); mit `{ bis: Stichtag }` Soll, Ist und Saldo nur bis einschließlich Stichtag (der Stichtag wird übergeben, der Kern liest keine Uhr) | A19 |
+| `uebertrag(bisDatum, {startsaldoMin, startdatum}, daten)` | Startsaldo + alle Tagessalden ab Startdatum, immer neu gerechnet | A14, A15 |
+| `hinweisPlus(saldoSek, grenzeMin = 2400)` | Hinweis, wenn Saldo ≥ Grenze; Grenze von der Leitung einstellbar, Vorgabe 40 h | A18 |
+| `resturlaub(jahr, anspruchTage, daten)` | Anspruch − Urlaubstage des Jahres (nur `urlaub`, nur Diensttage, nicht an Feiertagen) | |
+| `formatDauer`, `formatSaldo`, `parseDauer` | Anzeige `h:mm` (mit `:ss`, nur wenn nicht glatt; gerundet auf ganze Sekunden), negativ mit „−“ (z. B. `−0:36`); `formatSaldo` setzt bei Plus ein „+“ | |
+
+Festlegungen ohne eigene Annahme (zur Prüfung): Fortbildung ist ein normaler Zeiteintrag und läuft durch die Pausenregel; überlappende Einträge werden zusammengelegt; Einträge an Tagen mit Gutschrift (z. B. Arbeit am Feiertag) zählen zusätzlich.
+
+**Tests starten** (im Repo-Ordner, keine Installation nötig):
+```bash
+npm test
+# oder direkt
+node --test "web/tests/*.test.js"
+```
+Hinweis: Node 26 nimmt bei `node --test` keinen Ordner mehr, sondern Dateien oder ein Glob-Muster.
+
+**Stand (10.12.2026):** 112 Tests, 112 grün, 0 rot, 0 offen. Davon sind 51 Abnahmetests aus `docs/analyse/testfaelle.json` (Ayleen, T-01 bis T-51), Erwartungswerte unverändert übernommen, alle grün. Die Datei wird über `TESTFAELLE_PFAD`, `docs/analyse/` im Repo oder den Worktree des Anforderungs-Chats gefunden; fehlt sie, wird der Block übersprungen.
