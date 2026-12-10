@@ -175,7 +175,7 @@ Grundlage: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md), Umsetzun
 
 | Stufe | Anforderungen | Stand |
 |---|---|---|
-| **Muss** | F-01 bis F-19, NF-01 bis NF-07 | umgesetzt. Rechenkern: 54 Abnahmetests aus `testfaelle.json` (T-01 bis T-54) laufen grün, zusammen mit den übrigen Tests des Rechenkerns und der Oberfläche (Stand Protokoll: 145 Tests, plus die drei neuen Fälle). **Vor der Aufnahme prüfen:** der Live-Test (AP 11) mit echter Anmeldung, Rollen und Datenbank ist im Protokoll als „nicht getestet“ geführt. Die Aussage „alle Muss erfüllt“ im Video erst nach diesem Test sprechen |
+| **Muss** | F-01 bis F-19, F-27 (Soll), NF-01 bis NF-07 | umgesetzt. Rechenkern: 54 Abnahmetests aus `testfaelle.json` (T-01 bis T-54) laufen grün. **Live-Prüfung AP 11 am 10.12.2026 durch** (Anmeldung, Rollen, Zugriffsregeln, Rechenwerte ✓, siehe Einrichtungsprotokoll Abschnitt 17). **Bedingung für „Alle Muss erfüllt“ im Video:** F-27 (Dienstzeiten, „Wie geplant bestätigen“) ist live. Bis dahin Szene 12 nicht aufnehmen |
 | **Soll** | F-22 (Tagesliste in Woche und Monat) und NF-08 bis NF-11 | umgesetzt oder durch Prüfkriterium gedeckt. F-20 (Historie): für die Leitung ja, für Mitarbeitende **nein** |
 | **Kann** | F-23 Resturlaub, F-24 Hinweis ab Grenze | umgesetzt |
 
@@ -299,7 +299,7 @@ Wiederholung (Retake) von Block A: Der Tag wird wieder geleert (Art „Gearbeite
 
 ### 6.4 Hinweise zur Bildschirmaufnahme
 
-1. **Vorher alles prüfen:** Gegenprobe aus 6.1, Anmeldung für alle drei Rollen funktioniert, Druckdialog öffnet sich. Das sind die Punkte, die das Protokoll noch als „nicht getestet“ führt (Anmeldung, Safari/Firefox, Drucken als PDF).
+1. **Vorher alles prüfen:** Gegenprobe aus 6.1 (stimmt laut Hauptchat mit der Live-DB überein). Anmeldung für alle drei Rollen ist am 10.12.2026 live geprüft. Noch offen: Druckdialog und PDF (Carsten), Firefox und Tablet (nicht geprüft), Vorbelegung F-27 vor Szene 3.
 2. **Auflösung und Bildrate:** 1080p, 30 Bilder pro Sekunde reichen. Handy-Aufnahme hochkant später im Querformat-Video mittig mit ruhigem Hintergrund und der Einblendung daneben platzieren.
 3. **Mauszeiger:** beim PC sichtbar, groß, Klicks hervorgehoben (macOS: Mauszeiger vergrößern). Beim Handy Berührungen anzeigen.
 4. **Nichts Privates im Bild:** keine echten Mail-Adressen, keine anderen Tabs, keine Lesezeichen, keine Benachrichtigungen, Browser-Profil ohne Erweiterungen. Die Adresszeile zeigt die Workers-Adresse der App; falls der eigene Name im Link stört, Adresszeile im Schnitt zuschneiden.
@@ -335,7 +335,7 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 2. **Aufnahmetag: entschieden.** Sonntag 13.12.2026, Demo-Woche 07.–13.12. bleibt (Abschnitt 6.1).
 3. **Eintragsart in der Oberfläche:** Die Datenbank kennt Kernzeit, Verfügungszeit, Vertretung, Fortbildung, Sonstiges (F-01). Die Oberfläche lässt aber nur „Gearbeitet“ oder „Fortbildung“ wählen; neue Blöcke werden als Kernzeit gespeichert. „Vertretung“ und „Verfügungszeit“ sind in der App also nicht als Art sichtbar, die Rechnung ist davon unabhängig (A8). Der Sprechertext sagt deshalb nur „als Vertretung“ und beschriftet nichts auf dem Bild. Entscheiden: so lassen, oder die Auswahl noch bauen, oder in der Abgrenzung nennen.
 4. **Handprüfung der Testfälle:** Laut Testfaelle.md steht die Handrechnung durch Carsten und die Prüfung durch Ayleen noch aus. Szene 12 sagt „54 Testrechnungen laufen fehlerfrei“, das stimmt für den automatischen Lauf. Ob „stimmen nachgerechnet“ gesagt werden darf, hängt von der Handprüfung ab.
-5. **„Alle Muss erfüllt“ in Szene 12:** erst sagen, wenn AP 11 (Test gegen die echte Anmeldung, Rollen, Datenbank, Druck als PDF) abgeschlossen ist. Das Protokoll listet diese Punkte noch als „nicht getestet“.
+5. **„Alle Muss erfüllt“ in Szene 12:** Live-Prüfung AP 11 ist durch (10.12.2026). Sagen darf man es, sobald **F-27 live ist** (kommt am 10.12.2026); bis dahin Bedingung. Offen bleiben Druck als PDF und die Datenbank-Eingabeprüfung (F-03), beide bei Carsten.
 6. **Cron-Job gegen das Pausieren des Free-Tarifs:** im Protokoll als Schritt geplant; bitte Stand prüfen. Ist er nicht eingerichtet, die Aussage in Szene 12 so lassen („pausiert ohne Nutzung“).
 7. **Aufwandszahlen: entschieden.** Die Schätzungen in Abschnitt 4 passen (Carsten, 10.12.2026).
 8. **Namen im Abspann: entschieden.** Volle Namen: Ayleen Müller und Carsten Nanninga.
