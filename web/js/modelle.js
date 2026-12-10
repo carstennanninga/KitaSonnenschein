@@ -1,0 +1,168 @@
+// View models: they turn stored rows into the numbers the screens show. Every number comes
+// from rechenkern.js; this file only picks the right period, passes the cut-off date and
+// formats. There is deliberately no second calculation here.
+import {
+  tagesBilanz, istAusEintraegen, wochenSaldo, monatsSaldo, uebertrag, hinweisPlus, resturlaub, vertragAm, dienstplanAm,
+  monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll,
+} from './rechenkern.js';
+import { ABWESENHEIT_ARTEN, ARTEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
+import { wochenstart } from './rechenkern.js';
+
+/** Core input of one person: rows of the tables, shaped like the migration. */
+export const leereDaten = () => ({ vertraege: [], dienstplan: [], zeiteintraege: [], abwesenheiten: [], feiertage: [] });
+
+const startOpt = (profil) => ({ startsaldoMin: profil.startsaldo_min ?? 0, startdatum: profil.startdatum });
+
+/** Balance (ticks) of a person "as of today": start balance + all days up to and including today. */
+export const saldoHeute = (profil, daten, heute) => uebertrag(heute, startOpt(profil), daten);
+
+export const hatHinweis = (saldoTick, grenzeMin) => hinweisPlus(saldoTick, grenzeMin);
+
+// ---------------------------------------------------------------------------
+// Day: live preview of the form (without saving)
+// ---------------------------------------------------------------------------
+
+/**
+ * Preview of one day for the form state { art, bloecke: [{beginn, ende}] }.
+ * The form replaces what is stored for that day: entries and absences of the day are
+ * swapped for the form content and then handed to the core.
+ */
+export function tagVorschau(daten, datum, form) {
+  const fix = ABWESENHEIT_ARTEN.has(form.art);
+  const gueltig = form.bloecke.filter((b) => b.beginn && b.ende);
+  const eintraege = fix || form.art === 'feiertag' ? [] : gueltig.map((b) => ({ datum, beginn: b.beginn, ende: b.ende, art: form.art === 'fortbildung' ? 'fortbildung' : 'kernzeit' }));
+  const d2 = {
+    ...daten,
+    zeiteintraege: [...daten.zeiteintraege.filter((e) => e.datum !== datum), ...eintraege],
+    abwesenheiten: [...daten.abwesenheiten.filter((a) => !(a.von <= datum && datum <= a.bis)), ...(fix ? [{ von: datum, bis: datum, art: form.art }] : [])],
+  };
+  const bil = tagesBilanz(datum, d2);
+  const arbeit = istAusEintraegen(eintraege);
+  // overlap check through the core: summed single blocks vs. merged total
+  const einzeln = eintraege.reduce((s, e) => s + istAusEintraegen([e]).bruttoTick, 0);
+  const ueberlappt = einzeln > arbeit.bruttoTick;
+  const endeVorBeginn = form.bloecke.some((b) => b.beginn && b.ende && b.ende <= b.beginn);
+  return {
+    bil,
+    bruttoTick: arbeit.bruttoTick,
+    pauseTick: bil.pauseAbzugTick,
+    festerTag: fix || form.art === 'feiertag',
+    warnung: endeVorBeginn
+      ? 'Ein Block endet nicht nach seinem Beginn, er zählt nicht mit.'
+      : ueberlappt
+        ? 'Blöcke überschneiden sich, doppelte Zeit zählt nur einmal.'
+        : form.art === 'feiertag' && bil.sollTick === 0
+          ? 'Kein Soll laut Dienstplan: keine Gutschrift.'
+          : '',
+    pauseText: pauseText(arbeit, form),
+  };
+}
+
+function pauseText(a, form) {
+  if (ABWESENHEIT_ARTEN.has(form.art) || form.art === 'feiertag') return 'Bei Abwesenheit wird keine Pause berechnet.';
+  const d = (t) => formatDauer(t);
+  const min = (t) => `${Math.round(t / (60 * TICKS_PRO_SEKUNDE))} min`;
+  if (!a.bruttoTick) return 'Ab 6 h Arbeitszeit sind mindestens 30 min Pause nötig (ab 9 h: 45 min).';
+  if (!a.erforderlichTick) return 'Bis 6 h Arbeitszeit ist keine Pause nötig.';
+  if (!a.abzugTick) return `Ab 6 h sind ${min(a.erforderlichTick)} Pause nötig. Die Lücke zwischen den Blöcken (${d(a.lueckenTick)}) zählt schon als Pause.`;
+  if (!a.lueckenTick) return `Ab 6 h sind ${min(a.erforderlichTick)} Pause nötig. Keine Lücke zwischen den Blöcken, daher wird automatisch abgezogen.`;
+  return `${min(a.erforderlichTick)} Pause nötig, Lücke ${d(a.lueckenTick)}: der Rest (${d(a.abzugTick)}) wird abgezogen.`;
+}
+
+/** What is stored for a day: the form state to start with. */
+export function tagAusgangszustand(daten, datum) {
+  const abw = daten.abwesenheiten.find((a) => a.von <= datum && datum <= a.bis);
+  const eintraege = daten.zeiteintraege.filter((e) => e.datum === datum).sort((a, b) => a.beginn.localeCompare(b.beginn));
+  const istFeiertag = daten.feiertage.some((f) => (typeof f === 'string' ? f : f.datum) === datum);
+  if (abw) return { gespeichert: true, art: abw.art, bloecke: [], eintraege };
+  if (eintraege.length) {
+    const nurFortbildung = eintraege.every((e) => e.art === 'fortbildung');
+    return { gespeichert: true, art: nurFortbildung ? 'fortbildung' : 'arbeit', bloecke: eintraege.map((e) => ({ beginn: zeitKurz(e.beginn), ende: zeitKurz(e.ende) })), eintraege };
+  }
+  return { gespeichert: istFeiertag, art: istFeiertag ? 'feiertag' : 'arbeit', bloecke: [], eintraege };
+}
+
+// ---------------------------------------------------------------------------
+// Week
+// ---------------------------------------------------------------------------
+
+/** Seven day rows plus the week total ("Soll bis heute"). */
+export function wochenModell(daten, profil, datum, heute) {
+  const von = wochenstart(datum);
+  const tage = tageZwischen(von, addTage(von, 6)).map((tag) => {
+    const zukunft = tag > heute;
+    const vorStart = tag < profil.startdatum;
+    const b = tagesBilanz(tag, daten);
+    const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
+    let status;
+    if (vorStart) status = 'vor Start';
+    else if (zukunft) status = b.abwesenheit ? `${ARTEN[b.abwesenheit]} (geplant)` : 'kommt noch';
+    else if (b.abwesenheit) status = ARTEN[b.abwesenheit];
+    else if (eintraege.length) status = eintraege.every((e) => e.art === 'fortbildung') ? 'Fortbildung' : 'Gearbeitet';
+    else if (b.feiertag) status = 'Feiertag';
+    else if (b.sollTick > 0) status = 'offen';
+    else status = 'dienstfrei';
+    return {
+      datum: tag, label: `${wochentagKurz(tag)} ${datumKurz(tag)}`, status, zaehlt: !zukunft && !vorStart,
+      zeiten: eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + '), bil: b, offen: status === 'offen',
+    };
+  });
+  const summe = wochenSaldo(datum, daten, { ab: profil.startdatum, bis: heute });
+  return { von, bis: addTage(von, 6), kw: isoKw(datum), tage, summe, laufend: heute >= von && heute <= addTage(von, 6) };
+}
+
+// ---------------------------------------------------------------------------
+// Month
+// ---------------------------------------------------------------------------
+
+export function monatsModell(daten, profil, datum, heute, grenzeMin) {
+  const { von, bis } = monatsGrenzen(datum);
+  const ende = heute < bis ? heute : bis;
+  const opt = startOpt(profil);
+  const m = monatsSaldo(datum, daten, { ab: profil.startdatum, bis: heute });
+  const uebertragTick = uebertrag(addTage(von, -1), opt, daten);
+  const saldoTick = ende < von ? uebertragTick : uebertrag(ende, opt, daten);
+  const vertrag = vertragAm(daten.vertraege, ende < von ? von : ende);
+  let urlaub = null;
+  if (vertrag) {
+    const r = resturlaub(Number(datum.slice(0, 4)), Number(vertrag.urlaubstage_jahr), daten);
+    urlaub = { anspruch: Number(vertrag.urlaubstage_jahr), genommen: r.genommenTage, rest: r.resturlaubTage };
+  }
+  return {
+    von, bis, ende, laufend: heute >= von && heute <= bis, istZukunft: heute < von,
+    sollTick: m.sollTick, istTick: m.istTick, monatSaldoTick: m.saldoTick,
+    uebertragTick, uebertragAusStart: addTage(von, -1) < profil.startdatum, saldoTick,
+    hinweis: hinweisPlus(saldoTick, grenzeMin), urlaub,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Stammdaten (current values of a person) and Monatsbogen
+// ---------------------------------------------------------------------------
+
+/** Values shown in the Stammdaten form: contract and roster valid today (or the first one). */
+export function stammdatenAktuell(daten, heute) {
+  const sortiert = [...daten.vertraege].sort((a, b) => a.gueltig_ab.localeCompare(b.gueltig_ab));
+  const v = vertragAm(daten.vertraege, heute) ?? sortiert[0] ?? null;
+  const tage = [false, false, false, false, false, false, false];
+  const planDatum = v ? (v.gueltig_ab > heute ? v.gueltig_ab : heute) : heute;
+  for (const d of dienstplanAm(daten.dienstplan, planDatum)) tage[d.wochentag - 1] = true;
+  return { vertrag: v, tage };
+}
+
+export const tagessollTick = (grundMin, vzMin, n) => tagessoll(grundMin, vzMin, n);
+
+/** Rows of the Monatsbogen (print sheet). Days after today and before the start do not count. */
+export function bogenModell(daten, profil, datum, heute, grenzeMin) {
+  const { von, bis } = monatsGrenzen(datum);
+  const zeilen = tageZwischen(von, bis).map((tag) => {
+    const b = tagesBilanz(tag, daten);
+    const zaehlt = tag <= heute && tag >= profil.startdatum;
+    const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
+    const zeiten = eintraege.length
+      ? eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + ')
+      : b.abwesenheit ? ARTEN[b.abwesenheit] : b.feiertag ? 'Feiertag' : '';
+    return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten, zaehlt, bil: b };
+  });
+  return { zeilen, monat: monatsModell(daten, profil, datum, heute, grenzeMin) };
+}

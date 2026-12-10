@@ -1,0 +1,120 @@
+// Entry point: sign-in, role-dependent tabs, routing between the screens.
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { erzeugeApi } from './api.js';
+import { ladeProfil, ladeGrenzeMin, ladeDaten } from './daten.js';
+import { leereDaten } from './modelle.js';
+import { heuteIso, esc } from './logik.js';
+import { $, initTooltips, hideTip } from './ui.js';
+import { initDruck } from './druck.js';
+import { renderTag } from './ansicht-tag.js';
+import { renderWoche } from './ansicht-woche.js';
+import { renderMonat } from './ansicht-monat.js';
+import { renderLeitung } from './ansicht-leitung.js';
+
+const ROLLEN = { mitarbeitende: 'Mitarbeitende', leitung: 'Leitung', traeger: 'Träger · nur lesen' };
+const TABS = {
+  tag: 'Tag', woche: 'Woche', monat: 'Monat', leitung: 'Beschäftigte',
+};
+const TITEL = { tag: 'Zeit eintragen', woche: 'Meine Woche', monat: 'Mein Monat', leitung: 'Beschäftigte' };
+
+const params = new URLSearchParams(location.search);
+// Demo mode (invented data, no network) is only available on the local machine.
+const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const demoRolle = lokal ? params.get('demo') : null;
+const heuteFest = lokal && /^\d{4}-\d{2}-\d{2}$/.test(params.get('heute') ?? '') ? params.get('heute') : null;
+
+let api;
+let ctx = null;
+
+async function start() {
+  initTooltips();
+  initDruck();
+  if (demoRolle) {
+    const { erzeugeDemoApi } = await import('./demo-api.js');
+    api = erzeugeDemoApi(demoRolle, heuteFest ?? heuteIso());
+  } else {
+    if (!SUPABASE_ANON_KEY) return zeigeMeldung('Die Seite ist noch nicht eingerichtet: Der öffentliche Schlüssel fehlt in js/config.js.');
+    api = erzeugeApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
+  }
+  $('#logout').onclick = async () => { await api.abmelden(); ctx = null; zeigeLogin(); };
+  if (api.sitzung()) {
+    try { return await hochfahren(); } catch { /* session expired or no profile: fall through to sign-in */ }
+  }
+  zeigeLogin();
+}
+
+function zeigeMeldung(text) {
+  kopf(null);
+  $('#inhalt').innerHTML = `<p class="pad" role="alert">${esc(text)}</p>`;
+}
+
+function kopf(titel, who = '') {
+  $('#titel').textContent = titel ?? 'Arbeitszeit';
+  $('#who').textContent = who;
+  $('#logout').hidden = !who;
+  $('#tabs').hidden = !who;
+  if (!who) $('#tabs').innerHTML = '';
+}
+
+function zeigeLogin() {
+  kopf(null);
+  $('#inhalt').innerHTML = `
+    <form class="login" id="loginForm" novalidate>
+      <h1 style="font-size:1.4rem">Anmelden</h1>
+      <div class="fld"><label class="lbl" for="email">E-Mail</label><input type="email" id="email" class="full" autocomplete="username" required></div>
+      <div class="fld"><label class="lbl" for="pw">Passwort</label><input type="password" id="pw" class="full" autocomplete="current-password" required></div>
+      <button class="btn full" id="loginBtn" type="submit">Anmelden</button>
+      <div class="status" id="loginStatus" role="status"></div>
+    </form>`;
+  $('#loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const st = $('#loginStatus');
+    const email = $('#email').value.trim(), pw = $('#pw').value;
+    if (!email || !pw) { st.className = 'status bad'; st.textContent = 'Bitte E-Mail und Passwort eingeben.'; return; }
+    $('#loginBtn').disabled = true; st.className = 'status'; st.textContent = 'Melde an …';
+    try {
+      await api.anmelden(email, pw);
+      await hochfahren();
+    } catch (err) {
+      await api.abmelden().catch(() => {});
+      zeigeLogin();
+      $('#loginStatus').className = 'status bad';
+      $('#loginStatus').textContent = err.message;
+    }
+  };
+}
+
+async function hochfahren() {
+  const userId = api.sitzung().userId;
+  const profil = await ladeProfil(api, userId);
+  if (!profil) throw new Error('Für dieses Konto ist noch kein Profil angelegt. Bitte die Leitung informieren.');
+  const [grenzeMin, daten] = await Promise.all([ladeGrenzeMin(api), profil.rolle === 'traeger' ? leereDaten() : ladeDaten(api, profil.id)]);
+  const heute = heuteFest ?? heuteIso();
+  ctx = {
+    api, profil, grenzeMin, heute, daten, alle: null,
+    state: { tab: profil.rolle === 'traeger' ? 'leitung' : 'tag', woche: { datum: heute }, monat: { datum: `${heute.slice(0, 7)}-01` }, tagDatum: heute },
+    async neuLaden() { ctx.daten = profil.rolle === 'traeger' ? leereDaten() : await ladeDaten(api, profil.id); ctx.alle = null; },
+    setzeTitel: (t) => { $('#titel').textContent = t ?? TITEL[ctx.state.tab]; },
+  };
+  const tabs = profil.rolle === 'traeger' ? ['leitung'] : profil.rolle === 'leitung' ? ['tag', 'woche', 'monat', 'leitung'] : ['tag', 'woche', 'monat'];
+  $('#tabs').innerHTML = tabs.map((t) => `<button data-tab="${t}">${TABS[t]}</button>`).join('');
+  $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); $('#inhalt').focus({ preventScroll: true }); } };
+  kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
+  zeichne();
+}
+
+function zeichne() {
+  hideTip();
+  const { state, profil } = ctx;
+  const el = $('#inhalt');
+  el.onclick = el.onchange = el.oninput = null;
+  $('#titel').textContent = TITEL[state.tab];
+  document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === state.tab)));
+  const subj = { profil, daten: ctx.daten };
+  if (state.tab === 'tag') renderTag(el, ctx);
+  else if (state.tab === 'woche') renderWoche(el, ctx, subj, state.woche, { onTag: (d) => { state.tagDatum = d; state.tab = 'tag'; zeichne(); } });
+  else if (state.tab === 'monat') renderMonat(el, ctx, subj, state.monat);
+  else renderLeitung(el, ctx);
+}
+
+start().catch((e) => zeigeMeldung(e.message));

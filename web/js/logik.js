@@ -1,0 +1,210 @@
+// Pure helpers of the user interface: dates, input parsing, validation, change planning,
+// history texts. No DOM, no database and NO time arithmetic of the business logic: all
+// target/actual/balance values come from rechenkern.js (see modelle.js).
+import { parseDauer, formatDauer, formatSaldo, TICKS_PRO_SEKUNDE, wochentagIso, wochenstart, dienstplanAm } from './rechenkern.js';
+
+export const TICKS_PRO_MIN = 60 * TICKS_PRO_SEKUNDE;
+export const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+export const ARTEN = {
+  arbeit: 'Gearbeitet',
+  urlaub: 'Urlaub',
+  krank: 'Krank',
+  entlastungstag: 'Entlastungstag',
+  freizeitausgleich: 'Freizeitausgleich',
+  fortbildung: 'Fortbildung',
+  feiertag: 'Feiertag',
+};
+/** Day types that are saved as a whole-day absence (table abwesenheiten). */
+export const ABWESENHEIT_ARTEN = new Set(['urlaub', 'krank', 'entlastungstag', 'freizeitausgleich']);
+
+// ---------------------------------------------------------------------------
+// Dates (strings "YYYY-MM-DD", calendar arithmetic in UTC so daylight saving never matters)
+// ---------------------------------------------------------------------------
+
+const tag = (iso) => {
+  const [j, m, d] = iso.split('-').map(Number);
+  return Date.UTC(j, m - 1, d) / 86400000;
+};
+const iso = (t) => new Date(t * 86400000).toISOString().slice(0, 10);
+
+export const heuteIso = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const addTage = (datum, n) => iso(tag(datum) + n);
+export const addMonate = (datum, n) => {
+  const [j, m] = datum.split('-').map(Number);
+  const t = j * 12 + (m - 1) + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}-01`;
+};
+export const datumDe = (d) => d.split('-').reverse().join('.'); // 2026-12-03 -> 03.12.2026
+export const datumKurz = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
+export const wochentagKurz = (d) => WOCHENTAGE[wochentagIso(d) - 1];
+export const monatsName = (d) => `${MONATE[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
+export const monatNurName = (d) => MONATE[Number(d.slice(5, 7)) - 1];
+
+/** ISO calendar week number (week of the Thursday). */
+export function isoKw(datum) {
+  const donnerstag = tag(wochenstart(datum)) + 3;
+  const jahr = new Date(donnerstag * 86400000).getUTCFullYear();
+  return Math.floor((donnerstag - tag(`${jahr}-01-01`)) / 7) + 1;
+}
+
+export const zeitKurz = (z) => String(z).slice(0, 5); // "08:00:00" -> "08:00"
+
+// ---------------------------------------------------------------------------
+// Input parsing (h:mm text -> whole minutes; never decimals, A16)
+// ---------------------------------------------------------------------------
+
+/** "25", "25:30", "+1:30", "−0:45" -> minutes (integer) or NaN. Seconds are not allowed. */
+export function parseMinuten(text, { vorzeichen = false } = {}) {
+  let t = String(text ?? '').trim().replace(/^±/, '+'); // "±0:00" is how a zero balance is shown
+  if (/^[+\-−]?\d+$/.test(t)) t += ':00';
+  if (!vorzeichen && /^[+\-−]/.test(t)) return NaN;
+  try {
+    const ticks = parseDauer(t);
+    return ticks % TICKS_PRO_MIN === 0 ? ticks / TICKS_PRO_MIN : NaN;
+  } catch {
+    return NaN;
+  }
+}
+
+export const minutenText = (min) => formatDauer(min * TICKS_PRO_MIN);
+export const minutenSaldoText = (min) => (min === 0 ? '±0:00' : formatSaldo(min * TICKS_PRO_MIN));
+
+/** "30", "27,5", "27.5" -> number with at most one decimal, or NaN. */
+export function parseTage(text) {
+  const t = String(text ?? '').trim().replace(',', '.');
+  return /^\d{1,3}(\.\d)?$/.test(t) ? Number(t) : NaN;
+}
+export const tageText = (n) => String(n).replace('.', ',');
+
+// ---------------------------------------------------------------------------
+// Day entry: blocks, validation, change plan
+// ---------------------------------------------------------------------------
+
+/** Roster blocks of the weekday of `datum` as form blocks, sorted by start. */
+export function planBloecke(dienstplanZeilen, datum) {
+  const wt = wochentagIso(datum);
+  return dienstplanAm(dienstplanZeilen, datum)
+    .filter((d) => d.wochentag === wt)
+    .map((d) => ({ beginn: zeitKurz(d.beginn), ende: zeitKurz(d.ende) }))
+    .sort((a, b) => a.beginn.localeCompare(b.beginn));
+}
+
+/**
+ * Check form blocks. Completely empty blocks are ignored; a block with only one time or with
+ * end <= start is an error (F-03). Returns { bloecke: [valid blocks], fehler: text | '' }.
+ */
+export function pruefeBloecke(bloecke) {
+  const gueltig = [];
+  for (const [i, b] of bloecke.entries()) {
+    if (!b.beginn && !b.ende) continue;
+    if (!b.beginn || !b.ende) return { bloecke: [], fehler: `Zeitblock ${i + 1}: Bitte Von und Bis angeben oder den Block entfernen.` };
+    if (b.ende <= b.beginn) return { bloecke: [], fehler: `Zeitblock ${i + 1}: Bis muss nach Von liegen. Einträge über Mitternacht gibt es nicht.` };
+    gueltig.push(b);
+  }
+  return { bloecke: gueltig, fehler: '' };
+}
+
+/**
+ * Plan for the time entries of one day. `alt` = stored rows {id, beginn, ende, art},
+ * `neu` = wanted blocks {beginn, ende, art}. Unchanged rows stay untouched (so the history
+ * records only real changes); changed rows are updated, extra ones inserted/deleted.
+ * Returns { einfuegen: [blocks], aendern: [{id, werte}], loeschen: [id] }.
+ */
+export function planeEintraege(alt, neu) {
+  const a = [...alt].sort((x, y) => zeitKurz(x.beginn).localeCompare(zeitKurz(y.beginn)));
+  const n = [...neu].sort((x, y) => x.beginn.localeCompare(y.beginn));
+  const plan = { einfuegen: [], aendern: [], loeschen: [] };
+  const gleich = (r, b) => zeitKurz(r.beginn) === b.beginn && zeitKurz(r.ende) === b.ende && r.art === b.art;
+  const rest = a.filter((r) => {
+    const i = n.findIndex((b) => gleich(r, b));
+    if (i < 0) return true;
+    n.splice(i, 1);
+    return false;
+  });
+  rest.forEach((r, i) => {
+    if (i < n.length) plan.aendern.push({ id: r.id, werte: { beginn: n[i].beginn, ende: n[i].ende, art: n[i].art } });
+    else plan.loeschen.push(r.id);
+  });
+  plan.einfuegen = n.slice(rest.length);
+  return plan;
+}
+
+/**
+ * Plan to set the whole-day absence of `datum` (art = null removes it). Existing absences
+ * that cover the day are shortened or split so that only this one day changes.
+ * Returns { einfuegen: [row], aendern: [{id, werte}], loeschen: [id] }.
+ */
+export function planeAbwesenheit(zeilen, datum, art) {
+  const plan = { einfuegen: [], aendern: [], loeschen: [] };
+  let schonRichtig = false;
+  for (const z of zeilen.filter((r) => r.von <= datum && datum <= r.bis)) {
+    if (art && z.art === art) {
+      schonRichtig = true; // already booked with the wanted type, leave it alone
+      continue;
+    }
+    const davor = z.von < datum;
+    const danach = z.bis > datum;
+    if (!davor && !danach) plan.loeschen.push(z.id);
+    else if (davor) {
+      plan.aendern.push({ id: z.id, werte: { bis: addTage(datum, -1) } });
+      if (danach) plan.einfuegen.push({ von: addTage(datum, 1), bis: z.bis, art: z.art, notiz: z.notiz ?? null });
+    } else plan.aendern.push({ id: z.id, werte: { von: addTage(datum, 1) } });
+  }
+  if (art && !schonRichtig) plan.einfuegen.push({ von: datum, bis: datum, art });
+  return plan;
+}
+
+// ---------------------------------------------------------------------------
+// Change history texts (F-17, F-20)
+// ---------------------------------------------------------------------------
+
+const AKTION = { INSERT: 'angelegt', UPDATE: 'geändert', DELETE: 'gelöscht' };
+const dauerMin = (m) => minutenText(Number(m));
+
+/** One history row -> { gruppe: 'stamm' | 'eintraege', text } in German. */
+export function beschreibeAenderung(h) {
+  const d = h.neu ?? h.alt ?? {};
+  const alt = h.alt ?? {};
+  const neu = h.neu ?? {};
+  const aktion = AKTION[h.aktion] ?? h.aktion;
+  switch (h.tabelle) {
+    case 'arbeitsvertrag': {
+      const felder = [];
+      const f = (name, key, fmt) => {
+        if (h.aktion === 'UPDATE' && alt[key] === neu[key]) return;
+        felder.push(h.aktion === 'UPDATE' ? `${name} ${fmt(alt[key])} → ${fmt(neu[key])}` : `${name} ${fmt(d[key])}`);
+      };
+      f('Grundzeit', 'grundzeit_min', dauerMin);
+      f('VZ', 'vz_min', dauerMin);
+      f('Urlaub', 'urlaubstage_jahr', (v) => `${tageText(Number(v))} Tage`);
+      if (h.aktion === 'UPDATE' && alt.gueltig_ab !== neu.gueltig_ab) felder.push(`gültig ab ${datumDe(alt.gueltig_ab)} → ${datumDe(neu.gueltig_ab)}`);
+      return { gruppe: 'stamm', text: `Vertrag ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}${felder.length ? `: ${felder.join(', ')}` : ''}` };
+    }
+    case 'dienstplan':
+      return { gruppe: 'stamm', text: `Dienstplan ${WOCHENTAGE[d.wochentag - 1]} ${zeitKurz(d.beginn)}–${zeitKurz(d.ende)} ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}` };
+    case 'mitarbeitende': {
+      if (h.aktion !== 'UPDATE') return { gruppe: 'stamm', text: `Profil ${aktion}` };
+      const felder = [];
+      if (alt.startsaldo_min !== neu.startsaldo_min) felder.push(`Startsaldo ${minutenSaldoText(alt.startsaldo_min)} → ${minutenSaldoText(neu.startsaldo_min)}`);
+      if (alt.startdatum !== neu.startdatum) felder.push(`Startdatum ${datumDe(alt.startdatum)} → ${datumDe(neu.startdatum)}`);
+      if (alt.aktiv !== neu.aktiv) felder.push(neu.aktiv ? 'aktiviert' : 'deaktiviert');
+      if (alt.rolle !== neu.rolle) felder.push(`Rolle ${alt.rolle} → ${neu.rolle}`);
+      return { gruppe: 'stamm', text: `Profil geändert${felder.length ? `: ${felder.join(', ')}` : ''}` };
+    }
+    case 'zeiteintraege': {
+      const was = h.aktion === 'UPDATE' ? `${zeitKurz(alt.beginn)}–${zeitKurz(alt.ende)} → ${zeitKurz(neu.beginn)}–${zeitKurz(neu.ende)}` : `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}`;
+      return { gruppe: 'eintraege', text: `Zeiteintrag ${datumDe(d.datum)} ${was} ${aktion}` };
+    }
+    case 'abwesenheiten': {
+      const zeitraum = d.von === d.bis ? datumDe(d.von) : `${datumDe(d.von)}–${datumDe(d.bis)}`;
+      return { gruppe: 'eintraege', text: `${ARTEN[d.art] ?? d.art} ${zeitraum} ${aktion}` };
+    }
+    default:
+      return { gruppe: 'eintraege', text: `${h.tabelle} ${aktion}` };
+  }
+}
+
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

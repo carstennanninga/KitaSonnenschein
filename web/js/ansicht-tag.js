@@ -1,0 +1,127 @@
+// Screen "Tag": enter or change the times of one day (own data only).
+import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
+import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
+import { tagVorschau, tagAusgangszustand } from './modelle.js';
+import { speichereTag } from './daten.js';
+import { wochentagIso } from './rechenkern.js';
+
+const TAGNAMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+
+export function renderTag(el, ctx) {
+  const { state, profil } = ctx;
+  let D = null; // { datum, art, bloecke, gespeichert, plan, msg, msgArt, busy }
+  const istFeiertag = (d) => ctx.daten.feiertage.some((f) => f.datum === d);
+
+  function lade(datum, msg = '', msgArt = '') {
+    state.tagDatum = datum;
+    const a = tagAusgangszustand(ctx.daten, datum);
+    const plan = planBloecke(ctx.daten.dienstplan, datum);
+    D = { datum, art: a.art, gespeichert: a.gespeichert, plan, msg, msgArt, busy: false, bloecke: a.bloecke.length ? a.bloecke : a.gespeichert ? [] : plan.map((b) => ({ ...b })) };
+    zeichne();
+  }
+
+  function zeichne() {
+    hideTip();
+    el.innerHTML = `
+      <div class="navrow">
+        <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
+        <input type="date" id="datum" aria-label="Datum" value="${D.datum}">
+        <button class="icon" id="next" aria-label="Nächster Tag">›</button>
+      </div>
+      <div class="sub" id="sub" aria-live="polite"></div>
+      <div class="fld">
+        <label class="lbl" for="art">Art des Tages${tip('Urlaub, Krank, Entlastungstag und Feiertag zählen mit dem Tagessoll. Freizeitausgleich zählt nichts gut und baut Plusstunden ab. Fortbildung zählt mit den tatsächlichen Stunden.', 'Art des Tages')}</label>
+        <select id="art" class="full">${Object.entries(ARTEN).map(([k, v]) => `<option value="${k}"${k === 'feiertag' && !istFeiertag(D.datum) ? ' disabled' : ''}>${v}</option>`).join('')}</select>
+      </div>
+      <div class="blocksArea" id="blocks"></div>
+      <div class="res" id="res" aria-live="polite"></div>
+      <div class="two">
+        <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
+        <button class="btn" id="speichern">Speichern</button>
+      </div>
+      <div class="status" id="status" role="status"></div>`;
+    $('#art', el).value = D.art;
+    $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}`;
+    zeichneBloecke();
+    zeichneErgebnis();
+  }
+
+  const fest = () => ABWESENHEIT_ARTEN.has(D.art) || D.art === 'feiertag';
+
+  function zeichneBloecke() {
+    const dis = fest() || D.busy ? ' disabled' : '';
+    if (!D.bloecke.length) D.bloecke.push({ beginn: '', ende: '' });
+    const area = $('#blocks', el);
+    area.className = `blocksArea${fest() ? ' dim' : ''}`;
+    area.innerHTML = D.bloecke.map((b, i) => `
+      <div class="block">
+        <div><label for="b${i}">Von</label><input type="time" id="b${i}" data-i="${i}" data-k="beginn" value="${esc(b.beginn)}"${dis}></div>
+        <div><label for="e${i}">Bis</label><input type="time" id="e${i}" data-i="${i}" data-k="ende" value="${esc(b.ende)}"${dis}></div>
+        <button class="icon" data-del="${i}" aria-label="Zeitblock ${i + 1} entfernen"${dis}>×</button>
+      </div>`).join('') + `<button class="btn ghost full" id="add"${dis}>+ Weiteren Zeitblock</button>`;
+  }
+
+  function zeichneErgebnis() {
+    const v = tagVorschau(ctx.daten, D.datum, D);
+    const { bil } = v;
+    const diff = bil.saldoTick;
+    $('#res', el).innerHTML = `
+      <div class="big"><span>Tag zeigt</span><strong id="ist">${dauer(bil.istTick)}</strong></div>
+      <dl>
+        <dt>Gearbeitet</dt><dd>${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd>
+        <dt>Pause (automatisch)${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd>
+        <dt>Soll${tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Sekunden werden nur bei nicht glatten Werten gezeigt (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
+        <dt>Plus/Minus</dt><dd class="${klasse(diff)}">${saldo(diff)}</dd>
+      </dl>`;
+    // fixed-height status line: message > warning > hint
+    const st = $('#status', el);
+    if (D.msg) status(st, D.msg, D.msgArt || 'ok');
+    else if (v.warnung) status(st, `⚠ ${v.warnung}`, 'warn');
+    else if (!D.gespeichert && D.plan.length && D.art === 'arbeit') status(st, 'Aus dem Dienstplan vorausgefüllt. Bestätigen oder ändern.');
+    else if (!D.gespeichert && !bil.sollTick) status(st, 'Dienstfrei laut Dienstplan.');
+    else status(st, '');
+    const gleichPlan = D.plan.length === D.bloecke.length && D.plan.every((b, i) => b.beginn === D.bloecke[i].beginn && b.ende === D.bloecke[i].ende);
+    $('#bestaetigen', el).disabled = D.busy || D.gespeichert || !D.plan.length || D.art !== 'arbeit' || !gleichPlan;
+    $('#speichern', el).disabled = D.busy;
+  }
+
+  async function sichern(text) {
+    const { bloecke, fehler } = fest() ? { bloecke: [], fehler: '' } : pruefeBloecke(D.bloecke);
+    if (fehler) { D.msg = fehler; D.msgArt = 'bad'; zeichneErgebnis(); return; }
+    const hatteEintraege = ctx.daten.zeiteintraege.some((e) => e.datum === D.datum);
+    D.busy = true; D.msg = 'Speichere …'; D.msgArt = ''; zeichneBloecke(); zeichneErgebnis();
+    try {
+      await speichereTag(ctx.api, { personId: profil.id, datum: D.datum, art: D.art, bloecke }, ctx.daten);
+      await ctx.neuLaden();
+      lade(D.datum, `✓ ${text}${fest() && hatteEintraege ? ' Frühere Zeiteinträge des Tages wurden entfernt (die Historie bleibt).' : ''}`);
+    } catch (e) {
+      D.busy = false; D.msg = e.message; D.msgArt = 'bad'; zeichneBloecke(); zeichneErgebnis();
+    }
+  }
+
+  el.onchange = (e) => {
+    if (e.target.id === 'art') {
+      D.art = e.target.value; D.msg = '';
+      if (!fest() && !D.bloecke.some((b) => b.beginn || b.ende)) D.bloecke = D.plan.map((b) => ({ ...b }));
+      zeichneBloecke(); zeichneErgebnis();
+    } else if (e.target.id === 'datum' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) lade(e.target.value);
+  };
+  el.oninput = (e) => {
+    const i = e.target.dataset?.i;
+    if (i === undefined) return;
+    D.bloecke[i][e.target.dataset.k] = e.target.value; D.msg = '';
+    zeichneErgebnis();
+  };
+  el.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.id === 'prev') lade(addTage(D.datum, -1));
+    else if (b.id === 'next') lade(addTage(D.datum, 1));
+    else if (b.id === 'add') { D.bloecke.push({ beginn: D.bloecke.at(-1)?.ende ?? '', ende: '' }); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
+    else if (b.dataset.del !== undefined) { D.bloecke.splice(Number(b.dataset.del), 1); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
+    else if (b.id === 'speichern') sichern('Gespeichert. Woche und Monat zeigen den neuen Stand.');
+    else if (b.id === 'bestaetigen') sichern('Wie geplant bestätigt.');
+  };
+
+  lade(state.tagDatum ?? ctx.heute);
+}

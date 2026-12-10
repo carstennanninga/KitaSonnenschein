@@ -1,0 +1,276 @@
+// Tests for the UI logic (web/js/logik.js, modelle.js, daten.js, api.js) with invented data.
+// The calculation itself is tested in rechenkern.test.js; here only the glue is checked.
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe,
+} from '../js/logik.js';
+import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten } from '../js/modelle.js';
+import { formatDauer, formatSaldo } from '../js/rechenkern.js';
+import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
+import { erzeugeDemoApi } from '../js/demo-api.js';
+import { ladeDaten, speichereTag, speichereStammdaten } from '../js/daten.js';
+
+const MIN = 60 * 420;
+// Person: 21 h + 2 h VZ, Mon-Thu -> 5:45 per day. 2026-12-07 is a Monday.
+const profil = { id: 'p1', startdatum: '2026-11-02', startsaldo_min: 0 };
+const daten = () => ({
+  vertraege: [{ gueltig_ab: '2026-11-02', grundzeit_min: 1260, vz_min: 120, urlaubstage_jahr: '24.0' }],
+  dienstplan: [1, 2, 3, 4].map((w) => ({ id: `d${w}`, gueltig_ab: '2026-11-02', wochentag: w, beginn: '08:00:00', ende: '14:00:00' })),
+  zeiteintraege: [], abwesenheiten: [], feiertage: [],
+});
+
+describe('Eingaben', () => {
+  test('h:mm und ganze Stunden werden zu Minuten', () => {
+    assert.equal(parseMinuten('25:30'), 1530);
+    assert.equal(parseMinuten('40'), 2400);
+    assert.equal(parseMinuten('0:00'), 0);
+  });
+  test('Vorzeichen nur beim Startsaldo, ±0:00 ist erlaubt', () => {
+    assert.ok(Number.isNaN(parseMinuten('-1:00')));
+    assert.equal(parseMinuten('−1:10', { vorzeichen: true }), -70);
+    assert.equal(parseMinuten('±0:00', { vorzeichen: true }), 0);
+    assert.equal(parseMinuten('+1:30', { vorzeichen: true }), 90);
+  });
+  test('Dezimalzahlen und Sekunden werden abgelehnt', () => {
+    assert.ok(Number.isNaN(parseMinuten('2,5')));
+    assert.ok(Number.isNaN(parseMinuten('1:00:30')));
+    assert.ok(Number.isNaN(parseMinuten('abc')));
+  });
+  test('Urlaubstage mit höchstens einer Nachkommastelle', () => {
+    assert.equal(parseTage('27,5'), 27.5);
+    assert.ok(Number.isNaN(parseTage('27,55')));
+  });
+  test('Anzeige-Gegenstücke', () => {
+    assert.equal(minutenText(1530), '25:30');
+    assert.equal(minutenSaldoText(0), '±0:00');
+    assert.equal(minutenSaldoText(90), '+1:30');
+  });
+});
+
+describe('Datum', () => {
+  test('Tage und Monate addieren, auch über Jahresgrenzen', () => {
+    assert.equal(addTage('2026-12-31', 1), '2027-01-01');
+    assert.equal(addMonate('2026-12-01', 1), '2027-01-01');
+    assert.equal(addMonate('2026-01-01', -1), '2025-12-01');
+  });
+  test('Kalenderwoche nach ISO', () => {
+    assert.equal(isoKw('2026-12-03'), 49);
+    assert.equal(isoKw('2026-12-10'), 50);
+    assert.equal(isoKw('2027-01-01'), 53);
+  });
+});
+
+describe('Zeitblöcke prüfen', () => {
+  test('leere Blöcke werden ignoriert', () => {
+    const r = pruefeBloecke([{ beginn: '', ende: '' }, { beginn: '08:00', ende: '12:00' }]);
+    assert.equal(r.fehler, '');
+    assert.equal(r.bloecke.length, 1);
+  });
+  test('Ende vor oder gleich Beginn und halbe Blöcke werden abgewiesen', () => {
+    assert.match(pruefeBloecke([{ beginn: '12:00', ende: '08:00' }]).fehler, /Bis muss nach Von liegen/);
+    assert.match(pruefeBloecke([{ beginn: '08:00', ende: '08:00' }]).fehler, /Bis muss nach Von liegen/);
+    assert.match(pruefeBloecke([{ beginn: '08:00', ende: '' }]).fehler, /Von und Bis/);
+  });
+});
+
+describe('Änderungspläne', () => {
+  test('unveränderte Einträge bleiben unberührt', () => {
+    const alt = [{ id: 'a', beginn: '08:00:00', ende: '12:00:00', art: 'kernzeit' }];
+    const p = planeEintraege(alt, [{ beginn: '08:00', ende: '12:00', art: 'kernzeit' }]);
+    assert.deepEqual(p, { einfuegen: [], aendern: [], loeschen: [] });
+  });
+  test('geänderter Eintrag wird aktualisiert, zusätzlicher angelegt, fehlender gelöscht', () => {
+    const alt = [{ id: 'a', beginn: '08:00:00', ende: '12:00:00', art: 'kernzeit' }, { id: 'b', beginn: '13:00:00', ende: '15:00:00', art: 'kernzeit' }];
+    const p = planeEintraege(alt, [{ beginn: '08:00', ende: '12:30', art: 'kernzeit' }]);
+    assert.equal(p.aendern.length, 1);
+    assert.deepEqual(p.aendern[0].werte.ende, '12:30');
+    assert.deepEqual(p.loeschen, ['b']);
+    assert.equal(p.einfuegen.length, 0);
+  });
+  test('Abwesenheit mitten in einem Zeitraum teilt ihn in zwei', () => {
+    const zeilen = [{ id: 'x', von: '2026-12-07', bis: '2026-12-11', art: 'urlaub' }];
+    const p = planeAbwesenheit(zeilen, '2026-12-09', 'krank');
+    assert.deepEqual(p.aendern, [{ id: 'x', werte: { bis: '2026-12-08' } }]);
+    assert.equal(p.einfuegen.length, 2);
+    assert.ok(p.einfuegen.some((e) => e.von === '2026-12-10' && e.bis === '2026-12-11' && e.art === 'urlaub'));
+    assert.ok(p.einfuegen.some((e) => e.von === '2026-12-09' && e.art === 'krank'));
+  });
+  test('Abwesenheit entfernen und gleiche Art unverändert lassen', () => {
+    const zeilen = [{ id: 'x', von: '2026-12-09', bis: '2026-12-09', art: 'urlaub' }];
+    assert.deepEqual(planeAbwesenheit(zeilen, '2026-12-09', null).loeschen, ['x']);
+    assert.deepEqual(planeAbwesenheit(zeilen, '2026-12-09', 'urlaub'), { einfuegen: [], aendern: [], loeschen: [] });
+  });
+});
+
+describe('Historientexte', () => {
+  test('Vertrag geändert zeigt alt → neu', () => {
+    const t = beschreibeAenderung({ tabelle: 'arbeitsvertrag', aktion: 'UPDATE', alt: { gueltig_ab: '2026-09-01', grundzeit_min: 1500, vz_min: 60, urlaubstage_jahr: 30 }, neu: { gueltig_ab: '2026-09-01', grundzeit_min: 1500, vz_min: 120, urlaubstage_jahr: 30 } });
+    assert.equal(t.gruppe, 'stamm');
+    assert.match(t.text, /VZ 1:00 → 2:00/);
+    assert.doesNotMatch(t.text, /Grundzeit/);
+  });
+  test('Zeiteintrag gelöscht', () => {
+    const t = beschreibeAenderung({ tabelle: 'zeiteintraege', aktion: 'DELETE', alt: { datum: '2026-12-03', beginn: '08:00:00', ende: '15:00:00' }, neu: null });
+    assert.equal(t.gruppe, 'eintraege');
+    assert.equal(t.text, 'Zeiteintrag 03.12.2026 08:00–15:00 gelöscht');
+  });
+});
+
+describe('Ansichtsmodelle (Zahlen kommen aus dem Rechenkern)', () => {
+  test('Tagesvorschau: 8:00–15:00 ergibt 6:30 mit 0:30 Pause', () => {
+    const v = tagVorschau(daten(), '2026-12-07', { art: 'arbeit', bloecke: [{ beginn: '08:00', ende: '15:00' }] });
+    assert.equal(formatDauer(v.bil.istTick), '6:30');
+    assert.equal(formatDauer(v.pauseTick), '0:30');
+    assert.equal(formatDauer(v.bil.sollTick), '5:45');
+    assert.equal(formatSaldo(v.bil.saldoTick), '+0:45');
+  });
+  test('Tagesvorschau: Urlaub schreibt das Tagessoll gut, Freizeitausgleich nicht', () => {
+    assert.equal(formatDauer(tagVorschau(daten(), '2026-12-07', { art: 'urlaub', bloecke: [] }).bil.istTick), '5:45');
+    assert.equal(formatDauer(tagVorschau(daten(), '2026-12-07', { art: 'freizeitausgleich', bloecke: [] }).bil.istTick), '0:00');
+  });
+  test('Tagesvorschau warnt bei überlappenden Blöcken, ohne doppelt zu zählen', () => {
+    const v = tagVorschau(daten(), '2026-12-07', { art: 'arbeit', bloecke: [{ beginn: '08:00', ende: '10:00' }, { beginn: '09:00', ende: '11:00' }] });
+    assert.match(v.warnung, /überschneiden/);
+    assert.equal(formatDauer(v.bil.istTick), '3:00');
+  });
+  test('Tagesvorschau ersetzt die gespeicherten Einträge des Tages, nicht die anderer Tage', () => {
+    const d = daten();
+    d.zeiteintraege = [{ datum: '2026-12-07', beginn: '08:00:00', ende: '16:00:00', art: 'kernzeit' }, { datum: '2026-12-08', beginn: '08:00:00', ende: '12:00:00', art: 'kernzeit' }];
+    const v = tagVorschau(d, '2026-12-07', { art: 'arbeit', bloecke: [{ beginn: '08:00', ende: '10:00' }] });
+    assert.equal(formatDauer(v.bil.istTick), '2:00');
+    assert.equal(d.zeiteintraege.length, 2, 'Eingabedaten bleiben unverändert');
+  });
+  test('Ausgangszustand: Abwesenheit, Einträge, Feiertag, leer', () => {
+    const d = daten();
+    d.abwesenheiten = [{ von: '2026-12-07', bis: '2026-12-08', art: 'krank' }];
+    d.zeiteintraege = [{ datum: '2026-12-09', beginn: '08:00:00', ende: '12:00:00', art: 'fortbildung' }];
+    d.feiertage = [{ datum: '2026-12-10', bezeichnung: 'Beispiel' }];
+    assert.equal(tagAusgangszustand(d, '2026-12-08').art, 'krank');
+    assert.equal(tagAusgangszustand(d, '2026-12-09').art, 'fortbildung');
+    assert.equal(tagAusgangszustand(d, '2026-12-10').art, 'feiertag');
+    assert.deepEqual(tagAusgangszustand(d, '2026-12-11'), { gespeichert: false, art: 'arbeit', bloecke: [], eintraege: [] });
+  });
+  test('Woche: Soll nur bis heute, Zeilen ergeben die Summe', () => {
+    const d = daten();
+    d.zeiteintraege = [{ datum: '2026-12-07', beginn: '08:00:00', ende: '14:00:00', art: 'kernzeit' }];
+    const m = wochenModell(d, profil, '2026-12-09', '2026-12-08'); // today = Tuesday
+    assert.equal(m.tage.length, 7);
+    assert.equal(m.tage[2].status, 'kommt noch');
+    assert.equal(m.tage[1].status, 'offen');
+    assert.equal(formatDauer(m.summe.sollTick), '11:30');
+    const zeilenSoll = m.tage.filter((t) => t.zaehlt).reduce((s, t) => s + t.bil.sollTick, 0);
+    assert.equal(zeilenSoll, m.summe.sollTick);
+  });
+  test('Monat: Saldo = Übertrag + Monatssaldo, Hinweis ab der Grenze', () => {
+    const d = daten();
+    // 1 Dec 2026 is a Tuesday (duty day, 5:45 target, no entry): balance = start balance - 5:45
+    const p = { ...profil, startdatum: '2026-12-01', startsaldo_min: 2400 + 345 };
+    const m = monatsModell(d, p, '2026-12-01', '2026-12-01', 2400);
+    assert.equal(m.uebertragTick + m.monatSaldoTick, m.saldoTick);
+    assert.equal(formatDauer(m.saldoTick), '40:00');
+    assert.equal(m.hinweis, true, 'genau auf der Grenze löst aus');
+    assert.equal(monatsModell(d, p, '2026-12-01', '2026-12-01', 2401).hinweis, false);
+  });
+  test('Monat: Resturlaub aus dem Anspruch (Zahl als Text aus der Datenbank)', () => {
+    const d = daten();
+    d.abwesenheiten = [{ von: '2026-12-07', bis: '2026-12-08', art: 'urlaub' }];
+    const m = monatsModell(d, profil, '2026-12-01', '2026-12-10', 2400);
+    assert.deepEqual(m.urlaub, { anspruch: 24, genommen: 2, rest: 22 });
+  });
+  test('Saldo heute ist der Startsaldo vor dem Startdatum', () => {
+    assert.equal(saldoHeute({ ...profil, startsaldo_min: 90 }, daten(), '2026-10-01'), 90 * MIN);
+  });
+});
+
+describe('Datenzugriff mit Demo-Api', () => {
+  test('Tag speichern: Arbeit, dann Urlaub, dann zurück', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-10');
+    const personId = 'u-svenja';
+    let d = await ladeDaten(api, personId);
+    const tag = '2026-12-10';
+    await speichereTag(api, { personId, datum: tag, art: 'arbeit', bloecke: [{ beginn: '14:00', ende: '17:00' }] }, d);
+    d = await ladeDaten(api, personId);
+    assert.equal(d.zeiteintraege.filter((e) => e.datum === tag).length, 1);
+    await speichereTag(api, { personId, datum: tag, art: 'urlaub', bloecke: [] }, d);
+    d = await ladeDaten(api, personId);
+    assert.equal(d.zeiteintraege.filter((e) => e.datum === tag).length, 0);
+    assert.ok(d.abwesenheiten.some((a) => a.von === tag && a.art === 'urlaub'));
+    await speichereTag(api, { personId, datum: tag, art: 'arbeit', bloecke: [{ beginn: '14:00', ende: '17:00' }] }, d);
+    d = await ladeDaten(api, personId);
+    assert.ok(!d.abwesenheiten.some((a) => a.von <= tag && tag <= a.bis));
+  });
+  test('Mitarbeitende dürfen keine fremden Daten ändern', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-10');
+    await assert.rejects(() => api.einfuegen('zeiteintraege', [{ mitarbeiter_id: 'u-tom', datum: '2026-12-10', beginn: '08:00', ende: '09:00', art: 'kernzeit' }]), /Berechtigung/);
+  });
+  test('Träger darf nichts schreiben', async () => {
+    const api = erzeugeDemoApi('traeger', '2026-12-10');
+    await assert.rejects(() => api.aendern('mitarbeitende', 'u-tom', { startsaldo_min: 1 }), /Berechtigung/);
+  });
+  test('Stammdaten: neue Arbeitstage schreiben den Dienstplan ab „gültig ab“ neu', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const d = await ladeDaten(api, 'u-svenja');
+    const p = (await api.liste('mitarbeitende', { filter: { id: 'u-svenja' } }))[0];
+    await speichereStammdaten(api, 'u-svenja', { grundMin: 1260, vzMin: 180, urlaub: 24, tage: [true, true, true, true, true, false, false], gueltigAb: '2026-12-14', startsaldoMin: 0, startdatum: p.startdatum }, d, p);
+    const neu = await ladeDaten(api, 'u-svenja');
+    assert.equal(neu.vertraege.length, 2);
+    const ab = neu.dienstplan.filter((x) => x.gueltig_ab === '2026-12-14');
+    assert.deepEqual([...new Set(ab.map((x) => x.wochentag))].sort(), [1, 2, 3, 4, 5]);
+  });
+});
+
+describe('API-Client (fetch ersetzt)', () => {
+  const antwort = (status, body) => ({ ok: status < 400, status, text: async () => JSON.stringify(body) });
+  const speicher = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+
+  test('Filter werden zu PostgREST-Parametern', () => {
+    assert.deepEqual(filterZuParametern({ a: '1', b: ['gte', '2026-01-01'], c: ['in', ['x', 'y']] }), [['a', 'eq.1'], ['b', 'gte.2026-01-01'], ['c', 'in.(x,y)']]);
+  });
+  test('Anmelden, Seiten über 1000 Zeilen werden nachgeladen, Bearer-Token wird gesendet', async () => {
+    const aufrufe = [];
+    const fetchFn = async (url, opt) => {
+      aufrufe.push({ url, opt });
+      if (url.includes('/auth/v1/token')) return antwort(200, { access_token: 'AT', refresh_token: 'RT', expires_in: 3600, user: { id: 'u1' } });
+      const offset = Number(new URL(url).searchParams.get('offset'));
+      return antwort(200, Array.from({ length: offset === 0 ? 1000 : 5 }, (_, i) => ({ id: offset + i })));
+    };
+    const api = erzeugeApi({ url: 'https://x.test', anonKey: 'ANON', speicher: speicher(), fetchFn });
+    assert.deepEqual(await api.anmelden('a@b.test', 'pw'), { userId: 'u1' });
+    const z = await api.liste('zeiteintraege', { filter: { mitarbeiter_id: 'u1' } });
+    assert.equal(z.length, 1005);
+    const rest = aufrufe.filter((a) => a.url.includes('/rest/v1/'));
+    assert.equal(rest.length, 2);
+    assert.equal(rest[0].opt.headers.Authorization, 'Bearer AT');
+    assert.equal(rest[0].opt.headers.apikey, 'ANON');
+    assert.match(rest[0].url, /mitarbeiter_id=eq\.u1/);
+  });
+  test('Abgelaufener Token wird vor der Anfrage erneuert', async () => {
+    let jetzt = 1_000_000;
+    const urls = [];
+    const fetchFn = async (url) => {
+      urls.push(url);
+      if (url.includes('grant_type=password')) return antwort(200, { access_token: 'AT1', refresh_token: 'RT1', expires_in: 100, user: { id: 'u1' } });
+      if (url.includes('grant_type=refresh_token')) return antwort(200, { access_token: 'AT2', refresh_token: 'RT2', expires_in: 3600 });
+      return antwort(200, []);
+    };
+    const api = erzeugeApi({ url: 'https://x.test', anonKey: 'K', speicher: speicher(), fetchFn, jetzt: () => jetzt });
+    await api.anmelden('a@b.test', 'pw');
+    jetzt += 200_000;
+    await api.liste('feiertage');
+    assert.ok(urls.some((u) => u.includes('grant_type=refresh_token')));
+  });
+  test('Fehlermeldungen sind deutsch und verraten nichts Technisches', async () => {
+    assert.equal(fehlerText(400, { error_description: 'Invalid login credentials' }), 'E-Mail oder Passwort stimmt nicht.');
+    assert.match(fehlerText(0, null), /Keine Verbindung/);
+    const api = erzeugeApi({ url: 'https://x.test', anonKey: 'K', speicher: speicher(), fetchFn: async () => antwort(400, { error_description: 'Invalid login credentials' }) });
+    await assert.rejects(() => api.anmelden('a@b.test', 'falsch'), /E-Mail oder Passwort/);
+  });
+  test('Änderung ohne Treffer (RLS) wird als Fehler gemeldet', async () => {
+    const fetchFn = async (url) => (url.includes('/auth/') ? antwort(200, { access_token: 'A', refresh_token: 'R', expires_in: 3600, user: { id: 'u' } }) : antwort(200, []));
+    const api = erzeugeApi({ url: 'https://x.test', anonKey: 'K', speicher: speicher(), fetchFn });
+    await api.anmelden('a@b.test', 'pw');
+    await assert.rejects(() => api.aendern('mitarbeitende', 'u2', { aktiv: false }), /nicht gespeichert/);
+  });
+});

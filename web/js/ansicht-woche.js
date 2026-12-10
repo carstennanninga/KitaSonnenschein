@@ -1,0 +1,40 @@
+// Screen "Woche" (Mon-Sun) for one person: per day target, actual, balance and the week total.
+import { $, tip, dauer, saldo, klasse, hideTip, esc } from './ui.js';
+import { addTage, datumDe, datumKurz } from './logik.js';
+import { wochenModell } from './modelle.js';
+
+/** subj = { profil, daten }, st = { datum } (state of this view), opt = { onTag(datum) | null } */
+export function renderWoche(el, ctx, subj, st, opt = {}) {
+  const zeichne = () => {
+    hideTip();
+    const m = wochenModell(subj.daten, subj.profil, st.datum, ctx.heute);
+    const tiptext = m.laufend
+      ? `Die laufende Woche zählt das Soll nur bis heute (${datumKurz(ctx.heute)}). Spätere Tage zeigen – und zählen nicht in die Summe. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00, bis etwas eingetragen ist.`
+      : 'Vergangene Wochen zählen voll, spätere Tage einer laufenden Woche zählen nicht. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00.';
+    el.innerHTML = `
+      <div class="navrow">
+        <button class="icon" id="prev" aria-label="Vorherige Woche">‹</button>
+        <strong aria-live="polite">KW ${m.kw} · ${datumKurz(m.von)}–${datumDe(m.bis)}</strong>
+        <button class="icon" id="next" aria-label="Nächste Woche">›</button>
+      </div>
+      <div class="wkhead"><span>Tag</span><span>Soll bis heute${tip(tiptext, 'Soll bis heute')}</span><span>Ist</span><span>+/−</span></div>
+      <div>${m.tage.map((t) => {
+        const kopf = `<span>${t.label}<small>${esc(t.status)}${t.zeiten ? ` · ${t.zeiten}` : ''}</small></span>`;
+        const zahlen = t.zaehlt
+          ? `<span>${dauer(t.bil.sollTick)}</span><span>${dauer(t.bil.istTick)}</span><span class="${klasse(t.bil.saldoTick)}">${saldo(t.bil.saldoTick)}</span>`
+          : '<span>–</span><span>–</span><span>–</span>';
+        return opt.onTag
+          ? `<button class="wkbtn" data-tag="${t.datum}">${kopf}${zahlen}</button>`
+          : `<div class="wkbtn static">${kopf}${zahlen}</div>`;
+      }).join('')}</div>
+      <div class="wkrow"><span>Woche</span><span>${dauer(m.summe.sollTick)}</span><span>${dauer(m.summe.istTick)}</span><span class="${klasse(m.summe.saldoTick)}">${saldo(m.summe.saldoTick)}</span></div>`;
+  };
+  el.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'prev') { st.datum = addTage(st.datum, -7); zeichne(); }
+    else if (b.id === 'next') { st.datum = addTage(st.datum, 7); zeichne(); }
+    else if (b.dataset.tag) opt.onTag(b.dataset.tag);
+  };
+  zeichne();
+}

@@ -27,6 +27,7 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 12 | 03.12.2026 | Hosting: Cloudflare-Verbindung zum privaten Repo steht (Klonen erfolgreich); erster Deploy schlug fehl, weil noch kein Frontend-Ordner existiert | 🟡 teilweise |
 | 13 | 10.12.2026 | Node.js für Rechenkern-Tests geprüft (v26.5.1 vorhanden) | ✅ erledigt |
 | 15 | 10.12.2026 | Rechenkern (AP 8) mit Tests in `web/js/` und `web/tests/` | ✅ Modul und Tests da, 51 von 51 Abnahmefällen grün |
+| 16 | 10.12.2026 | Oberfläche Mitarbeitende und Leitung (AP 9, AP 10) in `web/`, Migrationen für `service_role` und Hinweisgrenze | 🟡 gebaut, lokal im Demo-Modus geprüft, Handtest mit Anmeldung offen |
 | 14 | 03.12.2026 | Git-Push über SSH-Port 443 eingerichtet (Port 22 im Netz blockiert) | ✅ erledigt |
 
 ---
@@ -341,3 +342,46 @@ node --test "web/tests/*.test.js"
 Hinweis: Node 26 nimmt bei `node --test` keinen Ordner mehr, sondern Dateien oder ein Glob-Muster.
 
 **Stand (10.12.2026):** 112 Tests, 112 grün, 0 rot, 0 offen. Davon sind 51 Abnahmetests aus `docs/analyse/testfaelle.json` (Ayleen, T-01 bis T-51), Erwartungswerte unverändert übernommen, alle grün. Die Datei wird über `TESTFAELLE_PFAD`, `docs/analyse/` im Repo oder den Worktree des Anforderungs-Chats gefunden; fehlt sie, wird der Block übersprungen.
+
+---
+
+## 16 · Oberfläche AP 9 und AP 10 (10.12.2026)
+
+**Grundlage:** abgenommener Entwurf `docs/entwurf/ui-entwurf.html`. Vanilla JavaScript mit ES-Modulen, kein Build-Schritt (Abschnitt 11). Die gesamte Rechnung kommt aus `web/js/rechenkern.js`; die Oberfläche wählt nur Zeitraum und Stichtag und formatiert.
+
+**Aufbau `web/`**
+
+| Datei | Aufgabe |
+|---|---|
+| `index.html`, `css/app.css` | Gerüst, Hell/Dunkel nach Systemeinstellung, Tippflächen ab 44 px, Schrift ab 16 px, feste Plätze für Meldungen und Listen |
+| `js/config.js` | Projekt-URL und öffentlicher (anon/publishable) Schlüssel. **Der Schlüssel muss dort noch eingetragen werden.** Der `service_role`-Key gehört nie hierher |
+| `js/api.js` | einziges Modul mit Netzzugriff: Auth (Passwort-Anmeldung, Token erneuern) und PostgREST über `fetch`, mit Seitenabruf über 1000 Zeilen. **Abweichung von Abschnitt 11:** kein `supabase-js`, weil ohne Rückfrage nichts hinzugefügt wird. Ein Tausch betrifft nur `api.js` und `demo-api.js` |
+| `js/daten.js` | Tabellen laden und speichern (Tag, Stammdaten, Hinweisgrenze, Feiertage) |
+| `js/modelle.js` | Ansichtsmodelle: ruft `rechenkern.js` auf, keine eigene Rechnung |
+| `js/logik.js` | Datum, Eingaben (h:mm, nie Dezimalzahlen), Prüfungen, Änderungspläne, Historientexte |
+| `js/ansicht-tag.js`, `-woche.js`, `-monat.js`, `-leitung.js`, `druck.js` | Bildschirme: Tageseintrag, Woche Mo–So mit „Soll bis heute“, Monat mit Saldo/Übertrag/Resturlaub/Hinweis, Liste/Stammdaten/Historie/Feiertage, Monatsbogen als Druckansicht |
+| `js/demo-api.js` | erfundene Daten im Speicher, nur zum lokalen Ausprobieren |
+| `js/app.js` | Anmeldung, Reiter je Rolle |
+
+**Rollen:** Mitarbeitende: Tag, Woche, Monat. Leitung: zusätzlich „Beschäftigte“ (Liste mit Saldo, Hinweisgrenze, Stammdaten, Historie, Woche/Monat je Person, Feiertage). Träger: nur „Beschäftigte“, alle Eingaben gesperrt; die Sperre in der Datenbank sichert RLS.
+
+**Lokal starten** (kein Build, keine Installation):
+```bash
+cd web && python3 -m http.server 8765
+```
+Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen Schlüssel in `web/js/config.js` eintragen. Ohne Anmeldung, mit erfundenen Daten: `http://localhost:8765/?demo=mitarbeitende`, `?demo=leitung` oder `?demo=traeger` (nur auf localhost; `&heute=2026-12-10` setzt das Datum fest).
+
+**Migrationen (am 10.12.2026 eingespielt, siehe unten):**
+- `20261210120000_service_role_grants.sql`: `select, insert, update` auf `public.mitarbeitende` für `service_role`, damit `scripts/testnutzer-anlegen.mjs` die Profile eintragen kann.
+- `20261210120500_einstellungen.sql`: Tabelle `einstellungen` mit einer Zeile (Hinweisgrenze, Vorgabe 40:00), lesbar für alle Angemeldeten, änderbar nur für die Leitung. Ohne sie zeigt die App die Vorgabe 40:00 und kann sie nicht speichern.
+
+**Einspielen der Migrationen (10.12.2026):** Die Supabase-CLI kam auch über den Handy-Hotspot nicht durch. Der Pooler auf Port 5432 lief in einen Timeout, ebenso die Direktverbindung, die nur über IPv6 erreichbar ist. Deshalb hat Carsten beide Migrationen am 10.12.2026 über den SQL-Editor eingespielt und `20261210120000` sowie `20261210120500` in `supabase_migrations.schema_migrations` eingetragen. Ein `supabase db push --remote --dry-run` wurde dadurch nicht ausgeführt. Danach lief `scripts/testnutzer-anlegen.mjs`: Die Profile für Leitung, Mitarbeitende und Träger sind eingetragen.
+
+**Getestet (10.12.2026):** `npm test`: 145 Tests, 145 grün (112 Rechenkern, 33 Oberfläche: Eingaben, Datum, Zeitblöcke, Änderungspläne, Historientexte, Ansichtsmodelle, Speichern über die Demo-Schnittstelle, API-Client mit ersetztem `fetch`). Im Demo-Modus im Browser (Handy-Breite, dunkel) für alle drei Rollen durchgeklickt: Tag bestätigen, auf Urlaub umstellen, Woche, Monat, Liste, Stammdaten speichern, Hinweisgrenze ändern, Druckansicht, Träger gesperrt. Keine Konsolenfehler. **Nicht getestet:** Anmeldung und alle Zugriffe auf Supabase (RLS, Historie-Trigger, echte Antworten der Data API), Drucken als PDF, Safari/Firefox, Tablet/PC-Breite.
+
+**Festlegungen und Abweichungen vom Entwurf**
+- Tage ohne Eintrag an Diensttagen stehen als „offen“ und zählen mit Ist 0:00 als Minus (wie im Rechenkern). Der Entwurf nahm offene Tage aus der Summe. So stimmen Woche, Monat und Übertrag überein.
+- „Freizeitausgleich“ ist zusätzlich in „Art des Tages“ (F-07). „Feiertag“ ist nur wählbar, wenn die Leitung den Tag als Feiertag angelegt hat.
+- Wer einen Tag auf Urlaub, Krank, Entlastungstag, Freizeitausgleich oder Feiertag stellt, löscht damit die Zeiteinträge des Tages (die Änderungshistorie behält sie).
+- Stammdaten: zusätzlich „Startdatum“. Ändert die Leitung die Arbeitstage, bekommen neue Tage die Kernzeit des ersten bisherigen Diensttags; ein Kernzeiten-Editor gehört nicht zu AP 10.
+- Nicht gebaut: CSV-Export (F-25), Schließzeiten für alle (F-21), Änderungshistorie für Mitarbeitende (F-20), Passwort-Zurücksetzen.
