@@ -429,16 +429,24 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 
 ---
 
-## 19 · Geplant: F-28 bis F-31 (10.12.2026)
+## 19 · Ausbau F-28 bis F-38 (10.12.2026)
 
-**Stand:** geplant, Stand folgt. Die Stunden dafür stammen aus Ayleens Anteil (krankheitsbedingt frei).
+**Stand:** F-28 und F-29 sind live seit 10.12.2026 14:18 (Commits b489e95, 444dccb, 8f3825b). F-30 bis F-38 sind geplant, Stand folgt. Ziel laut Hauptchat: Freitag Abend fertig, Samstag 12:00 Freeze für das Video. Die Stunden stammen aus Ayleens Anteil (krankheitsbedingt frei). Quelle jeweils: Entscheidung Carsten 10.12.2026, Logiklücke/Erweiterung, nicht im Interview.
 
-| Anforderung | Inhalt | Prüfung | Stand |
-|---|---|---|---|
-| F-28 | Schließzeit ändern und löschen (Leitung, für alle Personen der Schließzeit) | P-12 | geplant |
-| F-29 | Feiertage für ein Jahr vorschlagen lassen (Jahr und Bundesland, Leitung prüft und übernimmt) | P-13 | geplant |
-| F-30 | Passwort selbst zurücksetzen per E-Mail-Link | P-14 | geplant |
-| F-31 | Leitung legt Konten in der App an (Einladung per E-Mail, serverseitig, ohne Admin-Schlüssel im Browser) | P-15 | geplant |
+| Anforderung | Inhalt | Prüfung | Bereich | Stand |
+|---|---|---|---|---|
+| F-28 | Schließzeit ändern und löschen | P-12 | Oberfläche | live 14:18 |
+| F-29 | Feiertage für ein Jahr vorschlagen, Leitung übernimmt | P-13 | Oberfläche | live 14:18 |
+| F-30 | Passwort neu setzen ohne E-Mail (Startpasswort, Person wählt eigenes) | P-14 | Konten | geplant |
+| F-31 | Konten in der App anlegen und sperren, Startpasswort einmal sichtbar, serverseitig | P-15 | Konten | geplant |
+| F-32 | Austrittsdatum (danach kein Soll, Endsaldo fest) | P-16 | Rechenkern | geplant |
+| F-33 | Offene Tage sichtbar („N Tage noch offen“, Zahl je Person für die Leitung) | P-17 | Rechenkern | geplant |
+| F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | geplant |
+| F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | geplant |
+| F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe | P-20 | Web | geplant |
+| F-37 | Leitung bucht Abwesenheit für eine Person (auch ohne Login) | P-21 | Oberfläche | geplant |
+| F-38 | Abwesenheit als Zeitraum von–bis | P-22 | Oberfläche | geplant |
+
+**Entscheidung F-30:** ohne E-Mail, weil Supabase Free nur an Projektmitglieder mailt.
 
 **Umsetzung, Commits, Migrationen, Tests, Live-Stand:** folgen.
-

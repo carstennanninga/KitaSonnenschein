@@ -222,8 +222,15 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | P-10 | NF-07 | Eintrag älter als ein Jahr nachtragen | Möglich, nichts wurde automatisch gelöscht |
 | P-12 | F-28 | Leitung hat 14.–18.12.2026 als Urlaub für alle gebucht. Sie ändert den Zeitraum auf 14.–16.12. und danach löscht sie die Schließzeit | Nach der Änderung haben alle Personen Urlaub nur noch am 14.–16.12.; Salden stimmen mit T-17. Nach dem Löschen ist bei allen Personen kein Urlaub aus dieser Schließzeit mehr gebucht, Zeiteinträge sind unverändert. Mitarbeitende und Träger sehen die Funktion nicht |
 | P-13 | F-29 | Leitung wählt Jahr 2027 und Bundesland, lässt Feiertage vorschlagen, entfernt einen Vorschlag und übernimmt den Rest | Es wird nur gespeichert, was die Leitung übernimmt. Ein schon vorhandener Feiertag wird nicht doppelt angelegt. Ein Feiertag an einem Arbeitstag schreibt danach das Tagessoll gut (T-21), an einem dienstfreien Tag nicht (T-22) |
-| P-14 | F-30 | Auf der Anmeldeseite „Passwort vergessen“ mit einer Testadresse, dann mit einer unbekannten Adresse. Link aus der Test-Mail öffnen, neues Passwort setzen, anmelden | Beide Anfragen zeigen dieselbe neutrale Meldung. Mit dem Link lässt sich ein neues Passwort setzen, das alte gilt nicht mehr, die Anmeldung klappt |
-| P-15 | F-31 | Leitung legt ein Konto mit erfundener Testadresse an (Rolle Mitarbeitende). Danach versucht eine Mitarbeitende und der Träger dasselbe | Die Person erhält eine Einladung und kann sich nach dem Setzen des Passworts anmelden, sieht nur eigene Daten (P-02). Mitarbeitende und Träger können kein Konto anlegen (Meldung, kein neues Konto). Im Browser (Quelltext, Netzwerk) kommt kein Admin-Schlüssel vor |
+| P-14 | F-30 | Leitung setzt für Svenja ein Startpasswort. Svenja meldet sich damit an | Beim ersten Anmelden verlangt die App ein eigenes Passwort. Danach gilt nur das neue, das Startpasswort funktioniert nicht mehr. Mitarbeitende und Träger können für andere kein Passwort setzen |
+| P-15 | F-31 | Leitung legt ein Konto mit erfundener Testadresse an (Rolle Mitarbeitende), notiert das einmal sichtbare Startpasswort und sperrt das Konto danach. Eine Mitarbeitende und der Träger versuchen dasselbe | Die Person kann sich mit dem Startpasswort anmelden und sieht nur eigene Daten (P-02). Das Startpasswort ist nach dem Schließen nicht mehr abrufbar. Nach dem Sperren ist keine Anmeldung möglich, Daten und Salden bleiben erhalten. Mitarbeitende und Träger können kein Konto anlegen oder sperren. Im Browser kommt kein Admin-Schlüssel vor |
+| P-16 | F-32 | Leitung (Mo–Fr, 25:00 + 2:00), Startsaldo 0:00 ab 07.12.2026, Austrittsdatum Mi 09.12.2026, Mo–Mi je Urlaub. Frage: Woche 07.–13.12. und Saldo am 31.12.2026 | Soll 16:12 (3 × 5:24), Ist 16:12, Saldo 0:00. Do und Fr zählen nicht als offen und nicht als Minus. Der Saldo am 31.12.2026 ist unverändert 0:00 |
+| P-17 | F-33 | Svenja (Mo–Fr) hat nur am Mo 07.12. einen Eintrag, heute ist Sa 12.12.2026. Mira (Mo–Do) hat alle Diensttage eingetragen | Svenja sieht „4 Tage noch offen“ (Di bis Fr), die Leitung sieht in der Liste bei Svenja 4, bei Mira 0. Trägt Svenja den Di nach, steht dort 3 |
+| P-18 | F-34 | Anspruch 30 Tage. 2026 sind 3 Urlaubstage genommen (Rest 27, T-40). Ansicht Januar 2027, dann 05.01. bis 07.01.2027 Urlaub (3 Tage), danach Ansicht am 01.04.2027 | Ende 2026: 27 Tage Übertrag. Anfang 2027: 27 Übertrag + 30 Anspruch. Nach den 3 Urlaubstagen: Übertrag 24, Anspruch 30 (Übertrag wird zuerst verbraucht, A24). Ab 01.04.2027 ist der Übertrag verfallen, es bleiben 30. Stellt die Leitung den Stichtag auf 30.06., bleibt er bis dahin gültig |
+| P-19 | F-35 | Anmeldeseite ohne Anmeldung öffnen (Handy, PC) | Kurze Erklärung der App und Anmeldefeld sind sichtbar, keine Personendaten, keine Seitenfehler |
+| P-20 | F-36 | Widget-Adresse ohne Anmeldung aufrufen und in eine Testseite einbetten (iframe). Danach trägt die Leitung eine Öffnungszeit und einen Ausfall ein; eine Mitarbeitende versucht dasselbe | Das Widget zeigt Öffnungszeiten und Ausfälle, ohne Namen oder Salden. Eine Änderung der Leitung erscheint nach dem Neuladen. Mitarbeitende und Träger können nichts ändern. Anonyme Abfragen der Personentabellen werden abgewiesen |
+| P-21 | F-37 | Leitung bucht für Svenja, die nicht angemeldet ist, einen Tag als Krank | Der Tag zeigt bei Svenja Krank mit Ist 5:24 (T-18). Die Historie vermerkt die Leitung als Urheber. Eine Mitarbeitende kann das für andere nicht, der Träger auch nicht |
+| P-22 | F-38 | Leitung bucht für Svenja (Mo–Fr, 25:00 + 2:00) Krank von Mo 14.12. bis So 20.12.2026 | Mo–Fr je Ist 5:24 (Gutschrift 5 × 5:24 = 27:00), Sa und So keine Gutschrift (Soll 0, T-22). Woche: Soll 27:00, Ist 27:00, Saldo 0:00. Ein Zeitraum mit Beginn nach Ende wird abgewiesen |
 | P-11 | F-27 | Leitung trägt für Svenja Dienstzeiten je Arbeitstag ein; Svenja öffnet die Tageskarte. Danach Dienstzeiten entfernen und erneut öffnen | Mit Dienstzeiten ist die Karte vorbelegt und „Wie geplant bestätigen“ speichert diese Zeiten. Ohne Dienstzeiten ist die Karte leer, nichts wird vorgeschlagen |
 
 ## Rückverfolgung Anforderung → Testfall
@@ -253,8 +260,15 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | F-27 Dienstzeiten, Vorbelegung | P-11 |
 | F-28 Schließzeit ändern/löschen | P-12 |
 | F-29 Feiertage vorschlagen | P-13 |
-| F-30 Passwort zurücksetzen | P-14 |
-| F-31 Konten durch die Leitung | P-15 |
+| F-30 Passwort neu setzen | P-14 |
+| F-31 Konten anlegen und sperren | P-15 |
+| F-32 Austrittsdatum | P-16 |
+| F-33 Offene Tage sichtbar | P-17 |
+| F-34 Resturlaub über den Jahreswechsel | P-18 |
+| F-35 Anmeldeseite als Landingpage | P-19 |
+| F-36 Öffentliches Widget | P-20 |
+| F-37 Abwesenheit für eine Person buchen | P-21 |
+| F-38 Abwesenheit als Zeitraum | P-22 |
 | F-23 Resturlaub (Kann) | T-40 |
 | F-24 Hinweis, einstellbare Grenze (Kann) | T-38, T-39, T-44, T-45 |
 | NF-01 Korrektheit | alle T-Fälle |
