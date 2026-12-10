@@ -4,6 +4,7 @@ import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planB
 import { tagVorschau, tagAusgangszustand, offeneTageInfo } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
 import { speichereTag } from './daten.js';
+import { zeichneZeitraum } from './abwesenheit-zeitraum.js';
 import { wochentagIso } from './rechenkern.js';
 
 const TAGNAMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -45,7 +46,12 @@ export function renderTag(el, ctx) {
         <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
         <button class="btn" id="speichern">Speichern</button>
       </div>
-      <div class="status" id="status" role="status"></div>`;
+      <div class="status" id="status" role="status"></div>
+      <section class="card" id="zrWurzel" style="margin-top:16px"></section>`;
+    zeichneZeitraum($('#zrWurzel', el), {
+      api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', vonVorgabe: D.datum, holeDaten: () => ctx.daten,
+      neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `✓ ${text}`, 'ok'); }, // redraw the whole day: its type may have changed
+    });
     $('#art', el).value = D.art;
     $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}`;
     zeichneBloecke();

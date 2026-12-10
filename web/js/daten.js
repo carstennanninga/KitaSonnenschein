@@ -151,6 +151,21 @@ export async function speichereVerfall(api, stichtagMD) {
   await api.aendern('einstellungen', 'true', { urlaub_verfall_stichtag: stichtagMD });
 }
 
+/**
+ * F-37/F-38: book one absence period for one person (self, or by the Leitung). Existing
+ * absences inside the period are replaced/shortened, time entries stay. `ersetzeIds` = rows of
+ * an absence that is being changed: they are removed after the new period is written, so a
+ * failed write never loses the old booking.
+ */
+export async function speichereZeitraum(api, personId, von, bis, art, zeilen, ersetzeIds = []) {
+  const plan = planeSchliesszeit(zeilen.filter((z) => !ersetzeIds.includes(z.id)), von, bis, art, null);
+  plan.einfuegen = plan.einfuegen.map((a) => ({ ...a, mitarbeiter_id: personId }));
+  await fuehreAus(api, 'abwesenheiten', plan);
+  for (const id of ersetzeIds) await api.loeschen('abwesenheiten', id);
+}
+
+export const loescheAbwesenheit = (api, id) => api.loeschen('abwesenheiten', id);
+
 export async function speichereGrenze(api, grenzeMin) {
   await api.aendern('einstellungen', 'true', { hinweisgrenze_min: grenzeMin });
 }
