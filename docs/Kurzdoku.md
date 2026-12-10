@@ -1,0 +1,74 @@
+---
+projekt: Kita Sonnenschein – Digitale Arbeitszeiterfassung
+arbeitspaket: AP 13 Kurzdokumentation und Entscheidungsbegründung (höchstens 2 Seiten)
+abgabe: Abgabe 5, Do 17.12.2026, 09:50
+stand: 10.12.2026
+status: Entwurf, Prüfung durch Carsten offen
+---
+
+# Kurzdokumentation Kita Sonnenschein
+
+Digitale Arbeitszeiterfassung für die Kita „Sonnenschein“. Team: Ayleen Müller (Analyse und Qualität), Carsten Nanninga (Technik und Umsetzung). Alle Daten in App, Video und Doku sind erfunden.
+
+## 1 Entscheidung und verworfene Alternativen
+
+**Gewählt:** Eine Web-App im Browser (Vanilla JavaScript, ohne Build-Schritt) mit Supabase Free (Datenbank, Anmeldung, Region EU Frankfurt) und Hosting bei Cloudflare. Die Rechnung liegt in einem Rechenkern aus reinen Funktionen mit automatischen Tests.
+
+**Warum:** Die Kita will von zu Hause und auf privaten Handys eintragen (Interview Abschn. 4), die Verfügungszeit am Wochenende kommt dazu (A21). Das geht nur mit einem Dienst, der aus dem Internet erreichbar ist. Er kostet im Free-Tarif nichts (NF-04). Die Regel „jeder sieht nur seine Stunden, Leitung und Träger alle“ setzt die Datenbank selbst durch (Row Level Security). „Keine Cloud“ im Interview beschreibt den Ist-Stand und ist kein Verbot; die Kita nutzt mit Stay Informed schon einen Online-Dienst (A12).
+
+**Verworfen:**
+- *Lokale Lösung im Kita-Netz (PocketBase):* Eintragen von zu Hause und am Wochenende ginge nicht.
+- *Firebase:* Eine NoSQL-Datenbank passt schlechter zu Summen, Salden und Überträgen; Rollenregeln wären aufwendiger.
+- *React/Svelte mit Build-Schritt:* zu viel Einrichtung für das Zeitbudget, mehr Fehlerquellen. Ohne Toolchain bleibt die Übergabe an den Träger einfach.
+- *Low-Code (Glide, AppSheet, Softr):* Rechenlogik und Rollen lassen sich nicht abbilden, Free-Limits.
+- *GitHub Pages:* für private Repos kostenpflichtig, daher Cloudflare.
+
+## 2 Anforderung → Umsetzung → getestet
+
+Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Testfälle: [Testfaelle.md](analyse/Testfaelle.md). „Rechenkern“ = automatische Abnahmetests T-01 bis T-54 (`npm test`, 148 Tests grün, Stand 10.12.2026). „Oberfläche“ = im Demo-Modus mit erfundenen Daten durchgeklickt.
+
+| Anforderung | Umsetzung | getestet |
+|---|---|---|
+| F-01, F-02 Zeiteinträge, gestückelt, rückwirkend | Tageskarte mit mehreren Zeitblöcken, Änderungen rechnen alles neu | ja: T-14, T-16, T-36; Oberfläche ja |
+| F-03 Fehleingaben abweisen | Formular und Datenbank (`ende > beginn`) | Formular ja; Datenbank: [Carsten prüft] |
+| F-04, F-05 Stammdaten ab Datum, Tagessoll ohne Rundung | Stammdaten der Leitung; Rechnung in 1/420 Sekunden | ja: T-01 bis T-03, T-37, T-41, T-48 |
+| F-06 Pause automatisch | Summe > 6:00 → 30 min, > 9:00 → 45 min, Lücken zählen | ja: T-04 bis T-13, T-46 |
+| F-07, F-08 Abwesenheiten, Feiertage, F-26 Freizeitausgleich | „Art des Tages“, Feiertage pflegt die Leitung | ja: T-17 bis T-24, T-53 |
+| F-09, F-10 Fortbildung, Vertretung | tatsächliche Stunden, Soll bleibt | ja: T-25 bis T-29 |
+| F-11 bis F-13 Woche, Monat, Übertrag | Soll bis heute, Übertrag immer neu gerechnet (A14, A19, A23) | ja: T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
+| F-14 Anzeige h:mm | nie Dezimalzahlen | ja: T-15, Sichtprüfung |
+| F-15, F-16, F-19 Anmeldung, Rollen, Personenliste | Konten, RLS, Träger nur lesen | Oberfläche (Sperre) ja; Anmeldung und RLS: SQL-Tests in `docs/technik/rls-test`, Live-Test [Stand prüfen] |
+| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | [Stand prüfen] |
+| F-18 Monatsbogen | Druckansicht, PDF über den Browser | Druckansicht ja; Druck als PDF [Stand prüfen] |
+| F-21 Schließzeiten für alle | [Stand prüfen] | [Stand prüfen] |
+| F-23, F-24 Resturlaub, Hinweis ab 40 Plusstunden | Monatsansicht, Hinweisgrenze einstellbar | ja: T-38 bis T-40, T-44, T-45 |
+| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Vorbelegung aus den Dienstzeiten | P-11 [Stand prüfen] |
+| F-25 CSV-Export, Passwort zurücksetzen | **gestrichen**, Ersatz ist der Monatsbogen | – |
+| NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Demo-Modus Handy-Breite ja; Safari/Firefox, Tablet/PC [Stand prüfen] |
+| NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
+
+## 3 Arbeitsteilung und Abweichungen von der Planung
+
+**Zuständigkeiten (Plan):** Ayleen: Analyse, Annahmen, Testfälle, Test, Drehbuch. Carsten: Technik, Rechenkern, Oberfläche, Leitungsbereich, Demo-Aufnahme. Beide: Arbeitsplan, Kurzdoku, Abgabe.
+
+**Abweichungen:**
+- Ayleen ist krank. Carsten hat AP 3, 4, 5 und AP 12a (Drehbuch) übernommen.
+- **Vier-Augen-Prinzip:** Testfälle und Rechenkern entstanden in getrennten Durchgängen, die Testfälle wurden von Hand gerechnet, bevor der Rechenkern dagegen lief. Die Handprüfung durch Carsten und die Prüfung durch Ayleen stehen noch aus.
+- Annahme A12 geändert: Supabase und Cloudflare statt lokaler Lösung. Neue Annahmen A16 bis A23.
+- Kein `supabase-js`, die Oberfläche spricht die Schnittstelle direkt an (nur `api.js`).
+- Offene Tage zählen als Minus (A23), anders als im UI-Entwurf. Anforderungen F-26 und F-27 sind hinzugekommen, F-25 wurde gestrichen.
+- Der Cron-Job gegen das Pausieren des Free-Tarifs ist geplant, Stand [Carsten prüft].
+
+## 4 Risiken und Grenzen
+
+- **Zustimmung des Trägers und Auftragsverarbeitung (A12):** Ohne Zustimmung gibt es keinen Echtbetrieb. Der Träger soll Kontoinhaber werden und die Supabase-Auftragsverarbeitung annehmen.
+- **Free-Tarif:** Das Projekt pausiert nach einer Woche ohne Zugriff, es gibt keine automatischen Backups und keine Verfügbarkeitsgarantie. Ersatz für Backups ist der Monatsbogen.
+- **Kein Transaktions-Umbau:** Eine Änderung eines Tages besteht aus mehreren Schreibvorgängen, die nicht in einer Datenbank-Transaktion laufen. Bricht die Verbindung mittendrin ab, kann ein Tag teilweise gespeichert sein. Die Änderungshistorie zeigt den Zustand, die Person kann den Tag neu speichern.
+- **Nicht enthalten:** Eintragen ohne Internet, halbe Abwesenheitstage, Einträge über Mitternacht (Ausweg: zwei Einträge, bis 23:59 und ab 00:00), keine eigene Datensicherung.
+- **Offen ohne Antwort der Kita:** Aufbewahrungsfrist, Bundesland (Feiertage), Zählung der Sommerschließung (A1).
+
+## 5 KI-Nutzung
+
+Claude und Claude Code (Anthropic) wurden für Anforderungsentwurf, Testfälle mit Rechenwegen, Datenbankschema, Rechenkern, Oberfläche, Drehbuch und diese Doku genutzt. Für Video und Stimme kommen im Abspann zusätzlich eine selbst erzeugte KI-Stimme und Schnittwerkzeuge dazu. Einzelnachweis mit Datum, Zweck und Prüfung: [KI-Nutzung.md](KI-Nutzung.md).
+
+**Was selbst geprüft oder geändert wurde:** [Carsten prüft selbst]
