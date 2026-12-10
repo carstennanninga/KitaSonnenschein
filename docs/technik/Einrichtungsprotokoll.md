@@ -407,3 +407,19 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 
 **Weitere Funde und Behebung:** eigenes Profil nach dem Speichern (ca1d13d), Anzeige „1 Tag“ (58612a5), Info-Knöpfe auf 44 px, Feiertag-„×“ und Querscrollen (b64813e).
 
+---
+
+## 18 · F-20, F-21, F-27 nach AP 11 (10.12.2026)
+
+**Stand:** gebaut auf Branch `feat/oberflaechen` und auf origin gesichert, Automatiktests 167 von 167 grün. **Live und Migration angewendet: [Stand prüfen]** (Hauptchat bestätigt).
+
+| Anforderung | Umsetzung | Commit |
+|---|---|---|
+| F-27 Dienstzeiten je Arbeitstag | In den Stammdaten je aktivem Tag „von–bis“ (48 px), Hinweis „Leer lassen, wenn der Tag keine feste Dienstzeit hat“. Kein automatischer Dienstplan 08–12 mehr. Ohne Zeiten keine Vorbelegung und kein „Wie geplant bestätigen“ (das Soll bleibt). Prüfung: nur ein Feld oder Ende vor Beginn gibt eine Meldung. Der Dienstplan wird nur bei Änderung neu geschrieben, ab „Gültig ab“; die Historie zeigt die Dienstzeiten | 2f5d2be |
+| F-20 Historie für Mitarbeitende | Reiter „Monat“, Karte „Änderungshistorie“ (Meine Einträge / Stammdaten), nur lesen. Fremdänderungen „(Leitung)“, eigene „(von dir)“. Policy `aenderungshistorie_lesen`, Test: nur die eigene Historie | b5e73c2 |
+| F-21 Schließzeiten | Leitungsansicht unter „Feiertage“: Von, Bis, „Als Urlaub / Freizeitausgleich“, „Für alle eintragen“ (alle aktiven Mitarbeitenden und die Leitung, nicht der Träger), zweistufige Bestätigung. Vorhandene Abwesenheiten im Zeitraum werden ersetzt, gekürzt oder geteilt, gleiche Art bereits gebucht: keine Änderung. Zeiteinträge bleiben. Bei Teilfehler erscheint eine Namensliste, erneutes Tippen holt die Fehlenden nach | d089ed4 |
+
+**Migration:** `20261210160000_dienstplan_zeiten_optional` (Spalten `beginn` und `ende` im Dienstplan nullable), Commit f5e600c. Carsten spielt sie per SQL-Editor ein. Stand: **offen / [Stand prüfen]**.
+
+**Grenzen (für die Kurzdoku):** keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag).
+

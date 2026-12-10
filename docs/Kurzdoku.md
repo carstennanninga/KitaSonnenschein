@@ -38,11 +38,11 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 | F-11 bis F-13 Woche, Monat, Übertrag | Soll bis heute, Übertrag immer neu gerechnet (A14, A19, A23) | ja: T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
 | F-14 Anzeige h:mm | nie Dezimalzahlen | ja: T-15, Sichtprüfung |
 | F-15, F-16, F-19 Anmeldung, Rollen, Personenliste | Konten, RLS, Träger nur lesen | ja: SQL-Tests in `docs/technik/rls-test` und Live-Prüfung AP 11 (10.12.2026), alle drei Rollen angemeldet |
-| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | Leitung ja (Live, AP 11); Anzeige für Mitarbeitende (F-20) im Bau [Stand prüfen] |
+| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | Leitung ja (Live, AP 11); F-20 Anzeige für Mitarbeitende gebaut (nur lesen, nur eigene), Automatiktests grün; live [Stand prüfen] |
 | F-18 Monatsbogen | Druckansicht, PDF über den Browser | Vorschau ja (Live); Druckdialog/PDF [Carsten prüft] |
-| F-21 Schließzeiten für alle | [Stand prüfen] | [Stand prüfen] |
+| F-21 Schließzeiten für alle | Leitung trägt Von, Bis, Urlaub oder Freizeitausgleich für alle aktiven Beschäftigten ein, zweistufig bestätigt | Automatiktests grün; live [Stand prüfen]. Grenze: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag) |
 | F-23, F-24 Resturlaub, Hinweis ab 40 Plusstunden | Monatsansicht, Hinweisgrenze einstellbar | ja: T-38 bis T-40, T-44, T-45 |
-| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Vorbelegung aus den Dienstzeiten | P-11 [Stand prüfen] |
+| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Dienstzeiten je Arbeitstag in den Stammdaten; ohne Dienstzeiten keine Vorbelegung | Automatiktests grün; P-11 live [Stand prüfen] (braucht eine Datenbank-Migration, Stand [Stand prüfen]) |
 | F-25 CSV-Export, Passwort zurücksetzen | **gestrichen**, Ersatz ist der Monatsbogen | – |
 | NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Handy-Breite ja; Safari auf dem iPhone ja (Layoutfunde behoben); Firefox und Tablet nicht geprüft |
 | NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
