@@ -11,6 +11,7 @@ import { feiertageFuer, LAENDER } from './feiertage.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
+import { renderKontoNeu, renderKontoPerson } from './ansicht-konten.js';
 
 export async function renderLeitung(el, ctx) {
   const L = (ctx.state.leitung ??= { view: 'liste', id: null, sub: 'stamm', filter: 'alle', histGruppe: 'stamm' });
@@ -56,6 +57,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
         <button class="btn ghost" id="grenzeSpeichern"${dis}>Übernehmen</button></div>
       <div class="msgline" id="msg" role="status"></div>
     </section>
+    ${nurLesen ? '' : '<button class="btn full" id="kNeu" style="margin-bottom:12px">+ Neue Person anlegen</button>'}
     <div class="seg" role="group" aria-label="Filter">
       <button aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
       <button aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
@@ -109,8 +111,16 @@ function zeigeListe(el, ctx, L, nurLesen) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.f) { L.filter = b.dataset.f; zeigeListe(el, ctx, L, nurLesen); }
+    else if (b.id === 'kNeu') {
+      L.neu = true; L.id = null;
+      zeigeAnsicht('person', ctx, L);
+      scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      zeichneListe();
+      zeigePerson($('#detailCol', wurzel()), ctx, L, nurLesen);
+      ctx.setzeTitel('Neue Person');
+    }
     else if (b.dataset.id) {
-      L.id = b.dataset.id; L.sub = 'stamm';
+      L.id = b.dataset.id; L.sub = 'stamm'; L.neu = false;
       zeigeAnsicht('person', ctx, L);
       scrollTo({ top: 0, left: 0, behavior: 'instant' });
       zeichneListe();
@@ -194,13 +204,19 @@ function zeigeListe(el, ctx, L, nurLesen) {
 // ---------------------------------------------------------------------------
 function zeigePerson(el, ctx, L, nurLesen) {
   hideTip();
+  if (L.neu && !nurLesen) {
+    // account creation lives in ansicht-konten.js; afterwards the new person opens at the Stammdaten
+    const zurListe = () => { L.neu = false; zeigeAnsicht('liste', ctx, L); scrollTo({ top: 0, left: 0, behavior: 'instant' }); };
+    renderKontoNeu(el, ctx, { zurueck: zurListe, fertig: async (id) => { L.neu = false; L.id = id; L.sub = 'stamm'; ctx.alle = null; await renderLeitung(wurzel(), ctx); zeigeAnsicht('person', ctx, L); } });
+    return;
+  }
   const p = ctx.alle.profile.find((x) => x.id === L.id);
   if (!p) { el.innerHTML = '<div class="leer">Beschäftigte oder Beschäftigten aus der Liste wählen.</div>'; el.onclick = null; return; }
   const subj = { profil: p, daten: ctx.alle.daten.get(p.id) };
   el.innerHTML = `
     <button class="btn ghost zurueck" id="zurueck">‹ Zurück zur Liste</button>
     <div class="seg" role="group" aria-label="Ansicht">
-      ${[['stamm', 'Stammdaten'], ['woche', 'Woche'], ['monat', 'Monat']].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
+      ${[['stamm', 'Stammdaten'], ['woche', 'Woche'], ['monat', 'Monat'], ...(nurLesen ? [] : [['konto', 'Konto']])].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
     </div>
     <div id="sub"></div>`;
   el.onclick = (e) => {
@@ -211,6 +227,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
   };
   const sub = $('#sub', el);
   if (L.sub === 'woche') renderWoche(sub, ctx, subj, (L.woche ??= { datum: ctx.heute }));
+  else if (L.sub === 'konto' && !nurLesen) renderKontoPerson(sub, ctx, p);
   else if (L.sub === 'monat') renderMonat(sub, ctx, subj, (L.monat ??= { datum: `${ctx.heute.slice(0, 7)}-01` }));
   else zeigeStammdaten(sub, ctx, L, subj, nurLesen);
 }
