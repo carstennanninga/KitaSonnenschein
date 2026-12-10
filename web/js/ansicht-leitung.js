@@ -27,6 +27,16 @@ export async function renderLeitung(el, ctx) {
 }
 
 const wurzel = () => $('#inhalt');
+/**
+ * After every write: reload the own data first (ctx.neuLaden also clears ctx.alle), then load
+ * everybody again and redraw. The order matters: clearing ctx.alle after the redraw left the
+ * sub tabs and buttons of the open person without data (TypeError).
+ */
+async function neuRendern(ctx) {
+  await ctx.neuLaden();
+  ctx.alle = null;
+  await renderLeitung(wurzel(), ctx);
+}
 const initialen = (p) => `${p.vorname?.[0] ?? ''}${p.nachname?.[0] ?? ''}`.toUpperCase();
 /** Switch between list and detail (narrow screens show one of them, wide screens both). */
 function zeigeAnsicht(view, ctx, L) {
@@ -140,9 +150,8 @@ function zeigeListe(el, ctx, L, nurLesen) {
       b.disabled = true;
       try {
         for (const d of tage) await speichereFeiertag(ctx.api, d, namen[d]);
-        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        await neuRendern(ctx);
         status($('#fvMsg'), `✓ ${tage.length} Feiertag(e) übernommen.`, 'ok');
-        await ctx.neuLaden();
       } catch (err) { b.disabled = false; meldung('#fvMsg', err.message, 'bad'); }
     } else if (b.dataset.szedit !== undefined) {
       const g = schliesszeiten()[Number(b.dataset.szedit)];
@@ -158,9 +167,8 @@ function zeigeListe(el, ctx, L, nurLesen) {
       b.disabled = true;
       try {
         const r = await loescheSchliesszeit(ctx.api, g.ids);
-        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        await neuRendern(ctx);
         status($('#szMsg'), r.fehler.length ? `${r.geloescht} gelöscht, ${r.fehler.length} nicht. Bitte erneut tippen.` : `✓ Schließzeit gelöscht (${r.geloescht} Einträge).`, r.fehler.length ? 'bad' : 'ok');
-        await ctx.neuLaden();
       } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'szBtn') {
       const von = $('#szVon', el).value, bis = $('#szBis', el).value, art = $('#szArt', el).value;
@@ -176,17 +184,16 @@ function zeigeListe(el, ctx, L, nurLesen) {
       try {
         if (b.dataset.aendern) await loescheSchliesszeit(ctx.api, b.dataset.aendern.split(',')); // replace the old period of this closing
         const r = await speichereSchliesszeit(ctx.api, ctx.alle.profile.filter((p) => p.rolle !== 'traeger' && p.aktiv !== false).map((p) => ({ id: p.id, name: `${p.vorname} ${p.nachname}`, abwesenheiten: (ctx.alle.daten.get(p.id)?.abwesenheiten ?? []).filter((x) => !(b.dataset.aendern ?? '').split(',').includes(x.id)) })), von, bis, art);
-        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        await neuRendern(ctx);
         status($('#szMsg'), r.fehler.length ? `${r.geaendert} eingetragen, nicht geklappt bei: ${r.fehler.join(', ')}. Bitte erneut tippen.` : `✓ ${r.geaendert} Person(en) eingetragen.`, r.fehler.length ? 'bad' : 'ok');
-        await ctx.neuLaden();
       } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'fhAdd') {
       const d = $('#fhDatum', el).value, n = $('#fhName', el).value.trim();
       if (!d || !n) return meldung('#fhMsg', 'Bitte Datum und Bezeichnung angeben.', 'bad');
-      try { await speichereFeiertag(ctx.api, d, n); ctx.alle = null; await renderLeitung(wurzel(), ctx); status($('#fhMsg'), `✓ ${datumDe(d)} gespeichert.`, 'ok'); await ctx.neuLaden(); }
+      try { await speichereFeiertag(ctx.api, d, n); await neuRendern(ctx); status($('#fhMsg'), `✓ ${datumDe(d)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     } else if (b.dataset.fh) {
-      try { await loescheFeiertag(ctx.api, b.dataset.fh); ctx.alle = null; await renderLeitung(wurzel(), ctx); status($('#fhMsg'), '✓ Feiertag gelöscht.', 'ok'); await ctx.neuLaden(); }
+      try { await loescheFeiertag(ctx.api, b.dataset.fh); await neuRendern(ctx); status($('#fhMsg'), '✓ Feiertag gelöscht.', 'ok'); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     }
   };
@@ -219,7 +226,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
       holeDaten: () => ctx.alle.daten.get(p.id),
       neuLaden: async () => { // own data too (a Leitung can book for themselves), then the list with the balances
         await ctx.neuLaden(); ctx.alle = await ladeAlle(ctx.api);
-        zeigeListe($('#listCol', wurzel()), ctx, L, nurLesen);
+        zeigeListe($('#listCol', wurzel()), ctx, L, nurLesen); // keeps this card (and its message) in place
       },
     });
   } else if (L.sub === 'monat') renderMonat(sub, ctx, subj, (L.monat ??= { datum: `${ctx.heute.slice(0, 7)}-01` }));
@@ -304,10 +311,8 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
       b.disabled = true; msg('Speichere …', '');
       try {
         await speichereStammdaten(ctx.api, p.id, { grundMin: f.grundMin, vzMin: f.vzMin, urlaub, tage: f.tage, zeiten: f.zeiten, gueltigAb: ab, startsaldoMin: start, startdatum }, daten, p);
-        ctx.alle = null;
-        await renderLeitung(wurzel(), ctx);
+        await neuRendern(ctx);
         status($('#fMsg'), '✓ Gespeichert, in der Historie vermerkt.', 'ok');
-        if (p.id === ctx.profil.id) await ctx.neuLaden(false);
       } catch (err) { b.disabled = false; msg(err.message, 'bad'); }
     }
   };
