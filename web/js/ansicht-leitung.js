@@ -12,6 +12,7 @@ import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
 import { oeffnungPflegeHtml, zeigeOeffnungPflege } from './oeffnung-pflege.js';
+import { zeichneZeitraum } from './abwesenheit-zeitraum.js';
 
 export async function renderLeitung(el, ctx) {
   const L = (ctx.state.leitung ??= { view: 'liste', id: null, sub: 'stamm', filter: 'alle', histGruppe: 'stamm' });
@@ -202,8 +203,8 @@ function zeigePerson(el, ctx, L, nurLesen) {
   const subj = { profil: p, daten: ctx.alle.daten.get(p.id) };
   el.innerHTML = `
     <button class="btn ghost zurueck" id="zurueck">‹ Zurück zur Liste</button>
-    <div class="seg" role="group" aria-label="Ansicht">
-      ${[['stamm', 'Stammdaten'], ['woche', 'Woche'], ['monat', 'Monat']].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
+    <div class="seg vier" role="group" aria-label="Ansicht">
+      ${[['stamm', 'Stammdaten'], ['abw', 'Abwesenheit'], ['woche', 'Woche'], ['monat', 'Monat']].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
     </div>
     <div id="sub"></div>`;
   el.onclick = (e) => {
@@ -214,7 +215,17 @@ function zeigePerson(el, ctx, L, nurLesen) {
   };
   const sub = $('#sub', el);
   if (L.sub === 'woche') renderWoche(sub, ctx, subj, (L.woche ??= { datum: ctx.heute }));
-  else if (L.sub === 'monat') renderMonat(sub, ctx, subj, (L.monat ??= { datum: `${ctx.heute.slice(0, 7)}-01` }));
+  else if (L.sub === 'abw') {
+    sub.innerHTML = '<section class="card" id="zrWurzel"></section>';
+    zeichneZeitraum($('#zrWurzel', sub), {
+      api: ctx.api, personId: p.id, titel: 'Abwesenheit buchen', vonVorgabe: ctx.heute, mitListe: true, lesen: nurLesen,
+      holeDaten: () => ctx.alle.daten.get(p.id),
+      neuLaden: async () => { // own data too (a Leitung can book for themselves), then the list with the balances
+        await ctx.neuLaden(); ctx.alle = await ladeAlle(ctx.api);
+        zeigeListe($('#listCol', wurzel()), ctx, L, nurLesen);
+      },
+    });
+  } else if (L.sub === 'monat') renderMonat(sub, ctx, subj, (L.monat ??= { datum: `${ctx.heute.slice(0, 7)}-01` }));
   else zeigeStammdaten(sub, ctx, L, subj, nurLesen);
 }
 
