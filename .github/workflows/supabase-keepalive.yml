@@ -8,10 +8,9 @@
 #   Actions tab (a failed run also sends a mail to the repo owner).
 # - Uses only the PUBLIC publishable key from web/js/config.js (it is shipped to every browser
 #   anyway). Never put the service_role key here.
-# - The table einstellungen is granted to the role authenticated only, so an anonymous request is
-#   answered by the DATABASE with "permission denied" (HTTP 401/403, SQLSTATE 42501). That is a real
-#   round trip to Postgres and counts as success here. Everything else >= 400 fails the job:
-#   5xx, a wrong key (PGRST301), a missing table (PGRST205), no answer at all.
+# - The table oeffnungszeiten is readable for the role anon (public opening hours, no personal data),
+#   so the query is a real successful read: HTTP 200 = success, anything else fails the job
+#   (5xx, a wrong key, a missing table, no answer at all).
 name: supabase-keepalive
 
 on:
@@ -39,11 +38,7 @@ jobs:
           if [ -z "$url" ] || [ -z "$key" ]; then echo "URL or key not found in web/js/config.js"; exit 1; fi
           status=$(curl -sS -o response.json -w '%{http_code}' --max-time 30 \
             -H "apikey: $key" -H "Authorization: Bearer $key" \
-            "$url/rest/v1/einstellungen?select=id&limit=1")
+            "$url/rest/v1/oeffnungszeiten?select=wochentag&limit=1")
           echo "HTTP $status"
-          if [ "$status" -lt 400 ]; then exit 0; fi
-          # 401/403 with SQLSTATE 42501 = the database itself refused the anonymous read
-          if { [ "$status" = 401 ] || [ "$status" = 403 ]; } && grep -q '"code":"42501"' response.json; then
-            echo "Database answered (permission denied for anon, expected)."; exit 0
-          fi
+          if [ "$status" = 200 ]; then exit 0; fi
           echo "Keepalive query failed"; head -c 300 response.json; echo; exit 1

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kita Regenbogenhaus – Startseite (Beispiel)</title>
+  <style>
+    /* Invented homepage of a fictional Kita, only to show how the widget looks when embedded. */
+    body{margin:0;font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2a33;background:#fbf8ff}
+    header{background:#6a4fb3;color:#fff;padding:20px 16px}
+    header div{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+    header strong{font-size:1.5rem}
+    nav a{color:#fff;margin-right:16px}
+    .wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+    h1{font-size:2rem;margin:0 0 12px}
+    h2{font-size:1.3rem}
+    .bild{height:160px;border-radius:16px;background:linear-gradient(135deg,#ffd36b,#ff9fb2 55%,#8fd3ff);margin:0 0 16px}
+    aside h2{margin-top:0}
+    iframe{width:100%;height:760px;border:0;border-radius:16px}
+    @media (max-width:720px){.wrap{grid-template-columns:1fr}iframe{height:820px}}
+  </style>
+</head>
+<body>
+  <header><div><strong>Kita Regenbogenhaus</strong><nav><a href="#">Unser Haus</a><a href="#">Team</a><a href="#">Aufnahme</a><a href="#">Kontakt</a></nav></div></header>
+  <div class="wrap">
+    <main>
+      <div class="bild" role="img" aria-label="Bunter Farbverlauf als Platzhalterbild"></div>
+      <h1>Willkommen im Regenbogenhaus</h1>
+      <p>Bei uns spielen, lernen und lachen 60 Kinder von 1 bis 6 Jahren. Unser Team begleitet jedes Kind mit Zeit und Aufmerksamkeit.</p>
+      <h2>Aktuelles</h2>
+      <p>Das Sommerfest findet im Juni im Garten statt. Wir freuen uns auf Sie!</p>
+      <p><em>Erfundene Beispielseite für die Vorführung. Rechts steht das eingebettete Widget „Öffnungszeiten und Ausfälle“.</em></p>
+    </main>
+    <aside>
+      <!-- Embed snippet: paste this on the Kita homepage (replace the address by the live address of the app) -->
+      <iframe src="widget.html" title="Öffnungszeiten und Ausfälle" loading="lazy" style="width:100%;height:760px;border:0"></iframe>
+    </aside>
+  </div>
+</body>
+</html>
