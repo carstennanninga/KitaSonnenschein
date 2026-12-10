@@ -4,7 +4,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
-  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText,
 } from '../js/logik.js';
 import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
@@ -278,5 +278,16 @@ describe('API-Client (fetch ersetzt)', () => {
     const api = erzeugeApi({ url: 'https://x.test', anonKey: 'K', speicher: speicher(), fetchFn });
     await api.anmelden('a@b.test', 'pw');
     await assert.rejects(() => api.aendern('mitarbeitende', 'u2', { aktiv: false }), /nicht gespeichert/);
+  });
+});
+
+describe('Einzahl und Mehrzahl bei Tagen', () => {
+  test('„1 Tag“, sonst „Tage“ (auch 0, 0,5 und 30)', () => {
+    const t = (n) => `${tageText(n)} ${tageWort(n)}`;
+    assert.equal(t(1), '1 Tag');
+    assert.equal(t(0), '0 Tage');
+    assert.equal(t(0.5), '0,5 Tage');
+    assert.equal(t(30), '30 Tage');
+    assert.equal(t('1.0'), '1,0 Tag');
   });
 });

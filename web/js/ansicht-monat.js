@@ -1,6 +1,6 @@
 // Screen "Monat": month totals, carry-over, balance, plus-hours hint and remaining vacation.
 import { tip, dauer, saldo, klasse, hideTip } from './ui.js';
-import { addMonate, monatsName, monatNurName, tageText } from './logik.js';
+import { addMonate, monatsName, monatNurName, tageText, tageWort } from './logik.js';
 import { monatsModell } from './modelle.js';
 import { oeffneBogen } from './druck.js';
 
@@ -31,9 +31,9 @@ export function renderMonat(el, ctx, subj, st) {
         : `<span>Kein Hinweis (Grenze ${grenzeText} h)</span>`}</div>
       <section class="card"><h3>Urlaub ${m.von.slice(0, 4)}</h3>
       <dl class="kv">
-        <dt>Anspruch</dt><dd>${m.urlaub ? `${tageText(m.urlaub.anspruch)} Tage` : '–'}</dd>
-        <dt>Genommen</dt><dd>${m.urlaub ? `${tageText(m.urlaub.genommen)} Tage` : '–'}</dd>
-        <dt>Resturlaub${tip('Anspruch minus genommene Urlaubstage des Jahres. Zählt nur Urlaub an Diensttagen, nicht an Feiertagen. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} Tage` : '–'}</dd>
+        <dt>Anspruch</dt><dd>${m.urlaub ? `${tageText(m.urlaub.anspruch)} ${tageWort(m.urlaub.anspruch)}` : '–'}</dd>
+        <dt>Genommen</dt><dd>${m.urlaub ? `${tageText(m.urlaub.genommen)} ${tageWort(m.urlaub.genommen)}` : '–'}</dd>
+        <dt>Resturlaub${tip('Anspruch minus genommene Urlaubstage des Jahres. Zählt nur Urlaub an Diensttagen, nicht an Feiertagen. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} ${tageWort(m.urlaub.rest)}` : '–'}</dd>
       </dl></section>
       <button class="btn ghost full" id="drucken">Monatsbogen drucken</button>`;
   };

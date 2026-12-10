@@ -78,6 +78,8 @@ export function parseTage(text) {
   return /^\d{1,3}(\.\d)?$/.test(t) ? Number(t) : NaN;
 }
 export const tageText = (n) => String(n).replace('.', ',');
+/** "Tag" for exactly one day, otherwise "Tage" (also 0 and halves: "0,5 Tage"). */
+export const tageWort = (n) => (Number(n) === 1 ? 'Tag' : 'Tage');
 
 // ---------------------------------------------------------------------------
 // Day entry: blocks, validation, change plan
@@ -179,7 +181,7 @@ export function beschreibeAenderung(h) {
       };
       f('Grundzeit', 'grundzeit_min', dauerMin);
       f('VZ', 'vz_min', dauerMin);
-      f('Urlaub', 'urlaubstage_jahr', (v) => `${tageText(Number(v))} Tage`);
+      f('Urlaub', 'urlaubstage_jahr', (v) => `${tageText(Number(v))} ${tageWort(v)}`);
       if (h.aktion === 'UPDATE' && alt.gueltig_ab !== neu.gueltig_ab) felder.push(`gültig ab ${datumDe(alt.gueltig_ab)} → ${datumDe(neu.gueltig_ab)}`);
       return { gruppe: 'stamm', text: `Vertrag ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
