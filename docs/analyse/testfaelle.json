@@ -1,0 +1,4644 @@
+[
+ {
+  "id": "T-01",
+  "beschreibung": "[F-05] Tagessoll Leitung, 5 Tage (Interviewbeispiel)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tagessoll",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "tagessoll": "5:24"
+  }
+ },
+ {
+  "id": "T-02",
+  "beschreibung": "[F-05] Tagessoll Kollegin Mo–Do: Teiler sind 4 Arbeitstage, nicht 5 (A5)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1260,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tagessoll",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "tagessoll": "5:45"
+  }
+ },
+ {
+  "id": "T-03",
+  "beschreibung": "[F-05] Tagessoll nicht in ganzen Minuten teilbar (n = 4): exakt rechnen, keine Rundung (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tagessoll",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "tagessoll": "6:52:30"
+  }
+ },
+ {
+  "id": "T-04",
+  "beschreibung": "[F-06] Über 6 h ohne Lücke: 30 min Abzug",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "15:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "6:30",
+   "pause_abzug": "0:30"
+  }
+ },
+ {
+  "id": "T-05",
+  "beschreibung": "[F-06] Genau 6 h: keine Pause",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "14:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "6:00",
+   "pause_abzug": "0:00"
+  }
+ },
+ {
+  "id": "T-06",
+  "beschreibung": "[F-06] 6 h 1 min: Pause greift sofort",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "14:01"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "5:31",
+   "pause_abzug": "0:30"
+  }
+ },
+ {
+  "id": "T-07",
+  "beschreibung": "[F-06] Geteilter Dienst mit 1 h Lücke: kein Abzug (A6)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "14:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "8:00",
+   "pause_abzug": "0:00"
+  }
+ },
+ {
+  "id": "T-08",
+  "beschreibung": "[F-06] Lücke kleiner als Pflichtpause: nur die Differenz wird abgezogen",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "12:15",
+     "ende": "17:15"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "8:45",
+   "pause_abzug": "0:15"
+  }
+ },
+ {
+  "id": "T-09",
+  "beschreibung": "[F-06] Genau 9 h: noch 30 min Pause (nicht 45)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "8:30",
+   "pause_abzug": "0:30"
+  }
+ },
+ {
+  "id": "T-10",
+  "beschreibung": "[F-06] Über 9 h: 45 min Pause (A6, § 4 ArbZG)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "07:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "9:15",
+   "pause_abzug": "0:45"
+  }
+ },
+ {
+  "id": "T-11",
+  "beschreibung": "[F-06] 9 h 1 min: 45-min-Grenze greift sofort",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "17:01"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "8:16",
+   "pause_abzug": "0:45"
+  }
+ },
+ {
+  "id": "T-12",
+  "beschreibung": "[F-06] Über 9 h mit 30-min-Lücke: 15 min fehlen",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "07:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "12:30",
+     "ende": "17:30"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "9:45",
+   "pause_abzug": "0:15"
+  }
+ },
+ {
+  "id": "T-13",
+  "beschreibung": "[F-06] Kernzeit + Abendtermin: die lange Lücke zählt als Pause",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:30"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "6:30",
+   "pause_abzug": "0:00"
+  }
+ },
+ {
+  "id": "T-14",
+  "beschreibung": "[F-01] Gestückelte Zeiten ohne Lücke (Interviewbeispiel)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "16:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "17:00",
+     "ende": "17:15"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "1:15",
+   "pause_abzug": "0:00"
+  }
+ },
+ {
+  "id": "T-15",
+  "beschreibung": "[F-14] Anzeige in h:mm mit führender Null",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "09:00",
+     "ende": "09:08"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "0:08",
+   "saldo": "-5:16"
+  }
+ },
+ {
+  "id": "T-16",
+  "beschreibung": "[F-01] Überlappende Einträge werden zusammengelegt, nicht doppelt gezählt",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "11:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "5:00",
+   "pause_abzug": "0:00"
+  }
+ },
+ {
+  "id": "T-17",
+  "beschreibung": "[F-07] Urlaubstag Leitung = Tagessoll (Interviewbeispiel)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "5:24",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-18",
+  "beschreibung": "[F-07] Krank an einem kurzen Dienstag: Gutschrift = gemitteltes Tagessoll, nicht der Tagesplan (A4)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1260,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-08",
+     "bis": "2026-12-08",
+     "art": "krank"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-08"
+   }
+  },
+  "erwartet": {
+   "soll": "5:45",
+   "ist": "5:45",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-19",
+  "beschreibung": "[F-07] Entlastungstag zählt wie Urlaub (A3)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-11",
+     "bis": "2026-12-11",
+     "art": "entlastungstag"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-11"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "5:24",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-20",
+  "beschreibung": "[F-07] Freizeitausgleich baut Plusstunden ab: keine Gutschrift (A1)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-10",
+     "bis": "2026-12-10",
+     "art": "freizeitausgleich"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-10"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "0:00",
+   "saldo": "-5:24"
+  }
+ },
+ {
+  "id": "T-21",
+  "beschreibung": "[F-08] Feiertag an einem Arbeitstag: Gutschrift Tagessoll",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [
+    "2026-12-25"
+   ],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-25"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "5:24",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-22",
+  "beschreibung": "[F-08] Feiertag an einem dienstfreien Tag: keine Gutschrift (A9)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1260,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [
+    "2026-12-25"
+   ],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-25"
+   }
+  },
+  "erwartet": {
+   "soll": "0:00",
+   "ist": "0:00",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-23",
+  "beschreibung": "[F-08] Urlaub und Feiertag am selben Tag: nur einmal gutgeschrieben",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-25",
+     "bis": "2026-12-25",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [
+    "2026-12-25"
+   ],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-25"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "5:24",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-24",
+  "beschreibung": "[F-08] Arbeit an einem Feiertag zählt zusätzlich",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [
+    "2026-12-25"
+   ],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-25"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "10:24",
+   "saldo": "+5:00"
+  }
+ },
+ {
+  "id": "T-25",
+  "beschreibung": "[F-09] Fortbildung kürzer als Tagessoll: tatsächliche Stunden, Minus möglich (A10)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-09",
+     "art": "fortbildung",
+     "beginn": "09:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "4:00",
+   "saldo": "-1:24"
+  }
+ },
+ {
+  "id": "T-26",
+  "beschreibung": "[F-09] Lange Fortbildung läuft durch die Pausenregel (A17)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-09",
+     "art": "fortbildung",
+     "beginn": "08:30",
+     "ende": "16:30"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "soll": "5:24",
+   "ist": "7:30",
+   "saldo": "+2:06",
+   "pause_abzug": "0:30"
+  }
+ },
+ {
+  "id": "T-27",
+  "beschreibung": "[F-10] Vertretung statt Kernzeit (nur Nachmittag): wie gearbeitet, also Minus (A8)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "vertretung",
+     "beginn": "14:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "3:00",
+   "saldo": "-2:24"
+  }
+ },
+ {
+  "id": "T-28",
+  "beschreibung": "[F-10] Vertretung zusätzlich zur Kernzeit: Plus (A8)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "vertretung",
+     "beginn": "14:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "ist": "8:00",
+   "saldo": "+2:36"
+  }
+ },
+ {
+  "id": "T-29",
+  "beschreibung": "[F-10] Vertretung an einem dienstfreien Tag: Soll 0, alles Plus",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-12",
+     "art": "vertretung",
+     "beginn": "10:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-12"
+   }
+  },
+  "erwartet": {
+   "soll": "0:00",
+   "ist": "3:00",
+   "saldo": "+3:00"
+  }
+ },
+ {
+  "id": "T-30",
+  "beschreibung": "[F-11] Wochensaldo Leitung: Kernzeit, Verfügungszeit, Urlaub gemischt",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "15:00",
+     "ende": "16:30"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "verfuegungszeit",
+     "beginn": "16:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:00",
+   "ist": "28:54",
+   "saldo": "+1:54"
+  }
+ },
+ {
+  "id": "T-31",
+  "beschreibung": "[F-11] Wochensaldo Kollegin Mo–Do (Interviewbeispiel): 23:00 Ist = 23:00 Soll",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1260,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "14:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "14:00",
+     "ende": "17:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "23:00",
+   "ist": "23:00",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-32",
+  "beschreibung": "[F-11] Woche nur mit Kernzeit: nicht geleistete Verfügungszeit ist Minus",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:00",
+   "ist": "25:00",
+   "saldo": "-2:00"
+  }
+ },
+ {
+  "id": "T-33",
+  "beschreibung": "[F-12] Monatssaldo mit Krank, Urlaub, Feiertag, Fortbildung und Pausenfällen",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 600,
+     "vz_min": 60
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2027-02-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-01",
+     "art": "verfuegungszeit",
+     "beginn": "14:00",
+     "ende": "15:00"
+    },
+    {
+     "datum": "2027-02-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "verfuegungszeit",
+     "beginn": "13:00",
+     "ende": "14:30"
+    },
+    {
+     "datum": "2027-02-22",
+     "art": "fortbildung",
+     "beginn": "09:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2027-02-08",
+     "bis": "2027-02-08",
+     "art": "krank"
+    },
+    {
+     "von": "2027-02-15",
+     "bis": "2027-02-15",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [
+    "2027-02-17"
+   ],
+   "abfrage": {
+    "typ": "monat",
+    "datum": "2027-02-15"
+   }
+  },
+  "erwartet": {
+   "soll": "44:00",
+   "ist": "43:30",
+   "saldo": "-0:30"
+  }
+ },
+ {
+  "id": "T-34",
+  "beschreibung": "[F-13] Startsaldo aus dem Papierzettel (A15) fließt in den Übertrag ein",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 600,
+     "vz_min": 60
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2027-02-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-01",
+     "art": "verfuegungszeit",
+     "beginn": "14:00",
+     "ende": "15:00"
+    },
+    {
+     "datum": "2027-02-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "verfuegungszeit",
+     "beginn": "13:00",
+     "ende": "14:30"
+    },
+    {
+     "datum": "2027-02-22",
+     "art": "fortbildung",
+     "beginn": "09:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2027-02-08",
+     "bis": "2027-02-08",
+     "art": "krank"
+    },
+    {
+     "von": "2027-02-15",
+     "bis": "2027-02-15",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [
+    "2027-02-17"
+   ],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2027-02-28",
+    "startsaldo_min": 750,
+    "startdatum": "2027-02-01"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+12:00"
+  }
+ },
+ {
+  "id": "T-35",
+  "beschreibung": "[F-13] Übertrag ohne Startsaldo = Saldo seit Startdatum",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 600,
+     "vz_min": 60
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2027-02-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-01",
+     "art": "verfuegungszeit",
+     "beginn": "14:00",
+     "ende": "15:00"
+    },
+    {
+     "datum": "2027-02-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "verfuegungszeit",
+     "beginn": "13:00",
+     "ende": "14:30"
+    },
+    {
+     "datum": "2027-02-22",
+     "art": "fortbildung",
+     "beginn": "09:00",
+     "ende": "12:00"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2027-02-08",
+     "bis": "2027-02-08",
+     "art": "krank"
+    },
+    {
+     "von": "2027-02-15",
+     "bis": "2027-02-15",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [
+    "2027-02-17"
+   ],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2027-02-28",
+    "startsaldo_min": 0,
+    "startdatum": "2027-02-01"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "-0:30"
+  }
+ },
+ {
+  "id": "T-36",
+  "beschreibung": "[F-02] Rückwirkende Änderung: Fortbildung 22.02. von 09–12 auf 09:00–15:30 korrigiert, Übertrag rechnet sich neu (A14)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 600,
+     "vz_min": 60
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2027-02-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-01",
+     "art": "verfuegungszeit",
+     "beginn": "14:00",
+     "ende": "15:00"
+    },
+    {
+     "datum": "2027-02-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "verfuegungszeit",
+     "beginn": "13:00",
+     "ende": "14:30"
+    },
+    {
+     "datum": "2027-02-22",
+     "art": "fortbildung",
+     "beginn": "09:00",
+     "ende": "15:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2027-02-08",
+     "bis": "2027-02-08",
+     "art": "krank"
+    },
+    {
+     "von": "2027-02-15",
+     "bis": "2027-02-15",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [
+    "2027-02-17"
+   ],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2027-02-28",
+    "startsaldo_min": 0,
+    "startdatum": "2027-02-01"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+2:30"
+  }
+ },
+ {
+  "id": "T-37",
+  "beschreibung": "[F-04] VZ-Änderung gilt ab Datum (A15): Urlaub vor und nach dem Wechsel",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    },
+    {
+     "gueltig_ab": "2026-12-14",
+     "grundzeit_min": 1500,
+     "vz_min": 240
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-11",
+     "bis": "2026-12-11",
+     "art": "urlaub"
+    },
+    {
+     "von": "2026-12-14",
+     "bis": "2026-12-14",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "periode",
+    "von": "2026-12-11",
+    "bis": "2026-12-14"
+   }
+  },
+  "erwartet": {
+   "soll": "11:12",
+   "ist": "11:12",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-38",
+  "beschreibung": "[F-24] Hinweis: Standardgrenze 40:00, genau 40:00 löst aus (A18)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2026-12-09",
+    "startsaldo_min": 2400,
+    "startdatum": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+40:00",
+   "hinweis_plus": true
+  }
+ },
+ {
+  "id": "T-39",
+  "beschreibung": "[F-24] Knapp unter der Schwelle: kein Hinweis",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2026-12-09",
+    "startsaldo_min": 2399,
+    "startdatum": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+39:59",
+   "hinweis_plus": false
+  }
+ },
+ {
+  "id": "T-40",
+  "beschreibung": "[F-23] Resturlaub: nur Urlaubstage zählen, nicht Krank oder Entlastungstag",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2027-03-01",
+     "bis": "2027-03-03",
+     "art": "urlaub"
+    },
+    {
+     "von": "2027-03-04",
+     "bis": "2027-03-04",
+     "art": "krank"
+    },
+    {
+     "von": "2027-03-05",
+     "bis": "2027-03-05",
+     "art": "entlastungstag"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "resturlaub",
+    "jahr": 2027,
+    "urlaubsanspruch_tage": 30
+   }
+  },
+  "erwartet": {
+   "resturlaub": "27"
+  }
+ },
+ {
+  "id": "T-41",
+  "beschreibung": "[F-05] Tagessaldo mit Sekunden: nicht glattes Soll wird exakt angezeigt (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "14:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "6:52:30",
+   "ist": "6:00",
+   "saldo": "-0:52:30"
+  }
+ },
+ {
+  "id": "T-42",
+  "beschreibung": "[F-11] Keine Drift: vier Urlaubstage bei nicht glattem Tagessoll ergeben genau das Wochensoll (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-07",
+     "bis": "2026-12-10",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:30",
+   "ist": "27:30",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-43",
+  "beschreibung": "[F-11] Laufende Woche: Soll nur bis heute, spätere Tage zählen nicht (A19)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "verfuegungszeit",
+     "beginn": "15:00",
+     "ende": "16:30"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "verfuegungszeit",
+     "beginn": "16:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "verfuegungszeit",
+     "beginn": "18:00",
+     "ende": "19:00"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07",
+    "heute": "2026-12-09"
+   }
+  },
+  "erwartet": {
+   "soll": "16:12",
+   "ist": "17:54",
+   "saldo": "+1:42"
+  }
+ },
+ {
+  "id": "T-44",
+  "beschreibung": "[F-24] Hinweisgrenze von der Leitung auf 50:00 gestellt: +45:00 löst keinen Hinweis aus",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2026-12-09",
+    "startsaldo_min": 2700,
+    "startdatum": "2026-12-09",
+    "grenze_min": 3000
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+45:00",
+   "hinweis_plus": false
+  }
+ },
+ {
+  "id": "T-45",
+  "beschreibung": "[F-24] Hinweisgrenze auf 30:00 gestellt: genau +30:00 löst aus",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2026-12-09",
+    "startsaldo_min": 1800,
+    "startdatum": "2026-12-09",
+    "grenze_min": 1800
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+30:00",
+   "hinweis_plus": true
+  }
+ },
+ {
+  "id": "T-46",
+  "beschreibung": "[F-06] Pausenregel gilt auch am Wochenende: Samstag ohne Soll, Ist zählt (A21)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-12",
+     "art": "verfuegungszeit",
+     "beginn": "09:00",
+     "ende": "16:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tag",
+    "datum": "2026-12-12"
+   }
+  },
+  "erwartet": {
+   "soll": "0:00",
+   "ist": "6:30",
+   "saldo": "+6:30",
+   "pause_abzug": "0:30"
+  }
+ },
+ {
+  "id": "T-47",
+  "beschreibung": "[F-11] VZ am Samstag gleicht eine Woche aus: Kernzeit Mo–Fr plus VZ am Sa (A21)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-12",
+     "art": "verfuegungszeit",
+     "beginn": "10:00",
+     "ende": "12:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:00",
+   "ist": "27:00",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-48",
+  "beschreibung": "[F-05] Tagessoll bei 7 Diensttagen: exakt gerechnet, Anzeige auf ganze Sekunden gerundet (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 6
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 7
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "tagessoll",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "tagessoll": "3:55:43"
+  }
+ },
+ {
+  "id": "T-49",
+  "beschreibung": "[F-11] Keine Drift bei 7 Diensttagen: Woche aus exakten Werten ergibt genau 27:30 (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 6
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 7
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-07",
+     "bis": "2026-12-13",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:30",
+   "ist": "27:30",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-50",
+  "beschreibung": "[F-13] Keine Drift über 52 Wochen: Urlaub über ein Jahr, 7 Diensttage, Summe stimmt auf die Sekunde (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 6
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 7
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-07",
+     "bis": "2027-12-05",
+     "art": "urlaub"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "periode",
+    "von": "2026-12-07",
+    "bis": "2027-12-05"
+   }
+  },
+  "erwartet": {
+   "soll": "1430:00",
+   "ist": "1430:00",
+   "saldo": "0:00"
+  }
+ },
+ {
+  "id": "T-51",
+  "beschreibung": "[F-13] Keine Drift über 52 Wochen mit Einträgen: Ist aus Minuten, Soll aus exakten Sekunden (A16)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1440,
+     "vz_min": 210
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 6
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 7
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2026-12-31",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-01-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-02-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-03-31",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-04-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-05-31",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-06-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-07-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-08-31",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-09-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-06",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-13",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-14",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-20",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-21",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-27",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-28",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-10-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-04",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-05",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-09",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-10",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-12",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-15",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-16",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-17",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-18",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-19",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-22",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-23",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-24",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-25",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-26",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-29",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-11-30",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-12-01",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-12-02",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    },
+    {
+     "datum": "2027-12-03",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:30"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "periode",
+    "von": "2026-12-07",
+    "bis": "2027-12-05"
+   }
+  },
+  "erwartet": {
+   "soll": "1430:00",
+   "ist": "1430:00",
+   "saldo": "0:00"
+  }
+ }
+]
