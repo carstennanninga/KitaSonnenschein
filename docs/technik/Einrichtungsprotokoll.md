@@ -386,3 +386,24 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 - Stammdaten: zusätzlich „Startdatum“. Ändert die Leitung die Arbeitstage, bekommen neue Tage die Kernzeit des ersten bisherigen Diensttags; ein Kernzeiten-Editor gehört nicht zu AP 10.
 - Gestrichen (Entscheidung Carsten, 10.12.2026, siehe Anforderungsanalyse F-25): CSV-Export und Passwort-Zurücksetzen.
 - Nicht gebaut (bleiben Anforderungen): Schließzeiten für alle (F-21), Änderungshistorie für Mitarbeitende (F-20).
+
+---
+
+## 17 · AP 11 Live-Prüfung 10.12.2026
+
+**Wann und wie:** 10.12.2026, 10:20–10:45, in der echten App im Browser, alle drei Rollen echt angemeldet, nur erfundene Daten. Zusätzlich hat Carsten am selben Tag auf dem iPhone (Safari, iOS) geprüft.
+
+| Prüfpunkt | Ergebnis |
+|---|---|
+| Anmeldung und Zugriffsregeln (RLS, P-01, P-02, P-04) | ✓ Leitung sieht alle. Mitarbeitende sehen nur eigene Daten (Anfragen nur mit eigener ID, kein Reiter „Beschäftigte“). Träger nur lesen: alle Felder und Knöpfe gesperrt, 0 freie Eingaben |
+| Konsole und Netz | ✓ keine Konsolenfehler, keine Anfragen mit Status ≥ 400 |
+| Rechenwerte in allen Rollen | ✓ u. a. Tagessoll 5:45 und 5:24, Pause −0:30 bei 8–15, geteilter Dienst 8:00, Urlaub 5:45, rückwirkende Einträge ändern den Übertrag, Resturlaub, Hinweisgrenze 20:00 und 40:00, Feiertag anlegen und löschen |
+| Änderungshistorie Leitung (P-05) | ✓ Stammdaten-Historie sichtbar. Historie für Mitarbeitende (F-20) wird gebaut, Prüfung danach |
+| Monatsbogen (P-06) | ✓ Vorschau. Die Spalte „+/−“ war bei 375 px abgeschnitten, behoben in b64813e. Echter Druckdialog und PDF nicht ausgelöst: **[Carsten prüft]** |
+| Safari auf dem iPhone (P-07) | ✓ Layoutpunkte gefunden (Bottom-Navigation, Zeitfelder, Fokusrand, Scrollen beim Reiterwechsel, Sticky-Kopf) und behoben in c6692f0, 80cf153, 8f88540 |
+| Firefox, Tablet | nicht geprüft |
+| F-21 Schließzeiten, F-27 Vorbelegung (P-11) | werden gebaut, **[Stand prüfen]** bis zur Meldung |
+| F-03 Eingabeprüfung in der Datenbank, Cron-Job gegen Pausieren (NF-10) | **[Carsten prüft]** |
+
+**Weitere Funde und Behebung:** eigenes Profil nach dem Speichern (ca1d13d), Anzeige „1 Tag“ (58612a5), Info-Knöpfe auf 44 px, Feiertag-„×“ und Querscrollen (b64813e).
+
