@@ -23,18 +23,22 @@ export function renderTag(el, ctx) {
   function zeichne() {
     hideTip();
     el.innerHTML = `
-      <div class="navrow">
-        <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
-        <input type="date" id="datum" aria-label="Datum" value="${D.datum}">
-        <button class="icon" id="next" aria-label="Nächster Tag">›</button>
-      </div>
-      <div class="sub" id="sub" aria-live="polite"></div>
+      <section class="card">
+        <div class="navrow">
+          <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
+          <input type="date" id="datum" aria-label="Datum" value="${D.datum}">
+          <button class="icon" id="next" aria-label="Nächster Tag">›</button>
+        </div>
+        <div class="sub" id="sub" aria-live="polite"></div>
+      </section>
+      <section class="card">
       <div class="fld">
         <label class="lbl" for="art">Art des Tages${tip('Urlaub, Krank, Entlastungstag und Feiertag zählen mit dem Tagessoll. Freizeitausgleich zählt nichts gut und baut Plusstunden ab. Fortbildung zählt mit den tatsächlichen Stunden.', 'Art des Tages')}</label>
         <select id="art" class="full">${Object.entries(ARTEN).map(([k, v]) => `<option value="${k}"${k === 'feiertag' && !istFeiertag(D.datum) ? ' disabled' : ''}>${v}</option>`).join('')}</select>
       </div>
       <div class="blocksArea" id="blocks"></div>
-      <div class="res" id="res" aria-live="polite"></div>
+      </section>
+      <section class="card res" id="res" aria-live="polite"></section>
       <div class="two">
         <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
         <button class="btn" id="speichern">Speichern</button>

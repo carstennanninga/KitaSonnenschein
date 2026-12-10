@@ -157,7 +157,7 @@ describe('Ansichtsmodelle (Zahlen kommen aus dem Rechenkern)', () => {
     d.zeiteintraege = [{ datum: '2026-12-07', beginn: '08:00:00', ende: '14:00:00', art: 'kernzeit' }];
     const m = wochenModell(d, profil, '2026-12-09', '2026-12-08'); // today = Tuesday
     assert.equal(m.tage.length, 7);
-    assert.equal(m.tage[2].status, 'kommt noch');
+    assert.equal(m.tage[2].status, 'später');
     assert.equal(m.tage[1].status, 'offen');
     assert.equal(formatDauer(m.summe.sollTick), '11:30');
     const zeilenSoll = m.tage.filter((t) => t.zaehlt).reduce((s, t) => s + t.bil.sollTick, 0);

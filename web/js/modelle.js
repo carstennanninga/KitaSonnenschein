@@ -96,7 +96,7 @@ export function wochenModell(daten, profil, datum, heute) {
     const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
     let status;
     if (vorStart) status = 'vor Start';
-    else if (zukunft) status = b.abwesenheit ? `${ARTEN[b.abwesenheit]} (geplant)` : 'kommt noch';
+    else if (zukunft) status = b.abwesenheit ? `${ARTEN[b.abwesenheit]} (geplant)` : 'später';
     else if (b.abwesenheit) status = ARTEN[b.abwesenheit];
     else if (eintraege.length) status = eintraege.every((e) => e.art === 'fortbildung') ? 'Fortbildung' : 'Gearbeitet';
     else if (b.feiertag) status = 'Feiertag';

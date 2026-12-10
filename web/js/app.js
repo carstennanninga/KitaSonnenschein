@@ -15,6 +15,12 @@ const ROLLEN = { mitarbeitende: 'Mitarbeitende', leitung: 'Leitung', traeger: 'T
 const TABS = {
   tag: 'Tag', woche: 'Woche', monat: 'Monat', leitung: 'Beschäftigte',
 };
+const ICONS = {
+  tag: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  woche: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h2M14 14.5h2"/>',
+  monat: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/>',
+  leitung: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.3 3.5 2 3.5 4.5"/>',
+};
 const TITEL = { tag: 'Zeit eintragen', woche: 'Meine Woche', monat: 'Mein Monat', leitung: 'Beschäftigte' };
 
 const params = new URLSearchParams(location.search);
@@ -49,8 +55,13 @@ function zeigeMeldung(text) {
 }
 
 function kopf(titel, who = '') {
+  delete $('#inhalt').dataset.tabAktuell;
+  $('#inhalt').className = 'narrow';
   $('#titel').textContent = titel ?? 'Arbeitszeit';
   $('#who').textContent = who;
+  $('#avatar').hidden = !who;
+  $('#avatar').textContent = who ? `${ctx?.profil?.vorname?.[0] ?? ''}${ctx?.profil?.nachname?.[0] ?? ''}`.toUpperCase() : '';
+  $('#avatar').title = who;
   $('#logout').hidden = !who;
   $('#tabs').hidden = !who;
   if (!who) $('#tabs').innerHTML = '';
@@ -97,7 +108,7 @@ async function hochfahren() {
     setzeTitel: (t) => { $('#titel').textContent = t ?? TITEL[ctx.state.tab]; },
   };
   const tabs = profil.rolle === 'traeger' ? ['leitung'] : profil.rolle === 'leitung' ? ['tag', 'woche', 'monat', 'leitung'] : ['tag', 'woche', 'monat'];
-  $('#tabs').innerHTML = tabs.map((t) => `<button data-tab="${t}">${TABS[t]}</button>`).join('');
+  $('#tabs').innerHTML = `<div class="tabbar-in">${tabs.map((t) => `<button data-tab="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg><span>${TABS[t]}</span></button>`).join('')}</div>`;
   $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); $('#inhalt').focus({ preventScroll: true }); } };
   kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
   zeichne();
@@ -108,6 +119,14 @@ function zeichne() {
   const { state, profil } = ctx;
   const el = $('#inhalt');
   el.onclick = el.onchange = el.oninput = null;
+  const breite = state.tab === 'leitung' ? 'wide' : 'narrow';
+  if (el.dataset.tabAktuell !== state.tab) {
+    // soft fade-in only when the screen changes (transform/opacity only; skipped for reduced motion in CSS)
+    el.className = breite;
+    void el.offsetWidth;
+    el.className = `${breite} enter`;
+    el.dataset.tabAktuell = state.tab;
+  }
   $('#titel').textContent = TITEL[state.tab];
   document.querySelectorAll('#tabs [data-tab]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === state.tab)));
   const subj = { profil, daten: ctx.daten };

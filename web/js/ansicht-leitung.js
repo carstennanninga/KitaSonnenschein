@@ -18,8 +18,21 @@ export async function renderLeitung(el, ctx) {
     el.innerHTML = '<p class="muted pad" role="status">Lade Beschäftigte …</p>';
     try { ctx.alle = await ladeAlle(ctx.api); } catch (e) { el.innerHTML = `<p class="minus pad" role="alert">${esc(e.message)}</p>`; return; }
   }
-  if (L.view === 'liste') zeigeListe(el, ctx, L, nurLesen);
-  else zeigePerson(el, ctx, L, nurLesen);
+  el.innerHTML = `<div class="split" id="split" data-view="${L.view}"><div class="col-list" id="listCol"></div><div class="col-detail" id="detailCol"></div></div>`;
+  zeigeListe($('#listCol', el), ctx, L, nurLesen);
+  zeigePerson($('#detailCol', el), ctx, L, nurLesen);
+  zeigeAnsicht(L.view, ctx, L);
+}
+
+const wurzel = () => $('#inhalt');
+const initialen = (p) => `${p.vorname?.[0] ?? ''}${p.nachname?.[0] ?? ''}`.toUpperCase();
+/** Switch between list and detail (narrow screens show one of them, wide screens both). */
+function zeigeAnsicht(view, ctx, L) {
+  L.view = view;
+  $('#split', wurzel()).dataset.view = view;
+  ctx.setzeTitel(null);
+  const p = ctx.alle.profile.find((x) => x.id === L.id);
+  if (view === 'person' && p) ctx.setzeTitel(`${p.vorname} ${p.nachname}`);
 }
 
 const personen = (ctx) => ctx.alle.profile.filter((p) => p.rolle !== 'traeger' && p.aktiv !== false);
@@ -34,25 +47,30 @@ function zeigeListe(el, ctx, L, nurLesen) {
   hideTip();
   const dis = nurLesen ? ' disabled' : '';
   el.innerHTML = `
-    <div class="setrow"><label for="grenze" class="lbl" style="margin:0">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis. Vorgabe 40:00, die Leitung kann ihn ändern. Er gilt für alle und erscheint auch in der Monatsansicht der Beschäftigten.', 'Hinweisgrenze')}</label>
-      <input type="text" id="grenze" inputmode="numeric" value="${minutenText(ctx.grenzeMin)}" aria-label="Hinweisgrenze in Stunden und Minuten"${dis}>
-      <button class="btn ghost" id="grenzeSpeichern"${dis}>Übernehmen</button></div>
-    <div class="msgline" id="msg" role="status"></div>
-    <div class="chips" style="margin-bottom:10px">
-      <button class="chip" aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
-      <button class="chip" aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
+    <section class="card">
+      <div class="setrow"><label for="grenze" class="lbl">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis. Vorgabe 40:00, die Leitung kann ihn ändern. Er gilt für alle und erscheint auch in der Monatsansicht der Beschäftigten.', 'Hinweisgrenze')}</label>
+        <input type="text" id="grenze" inputmode="numeric" value="${minutenText(ctx.grenzeMin)}" aria-label="Hinweisgrenze in Stunden und Minuten"${dis}>
+        <button class="btn ghost" id="grenzeSpeichern"${dis}>Übernehmen</button></div>
+      <div class="msgline" id="msg" role="status"></div>
+    </section>
+    <div class="seg" role="group" aria-label="Filter">
+      <button aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
+      <button aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
     <ul class="list" id="liste"></ul>
-    <h3 style="margin-top:18px">Feiertage${tip('Ein Feiertag an einem Arbeitstag schreibt das Tagessoll gut, an einem dienstfreien Tag nicht. Die Leitung pflegt die Tage, abhängig vom Bundesland.', 'Feiertage')}</h3>
-    <div class="fields"><div><label class="lbl" for="fhDatum">Datum</label><input type="date" id="fhDatum"${dis}></div>
-      <div><label class="lbl" for="fhName">Bezeichnung</label><input type="text" id="fhName" maxlength="60"${dis}></div></div>
-    <div style="margin:8px 0"><button class="btn ghost full" id="fhAdd"${dis}>Feiertag speichern</button></div>
-    <div class="msgline" id="fhMsg" role="status"></div>
-    <ul class="hol" id="fhListe"></ul>`;
+    <section class="card" style="margin-top:16px">
+      <h3>Feiertage${tip('Ein Feiertag an einem Arbeitstag schreibt das Tagessoll gut, an einem dienstfreien Tag nicht. Die Leitung pflegt die Tage, abhängig vom Bundesland.', 'Feiertage')}</h3>
+      <div class="fields"><div><label class="lbl" for="fhDatum">Datum</label><input type="date" id="fhDatum"${dis}></div>
+        <div><label class="lbl" for="fhName">Bezeichnung</label><input type="text" id="fhName" maxlength="60"${dis}></div></div>
+      <div style="margin:12px 0 4px"><button class="btn ghost full" id="fhAdd"${dis}>Feiertag speichern</button></div>
+      <div class="msgline" id="fhMsg" role="status"></div>
+      <ul class="hol" id="fhListe"></ul>
+    </section>`;
   const zeichneListe = () => {
     const zeilen = personen(ctx).map((p) => ({ p, ...stand(ctx, p) })).filter((z) => L.filter === 'alle' || z.hinweis);
     $('#liste', el).innerHTML = zeilen.length ? zeilen.map(({ p, saldoTick, hinweis, vertrag }) => `
-      <li><button data-id="${p.id}"><span><strong>${esc(p.vorname)} ${esc(p.nachname)}</strong><small>${vertrag ? `${minutenText(vertrag.grundzeit_min + vertrag.vz_min)} h/Woche` : 'noch keine Stammdaten'}</small></span>
-      <span class="${klasse(saldoTick)}"><strong>${saldo(saldoTick)}</strong>${hinweis ? '<small>⚠ Hinweis</small>' : ''}</span></button></li>`).join('')
+      <li><button data-id="${p.id}" aria-current="${p.id === L.id}"><span class="avatar" aria-hidden="true">${esc(initialen(p))}</span>
+        <span class="who-t"><strong>${esc(p.vorname)} ${esc(p.nachname)}</strong><small>${vertrag ? `${minutenText(vertrag.grundzeit_min + vertrag.vz_min)} h/Woche` : 'noch keine Stammdaten'}</small></span>
+        <span class="badge ${hinweis ? 'warn' : klasse(saldoTick)}"${hinweis ? ' title="Hinweisgrenze erreicht"' : ''}>${hinweis ? '⚠ ' : ''}${saldo(saldoTick)}</span></button></li>`).join('')
       : `<li class="none">${L.filter === 'hinweis' ? `Niemand ab ${minutenText(ctx.grenzeMin)} h Plus.` : 'Noch keine Beschäftigten angelegt.'}</li>`;
   };
   const zeichneFeiertage = () => {
@@ -65,7 +83,12 @@ function zeigeListe(el, ctx, L, nurLesen) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.dataset.f) { L.filter = b.dataset.f; zeigeListe(el, ctx, L, nurLesen); }
-    else if (b.dataset.id) { L.view = 'person'; L.id = b.dataset.id; L.sub = 'stamm'; renderLeitung(el, ctx); }
+    else if (b.dataset.id) {
+      L.id = b.dataset.id; L.sub = 'stamm';
+      zeigeAnsicht('person', ctx, L);
+      zeichneListe();
+      zeigePerson($('#detailCol', wurzel()), ctx, L, nurLesen);
+    }
     else if (b.id === 'grenzeSpeichern') {
       const min = parseMinuten($('#grenze', el).value);
       if (!(min > 0)) return meldung('#msg', 'Bitte als h:mm eingeben, z. B. 40:00.', 'bad');
@@ -74,10 +97,10 @@ function zeigeListe(el, ctx, L, nurLesen) {
     } else if (b.id === 'fhAdd') {
       const d = $('#fhDatum', el).value, n = $('#fhName', el).value.trim();
       if (!d || !n) return meldung('#fhMsg', 'Bitte Datum und Bezeichnung angeben.', 'bad');
-      try { await speichereFeiertag(ctx.api, d, n); ctx.alle = null; await renderLeitung(el, ctx); status($('#fhMsg', el), `✓ ${datumDe(d)} gespeichert.`, 'ok'); await ctx.neuLaden(); }
+      try { await speichereFeiertag(ctx.api, d, n); ctx.alle = null; await renderLeitung(wurzel(), ctx); status($('#fhMsg'), `✓ ${datumDe(d)} gespeichert.`, 'ok'); await ctx.neuLaden(); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     } else if (b.dataset.fh) {
-      try { await loescheFeiertag(ctx.api, b.dataset.fh); ctx.alle = null; await renderLeitung(el, ctx); status($('#fhMsg', el), '✓ Feiertag gelöscht.', 'ok'); await ctx.neuLaden(); }
+      try { await loescheFeiertag(ctx.api, b.dataset.fh); ctx.alle = null; await renderLeitung(wurzel(), ctx); status($('#fhMsg'), '✓ Feiertag gelöscht.', 'ok'); await ctx.neuLaden(); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     }
   };
@@ -87,51 +110,54 @@ function zeigeListe(el, ctx, L, nurLesen) {
 function zeigePerson(el, ctx, L, nurLesen) {
   hideTip();
   const p = ctx.alle.profile.find((x) => x.id === L.id);
-  if (!p) { L.view = 'liste'; return zeigeListe(el, ctx, L, nurLesen); }
+  if (!p) { el.innerHTML = '<div class="leer">Beschäftigte oder Beschäftigten aus der Liste wählen.</div>'; el.onclick = null; return; }
   const subj = { profil: p, daten: ctx.alle.daten.get(p.id) };
-  ctx.setzeTitel(`${p.vorname} ${p.nachname}`);
   el.innerHTML = `
-    <button class="btn ghost" id="zurueck">‹ Zurück zur Liste</button>
-    <div class="seg" role="group" aria-label="Ansicht" style="margin-top:10px">
-      ${[['stamm', 'Stammdaten'], ['woche', 'Woche'], ['monat', 'Monat']].map(([k, t]) => `<button class="chip" data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
+    <button class="btn ghost zurueck" id="zurueck">‹ Zurück zur Liste</button>
+    <div class="seg" role="group" aria-label="Ansicht">
+      ${[['stamm', 'Stammdaten'], ['woche', 'Woche'], ['monat', 'Monat']].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
     </div>
     <div id="sub"></div>`;
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.id === 'zurueck') { L.view = 'liste'; ctx.setzeTitel(null); renderLeitung(el, ctx); }
+    if (b.id === 'zurueck') { zeigeAnsicht('liste', ctx, L); }
     else if (b.dataset.sub) { L.sub = b.dataset.sub; zeigePerson(el, ctx, L, nurLesen); }
   };
   const sub = $('#sub', el);
   if (L.sub === 'woche') renderWoche(sub, ctx, subj, (L.woche ??= { datum: ctx.heute }));
   else if (L.sub === 'monat') renderMonat(sub, ctx, subj, (L.monat ??= { datum: `${ctx.heute.slice(0, 7)}-01` }));
-  else zeigeStammdaten(sub, ctx, L, subj, nurLesen, el);
+  else zeigeStammdaten(sub, ctx, L, subj, nurLesen);
 }
 
-function zeigeStammdaten(el, ctx, L, subj, nurLesen, wurzel) {
+function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
   const { profil: p, daten } = subj;
   const { vertrag, tage } = stammdatenAktuell(daten, ctx.heute);
   const dis = nurLesen ? ' disabled' : '';
   const v = (x, f) => (vertrag ? f(x) : '');
   el.innerHTML = `
+    <section class="card"><h3>Arbeitszeit</h3>
     <div class="fields">
-      <div><label class="lbl" for="fGrund">Grundzeit/Woche${tip('Feste Stunden pro Woche am Kind, im Format h:mm.', 'Grundzeit')}</label><input type="text" inputmode="numeric" id="fGrund" placeholder="h:mm" value="${v(vertrag?.grundzeit_min, minutenText)}"${dis}></div>
+      <div><label class="lbl" for="fGrund">Grundzeit${tip('Feste Stunden pro Woche am Kind, im Format h:mm.', 'Grundzeit')}</label><input type="text" inputmode="numeric" id="fGrund" placeholder="h:mm" value="${v(vertrag?.grundzeit_min, minutenText)}"${dis}></div>
       <div><label class="lbl" for="fVz">Verfügungszeit${tip('VZ: Zeit für Vorbereitung und Besprechung, zählt zum Soll. Format h:mm.', 'Verfügungszeit')}</label><input type="text" inputmode="numeric" id="fVz" placeholder="h:mm" value="${v(vertrag?.vz_min, minutenText)}"${dis}></div>
       <div class="wide"><span class="lbl" id="lblTage">Arbeitstage${tip('Arbeitstage laut Dienstplan, auch Samstag und Sonntag. Daraus wird das Tagessoll berechnet.', 'Arbeitstage')}</span>
         <div class="chips days7" id="fDays" role="group" aria-labelledby="lblTage">${WOCHENTAGE.map((d, i) => `<button class="chip" aria-pressed="${tage[i]}" data-d="${i}"${dis}>${d}</button>`).join('')}</div></div>
     </div>
     <div class="tsoll"><span>Tagessoll<span id="tsTip"></span></span><strong id="fTagessoll" aria-live="polite"></strong></div>
-    <div class="fields" style="margin-top:8px">
+    <div class="fields" style="margin-top:12px">
       <div><label class="lbl" for="fUrlaub">Urlaub (Tage/Jahr)</label><input type="text" inputmode="decimal" id="fUrlaub" placeholder="Tage" value="${vertrag ? tageText(Number(vertrag.urlaubstage_jahr)) : ''}"${dis}></div>
       <div><label class="lbl" for="fAb">Gültig ab${tip('Grundzeit, VZ, Arbeitstage und Urlaub gelten ab diesem Datum. Gerechnet wird je Tag mit den Werten, die an diesem Tag galten; frühere Tage bleiben unverändert.', 'Gültig ab')}</label><input type="date" id="fAb" value="${vertrag ? ctx.heute : p.startdatum}"${dis}></div>
+    </div></section>
+    <section class="card"><h3>Startwerte</h3>
+    <div class="fields">
       <div><label class="lbl" for="fStart">Startsaldo${tip('Übertrag aus den Papierzetteln, mit Vorzeichen, z. B. +1:30.', 'Startsaldo')}</label><input type="text" id="fStart" placeholder="±h:mm" value="${minutenSaldoText(p.startsaldo_min ?? 0)}"${dis}></div>
       <div><label class="lbl" for="fStartDatum">Startdatum${tip('Ab diesem Tag zählt die Erfassung. Davor gilt nur der Startsaldo.', 'Startdatum')}</label><input type="date" id="fStartDatum" value="${p.startdatum}"${dis}></div>
-    </div>
+    </div></section>
     <div class="msgline" id="fMsg" role="status"></div>
-    <div class="two"><button class="btn" id="fSave"${dis}>Speichern</button><button class="btn ghost" id="fPrint">Monatsbogen drucken</button></div>
-    <span class="lbl" style="margin-top:14px">Änderungshistorie</span>
-    <div class="chips" style="margin:4px 0"><button class="chip" data-g="stamm" aria-pressed="${L.histGruppe === 'stamm'}">Stammdaten</button><button class="chip" data-g="eintraege" aria-pressed="${L.histGruppe === 'eintraege'}">Einträge</button></div>
-    <ul class="hist" id="fHist"><li class="muted">Lade …</li></ul>`;
+    <div class="two einspaltig"><button class="btn" id="fSave"${dis}>Speichern</button><button class="btn ghost" id="fPrint">Monatsbogen drucken</button></div>
+    <section class="card" style="margin-top:16px"><h3>Änderungshistorie</h3>
+    <div class="seg" role="group" aria-label="Art der Änderungen"><button data-g="stamm" aria-pressed="${L.histGruppe === 'stamm'}">Stammdaten</button><button data-g="eintraege" aria-pressed="${L.histGruppe === 'eintraege'}">Einträge</button></div>
+    <ul class="hist" id="fHist"><li class="muted">Lade …</li></ul></section>`;
 
   const lies = () => {
     const tageAn = [...el.querySelectorAll('#fDays .chip')].map((b) => b.getAttribute('aria-pressed') === 'true');
@@ -174,8 +200,8 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen, wurzel) {
       try {
         await speichereStammdaten(ctx.api, p.id, { grundMin: f.grundMin, vzMin: f.vzMin, urlaub, tage: f.tage, gueltigAb: ab, startsaldoMin: start, startdatum }, daten, p);
         ctx.alle = null;
-        await renderLeitung(wurzel, ctx);
-        status($('#fMsg', wurzel), '✓ Gespeichert, in der Historie vermerkt.', 'ok');
+        await renderLeitung(wurzel(), ctx);
+        status($('#fMsg'), '✓ Gespeichert, in der Historie vermerkt.', 'ok');
         if (p.id === ctx.profil.id) await ctx.neuLaden(false);
       } catch (err) { b.disabled = false; msg(err.message, 'bad'); }
     }
