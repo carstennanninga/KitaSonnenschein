@@ -159,6 +159,28 @@ export function planeAbwesenheit(zeilen, datum, art) {
   return plan;
 }
 
+/**
+ * Plan to book the closing period von..bis (inclusive) as absence `art` for one person (F-21).
+ * Existing absences inside the period are replaced, ones that reach beyond it are shortened or
+ * split, so only the closing days change. A row of the same type that already covers the whole
+ * period is left alone. Returns { einfuegen: [row], aendern: [{id, werte}], loeschen: [id] }.
+ */
+export function planeSchliesszeit(zeilen, von, bis, art) {
+  const plan = { einfuegen: [], aendern: [], loeschen: [] };
+  if (zeilen.some((z) => z.art === art && z.von <= von && z.bis >= bis)) return plan;
+  for (const z of zeilen.filter((r) => r.von <= bis && r.bis >= von)) {
+    const davor = z.von < von;
+    const danach = z.bis > bis;
+    if (!davor && !danach) plan.loeschen.push(z.id);
+    else if (davor) {
+      plan.aendern.push({ id: z.id, werte: { bis: addTage(von, -1) } });
+      if (danach) plan.einfuegen.push({ von: addTage(bis, 1), bis: z.bis, art: z.art, notiz: z.notiz ?? null });
+    } else plan.aendern.push({ id: z.id, werte: { von: addTage(bis, 1) } });
+  }
+  plan.einfuegen.push({ von, bis, art });
+  return plan;
+}
+
 // ---------------------------------------------------------------------------
 // Change history texts (F-17, F-20)
 // ---------------------------------------------------------------------------

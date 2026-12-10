@@ -1,6 +1,6 @@
 // Data layer: loads the rows the core needs and writes changes. It knows the tables and
 // columns, nothing else does. All access goes through the api object (api.js or demo-api.js).
-import { planeEintraege, planeAbwesenheit, planeDienstplan } from './logik.js';
+import { planeEintraege, planeAbwesenheit, planeDienstplan, planeSchliesszeit } from './logik.js';
 import { leereDaten } from './modelle.js';
 import { dienstplanAm } from './rechenkern.js';
 
@@ -109,6 +109,23 @@ export async function speichereStammdaten(api, personId, werte, daten, profil) {
   if (profil.startsaldo_min !== werte.startsaldoMin || profil.startdatum !== werte.startdatum) {
     await api.aendern('mitarbeitende', personId, { startsaldo_min: werte.startsaldoMin, startdatum: werte.startdatum });
   }
+}
+
+/**
+ * F-21: the Leitung books a closing period for everybody at once. `personen` = [{ id, name,
+ * abwesenheiten }]. Every person is handled on its own (no transaction); the result lists
+ * the names that failed so the Leitung can run it again (idempotent: booked rows stay).
+ */
+export async function speichereSchliesszeit(api, personen, von, bis, art) {
+  const fehler = [];
+  let geaendert = 0;
+  for (const p of personen) {
+    const plan = planeSchliesszeit(p.abwesenheiten, von, bis, art);
+    if (!plan.einfuegen.length && !plan.aendern.length && !plan.loeschen.length) continue;
+    plan.einfuegen = plan.einfuegen.map((a) => ({ ...a, mitarbeiter_id: p.id }));
+    try { await fuehreAus(api, 'abwesenheiten', plan); geaendert += 1; } catch { fehler.push(p.name); }
+  }
+  return { geaendert, fehler };
 }
 
 export async function speichereGrenze(api, grenzeMin) {

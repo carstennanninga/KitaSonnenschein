@@ -6,7 +6,7 @@ import {
   WOCHENTAGE, parseMinuten, parseTage, minutenText, minutenSaldoText, tageText, addMonate, datumDe, beschreibeAenderung,
 } from './logik.js';
 import { saldoHeute, hatHinweis, stammdatenAktuell, tagessollTick } from './modelle.js';
-import { ladeAlle, ladeHistorie, speichereStammdaten, speichereGrenze, speichereFeiertag, loescheFeiertag } from './daten.js';
+import { ladeAlle, ladeHistorie, speichereStammdaten, speichereGrenze, speichereFeiertag, loescheFeiertag, speichereSchliesszeit } from './daten.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
@@ -64,6 +64,14 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="fhAdd"${dis}>Feiertag speichern</button></div>
       <div class="msgline" id="fhMsg" role="status"></div>
       <ul class="hol" id="fhListe"></ul>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h3>Schließzeiten${tip('Z. B. Sommerferien: einmal für alle Beschäftigten als Urlaub oder Freizeitausgleich eintragen. Bereits eingetragene Abwesenheiten in diesem Zeitraum werden ersetzt; Zeiteinträge bleiben unberührt.', 'Schließzeiten')}</h3>
+      <div class="fields"><div><label class="lbl" for="szVon">Von</label><input type="date" id="szVon"${dis}></div>
+        <div><label class="lbl" for="szBis">Bis</label><input type="date" id="szBis"${dis}></div>
+        <div class="wide"><label class="lbl" for="szArt">Als</label><select id="szArt"${dis}><option value="urlaub">Urlaub</option><option value="freizeitausgleich">Freizeitausgleich</option></select></div></div>
+      <div style="margin:12px 0 4px"><button class="btn ghost full" id="szBtn"${dis}>Für alle eintragen</button></div>
+      <div class="msgline" id="szMsg" role="status"></div>
     </section>`;
   const zeichneListe = () => {
     const zeilen = personen(ctx).map((p) => ({ p, ...stand(ctx, p) })).filter((z) => L.filter === 'alle' || z.hinweis);
@@ -95,6 +103,23 @@ function zeigeListe(el, ctx, L, nurLesen) {
       if (!(min > 0)) return meldung('#msg', 'Bitte als h:mm eingeben, z. B. 40:00.', 'bad');
       try { await speichereGrenze(ctx.api, min); ctx.grenzeMin = min; zeigeListe(el, ctx, L, nurLesen); meldung('#msg', `✓ Hinweisgrenze ${minutenText(min)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#msg', err.message, 'bad'); }
+    } else if (b.id === 'szBtn') {
+      const von = $('#szVon', el).value, bis = $('#szBis', el).value, art = $('#szArt', el).value;
+      if (!von || !bis || bis < von) return meldung('#szMsg', 'Bitte einen Zeitraum angeben (Bis nicht vor Von).', 'bad');
+      const ziel = personen(ctx).map((p) => ({ id: p.id, name: `${p.vorname} ${p.nachname}`, abwesenheiten: ctx.alle.daten.get(p.id)?.abwesenheiten ?? [] }));
+      const schluessel = `${von}|${bis}|${art}`;
+      if (b.dataset.bestaetigen !== schluessel) { // two steps: nobody books a whole team by a slip
+        b.dataset.bestaetigen = schluessel;
+        b.textContent = 'Ja, jetzt eintragen';
+        return meldung('#szMsg', `${datumDe(von)}–${datumDe(bis)} als ${art === 'urlaub' ? 'Urlaub' : 'Freizeitausgleich'} für ${ziel.length} Personen? Zum Bestätigen noch einmal tippen.`, '');
+      }
+      b.disabled = true; meldung('#szMsg', 'Trage ein …', '');
+      try {
+        const r = await speichereSchliesszeit(ctx.api, ziel, von, bis, art);
+        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        status($('#szMsg'), r.fehler.length ? `${r.geaendert} eingetragen, nicht geklappt bei: ${r.fehler.join(', ')}. Bitte erneut tippen.` : `✓ ${r.geaendert} Person(en) eingetragen.`, r.fehler.length ? 'bad' : 'ok');
+        await ctx.neuLaden();
+      } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'fhAdd') {
       const d = $('#fhDatum', el).value, n = $('#fhName', el).value.trim();
       if (!d || !n) return meldung('#fhMsg', 'Bitte Datum und Bezeichnung angeben.', 'bad');

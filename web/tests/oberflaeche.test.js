@@ -4,13 +4,13 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
-  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit,
 } from '../js/logik.js';
 import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
-import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie } from '../js/daten.js';
+import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie, speichereSchliesszeit, ladeAlle } from '../js/daten.js';
 
 const MIN = 60 * 420;
 // Person: 21 h + 2 h VZ, Mon-Thu -> 5:45 per day. 2026-12-07 is a Monday.
@@ -353,5 +353,36 @@ describe('Eigene Änderungshistorie (F-20)', () => {
     assert.ok(eigene.length > 0);
     assert.ok(eigene.every((h) => h.mitarbeiter_id === 'u-svenja'));
     assert.ok(eigene.every((h) => ['stamm', 'eintraege'].includes(beschreibeAenderung(h).gruppe)));
+  });
+});
+
+describe('Schließzeiten für alle (F-21)', () => {
+  const alt = [{ id: 'a1', von: '2026-12-21', bis: '2026-12-31', art: 'krank' }];
+  test('neuer Zeitraum ohne Überschneidung wird einfach angelegt', () => {
+    assert.deepEqual(planeSchliesszeit([], '2026-07-06', '2026-07-24', 'urlaub'), { einfuegen: [{ von: '2026-07-06', bis: '2026-07-24', art: 'urlaub' }], aendern: [], loeschen: [] });
+  });
+  test('überschneidende Abwesenheiten werden gekürzt, geteilt oder ersetzt', () => {
+    const p = planeSchliesszeit(alt, '2026-12-24', '2026-12-26', 'urlaub');
+    assert.deepEqual(p.aendern, [{ id: 'a1', werte: { bis: '2026-12-23' } }]);
+    assert.deepEqual(p.einfuegen, [{ von: '2026-12-27', bis: '2026-12-31', art: 'krank', notiz: null }, { von: '2026-12-24', bis: '2026-12-26', art: 'urlaub' }]);
+    assert.deepEqual(planeSchliesszeit(alt, '2026-12-20', '2027-01-02', 'urlaub').loeschen, ['a1']);
+  });
+  test('schon gleich gebuchter Zeitraum ändert nichts (zweites Eintragen ist harmlos)', () => {
+    const p = planeSchliesszeit([{ id: 'x', von: '2026-07-01', bis: '2026-07-31', art: 'urlaub' }], '2026-07-06', '2026-07-24', 'urlaub');
+    assert.deepEqual(p, { einfuegen: [], aendern: [], loeschen: [] });
+  });
+  test('Leitung trägt für alle ein, ein zweiter Durchlauf ändert nichts', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const { profile, daten } = await ladeAlle(api);
+    const ziel = () => profile.filter((p) => p.rolle !== 'traeger').map((p) => ({ id: p.id, name: p.vorname, abwesenheiten: daten.get(p.id).abwesenheiten }));
+    const r = await speichereSchliesszeit(api, ziel(), '2027-02-01', '2027-02-05', 'freizeitausgleich');
+    assert.equal(r.fehler.length, 0);
+    assert.equal(r.geaendert, ziel().length);
+    const nach = await ladeAlle(api);
+    for (const p of profile.filter((x) => x.rolle !== 'traeger')) {
+      assert.ok(nach.daten.get(p.id).abwesenheiten.some((a) => a.von === '2027-02-01' && a.bis === '2027-02-05' && a.art === 'freizeitausgleich'), p.id);
+    }
+    const nochmal = await speichereSchliesszeit(api, profile.filter((x) => x.rolle !== 'traeger').map((p) => ({ id: p.id, name: p.vorname, abwesenheiten: nach.daten.get(p.id).abwesenheiten })), '2027-02-01', '2027-02-05', 'freizeitausgleich');
+    assert.equal(nochmal.geaendert, 0);
   });
 });
