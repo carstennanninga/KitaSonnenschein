@@ -11,6 +11,7 @@ import { feiertageFuer, LAENDER } from './feiertage.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
+import { oeffnungPflegeHtml, zeigeOeffnungPflege } from './oeffnung-pflege.js';
 
 export async function renderLeitung(el, ctx) {
   const L = (ctx.state.leitung ??= { view: 'liste', id: null, sub: 'stamm', filter: 'alle', histGruppe: 'stamm' });
@@ -84,7 +85,9 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <div class="msgline" id="szMsg" role="status"></div>
       <h4 class="sub-h">Gebuchte Schließzeiten</h4>
       <ul class="hol" id="szListe"></ul>
-    </section>`;
+    </section>
+    ${oeffnungPflegeHtml()}`;
+  zeigeOeffnungPflege($('#oeffBox', el), ctx, nurLesen);
   const zeichneListe = () => {
     const zeilen = personen(ctx).map((p) => ({ p, ...stand(ctx, p) })).filter((z) => L.filter === 'alle' || z.hinweis);
     $('#liste', el).innerHTML = zeilen.length ? zeilen.map(({ p, saldoTick, hinweis, vertrag }) => `
