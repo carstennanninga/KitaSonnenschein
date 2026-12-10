@@ -1,8 +1,10 @@
 // Screen "Tag": enter or change the times of one day (own data only).
 import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
 import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
-import { tagVorschau, tagAusgangszustand } from './modelle.js';
+import { tagVorschau, tagAusgangszustand, offeneTageInfo } from './modelle.js';
+import { offenHinweis } from './offene-tage.js';
 import { speichereTag } from './daten.js';
+import { zeichneZeitraum } from './abwesenheit-zeitraum.js';
 import { wochentagIso } from './rechenkern.js';
 
 const TAGNAMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -23,6 +25,7 @@ export function renderTag(el, ctx) {
   function zeichne() {
     hideTip();
     el.innerHTML = `
+      ${offenHinweis(offeneTageInfo(ctx.daten, ctx.profil, ctx.heute))}
       <section class="card">
         <div class="navrow">
           <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
@@ -43,7 +46,12 @@ export function renderTag(el, ctx) {
         <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
         <button class="btn" id="speichern">Speichern</button>
       </div>
-      <div class="status" id="status" role="status"></div>`;
+      <div class="status" id="status" role="status"></div>
+      <section class="card" id="zrWurzel" style="margin-top:16px"></section>`;
+    zeichneZeitraum($('#zrWurzel', el), {
+      api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', vonVorgabe: D.datum, holeDaten: () => ctx.daten,
+      neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `✓ ${text}`, 'ok'); }, // redraw the whole day: its type may have changed
+    });
     $('#art', el).value = D.art;
     $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}`;
     zeichneBloecke();
@@ -120,7 +128,8 @@ export function renderTag(el, ctx) {
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    if (b.id === 'prev') lade(addTage(D.datum, -1));
+    if (b.dataset.offen) lade(b.dataset.offen); // F-33: jump to the first open day
+    else if (b.id === 'prev') lade(addTage(D.datum, -1));
     else if (b.id === 'next') lade(addTage(D.datum, 1));
     else if (b.id === 'add') { D.bloecke.push({ beginn: D.bloecke.at(-1)?.ende ?? '', ende: '' }); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
     else if (b.dataset.del !== undefined) { D.bloecke.splice(Number(b.dataset.del), 1); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }

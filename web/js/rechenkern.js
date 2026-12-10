@@ -193,13 +193,34 @@ export function istAusEintraegen(eintraege) {
 // ---------------------------------------------------------------------------
 
 /**
+ * F-32: true for every day after the exit date (data.austritt = last working day, "YYYY-MM-DD" or
+ * null/undefined = still employed). The exit day itself still counts.
+ */
+export function nachAustritt(datum, data) {
+  return !!data?.austritt && datum > data.austritt;
+}
+
+/**
+ * Final balance of a person who has left (F-32): the carry-over up to and including the exit date.
+ * It is fixed: later days have no target and no actual. Returns null while there is no exit date.
+ */
+export function endsaldo({ startsaldoMin = 0, startdatum, austritt }, data) {
+  if (!austritt) return null;
+  return uebertrag(austritt, { startsaldoMin, startdatum }, { ...data, austritt });
+}
+
+/**
  * Balance of one day.
- * data = { vertraege, dienstplan, zeiteintraege, abwesenheiten, feiertage }
+ * data = { vertraege, dienstplan, zeiteintraege, abwesenheiten, feiertage, austritt? }
  * (rows shaped like the tables in supabase/migrations; feiertage may be date
  * strings or { datum } rows). Returns { datum, sollTick, istTick, gutschriftTick,
  * arbeitTick, saldoTick, pauseAbzugTick, abwesenheit, feiertag }.
  */
 export function tagesBilanz(datum, data) {
+  // F-32: after the exit date there is no target, no actual and no credit at all.
+  if (nachAustritt(datum, data)) {
+    return { datum, sollTick: 0, istTick: 0, gutschriftTick: 0, arbeitTick: 0, pauseAbzugTick: 0, saldoTick: 0, abwesenheit: null, feiertag: false, nachAustritt: true };
+  }
   const sollTick = sollAm(datum, data);
   const eintraege = (data.zeiteintraege ?? []).filter((e) => e.datum === datum);
   const arbeit = istAusEintraegen(eintraege);
@@ -303,4 +324,95 @@ export function resturlaub(jahr, urlaubsanspruchTage, data) {
     }
   }
   return { genommenTage: gezaehlt.size, resturlaubTage: urlaubsanspruchTage - gezaehlt.size };
+}
+
+// ---------------------------------------------------------------------------
+// F-33: open days
+// ---------------------------------------------------------------------------
+
+/**
+ * Past duty days without any entry and without any absence (A23: they count as minus).
+ * von..bis inclusive, clipped to the start date `ab` and to the exit date (data.austritt).
+ * `bis` is passed in (the core never reads the clock): callers hand over "yesterday", because
+ * today can still be filled in. Public holidays and days without target are never open; every
+ * absence type (also Freizeitausgleich) and every time entry (also Fortbildung) closes a day.
+ * Returns the sorted list of dates; the first one is the jump target, .length the count.
+ */
+export function offeneTage(von, bis, data, ab = null) {
+  const out = [];
+  if (bis < von) return out;
+  for (const tag of tageZwischen(von, bis)) {
+    if (ab && tag < ab) continue;
+    if (nachAustritt(tag, data)) break;
+    if (sollAm(tag, data) <= 0) continue;
+    if ((data.feiertage ?? []).some((f) => (typeof f === 'string' ? f : f.datum) === tag)) continue;
+    if ((data.zeiteintraege ?? []).some((e) => e.datum === tag)) continue;
+    if ((data.abwesenheiten ?? []).some((a) => a.von <= tag && tag <= a.bis)) continue;
+    out.push(tag);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// F-34: remaining vacation with carry-over across the year change
+// ---------------------------------------------------------------------------
+
+export const STANDARD_VERFALL = '03-31'; // "MM-TT", can be changed by the Leitung
+
+/** Counted vacation days of a year (sorted dates): type "urlaub" on duty days, not on holidays. */
+export function urlaubstageImJahr(jahr, data) {
+  const feiertage = new Set((data.feiertage ?? []).map((f) => (typeof f === 'string' ? f : f.datum)));
+  const gezaehlt = new Set();
+  for (const a of data.abwesenheiten ?? []) {
+    if (a.art !== 'urlaub') continue;
+    for (const tag of tageZwischen(a.von, a.bis)) {
+      if (!tag.startsWith(`${jahr}-`) || feiertage.has(tag)) continue;
+      if (diensttage(data.dienstplan, tag).has(wochentagIso(tag))) gezaehlt.add(tag);
+    }
+  }
+  return [...gezaehlt].sort();
+}
+
+/**
+ * Remaining vacation of `jahr` including the carry-over from the previous year.
+ * - Entitlement of a year = urlaubstage_jahr of the contract valid at the end of that year; for the
+ *   year of `bezugsdatum` the contract valid on that date (a change mid-year switches the entitlement,
+ *   exactly like resturlaub()). No pro-rata share for an entry during the year (deliberately).
+ * - Unused vacation (entitlement + carry - taken) of a year moves to the next year, but never below 0.
+ *   The carry starts with the start date: the year of `startdatum` and earlier have no carry-in.
+ * - Vacation taken in a year uses the carry first. Carry that is not used up by the cut-off day
+ *   (`stichtag` "MM-TT", inclusive: a day taken ON the cut-off day still uses it) expires.
+ * Options: { startdatum, stichtag = '03-31', bezugsdatum } (bezugsdatum = "today", passed in).
+ * Returns { anspruchTage, genommenTage, uebertragTage (carry-in), uebertragOffenTage (carry still
+ * usable), verfallenTage, resturlaubTage, verfallDatum }.
+ */
+export function resturlaubMitUebertrag(jahr, data, { startdatum, stichtag = STANDARD_VERFALL, bezugsdatum }) {
+  const startJahr = Number(String(startdatum).slice(0, 4));
+  const anspruchVon = (j) => {
+    const ende = `${j}-12-31`;
+    const v = vertragAm(data.vertraege, bezugsdatum && bezugsdatum < ende && bezugsdatum.startsWith(`${j}-`) ? bezugsdatum : ende);
+    return v ? Number(v.urlaubstage_jahr) : 0;
+  };
+  let carry = 0;
+  for (let j = startJahr; j <= jahr; j++) {
+    const anspruch = anspruchVon(j);
+    const tage = urlaubstageImJahr(j, data);
+    const verfall = `${j}-${stichtag}`;
+    const bisStichtag = tage.filter((t) => t <= verfall).length;
+    const vomUebertrag = Math.min(carry, bisStichtag);
+    const eigen = tage.length - vomUebertrag;
+    if (j === jahr) {
+      const abgelaufen = !!bezugsdatum && bezugsdatum > verfall;
+      const offen = abgelaufen ? 0 : carry - vomUebertrag;
+      return {
+        anspruchTage: anspruch, genommenTage: tage.length, uebertragTage: carry, uebertragOffenTage: offen,
+        verfallenTage: abgelaufen ? carry - vomUebertrag : 0, resturlaubTage: offen + anspruch - eigen, verfallDatum: verfall,
+      };
+    }
+    carry = Math.max(0, anspruch - eigen); // leftover carry of year j expired at its cut-off day
+  }
+  // jahr before the start year: no carry, plain entitlement (the caller shows what it has)
+  const anspruch = anspruchVon(jahr);
+  const n = urlaubstageImJahr(jahr, data).length;
+  return { anspruchTage: anspruch, genommenTage: n, uebertragTage: 0, uebertragOffenTage: 0, verfallenTage: 0, resturlaubTage: anspruch - n, verfallDatum: `${jahr}-${stichtag}` };
 }

@@ -1,7 +1,7 @@
 // Pure helpers of the user interface: dates, input parsing, validation, change planning,
 // history texts. No DOM, no database and NO time arithmetic of the business logic: all
 // target/actual/balance values come from rechenkern.js (see modelle.js).
-import { parseDauer, formatDauer, formatSaldo, TICKS_PRO_SEKUNDE, wochentagIso, wochenstart, dienstplanAm } from './rechenkern.js';
+import { parseDauer, formatDauer, formatSaldo, TICKS_PRO_SEKUNDE, wochentagIso, wochenstart, dienstplanAm, tageZwischen } from './rechenkern.js';
 
 export const TICKS_PRO_MIN = 60 * TICKS_PRO_SEKUNDE;
 export const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -77,6 +77,18 @@ export function parseTage(text) {
   const t = String(text ?? '').trim().replace(',', '.');
   return /^\d{1,3}(\.\d)?$/.test(t) ? Number(t) : NaN;
 }
+
+/** "31.03.", "31.3" -> "03-31" (cut-off day for expiring vacation, F-34) or '' if not a real day (29.02. is not allowed). */
+export function parseStichtag(text) {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.?\s*$/.exec(String(text ?? ''));
+  if (!m) return '';
+  const tagNr = Number(m[1]), monat = Number(m[2]);
+  const letzter = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][monat - 1];
+  if (!letzter || tagNr < 1 || tagNr > letzter) return '';
+  return `${String(monat).padStart(2, '0')}-${String(tagNr).padStart(2, '0')}`;
+}
+/** "03-31" -> "31.03." */
+export const stichtagText = (md) => `${md.slice(3, 5)}.${md.slice(0, 2)}.`;
 export const tageText = (n) => String(n).replace('.', ',');
 /** "Tag" for exactly one day, otherwise "Tage" (also 0 and halves: "0,5 Tage"). */
 export const tageWort = (n) => (Number(n) === 1 ? 'Tag' : 'Tage');
@@ -165,7 +177,7 @@ export function planeAbwesenheit(zeilen, datum, art) {
  * split, so only the closing days change. A row of the same type that already covers the whole
  * period is left alone. Returns { einfuegen: [row], aendern: [{id, werte}], loeschen: [id] }.
  */
-export function planeSchliesszeit(zeilen, von, bis, art) {
+export function planeSchliesszeit(zeilen, von, bis, art, notiz = SCHLIESSZEIT) {
   const plan = { einfuegen: [], aendern: [], loeschen: [] };
   if (zeilen.some((z) => z.art === art && z.von <= von && z.bis >= bis)) return plan;
   for (const z of zeilen.filter((r) => r.von <= bis && r.bis >= von)) {
@@ -177,8 +189,41 @@ export function planeSchliesszeit(zeilen, von, bis, art) {
       if (danach) plan.einfuegen.push({ von: addTage(bis, 1), bis: z.bis, art: z.art, notiz: z.notiz ?? null });
     } else plan.aendern.push({ id: z.id, werte: { von: addTage(bis, 1) } });
   }
-  plan.einfuegen.push({ von, bis, art, notiz: SCHLIESSZEIT });
+  plan.einfuegen.push({ von, bis, art, notiz });
   return plan;
+}
+
+/**
+ * F-38: what a booked period means for one person. Counts the calendar days, the duty days
+ * (roster valid on each day, so a changed roster is respected) and the days that are really
+ * credited: public holidays are credited by themselves and never twice, days off duty give
+ * nothing (same rules as the core: A9, F-07). Returns { kalender, diensttage, feiertageAnDienst,
+ * gutschriftTage, ohneDienst, text }. A period longer than 366 days is refused ({ fehler }).
+ */
+export function zeitraumVorschau(von, bis, dienstplan, feiertage, art) {
+  if (!von || !bis || bis < von) return { fehler: 'Bitte einen Zeitraum angeben (Bis nicht vor Von).' };
+  const tage = tageZwischen(von, bis);
+  if (tage.length > 366) return { fehler: 'Der Zeitraum darf höchstens 366 Tage lang sein.' };
+  const frei = new Set((feiertage ?? []).map((f) => (typeof f === 'string' ? f : f.datum)));
+  let diensttage = 0, feiertageAnDienst = 0;
+  for (const t of tage) {
+    if (!dienstplanAm(dienstplan, t).some((d) => d.wochentag === wochentagIso(t))) continue;
+    diensttage += 1;
+    if (frei.has(t)) feiertageAnDienst += 1;
+  }
+  const gutschriftTage = art === 'freizeitausgleich' ? 0 : diensttage - feiertageAnDienst;
+  const w = (n, ein, mehr) => `${n} ${n === 1 ? ein : mehr}`;
+  const NAMEN = { urlaub: ['Urlaubstag', 'Urlaubstage'], krank: ['Krankheitstag', 'Krankheitstage'], entlastungstag: ['Entlastungstag', 'Entlastungstage'], fortbildung: ['Fortbildungstag', 'Fortbildungstage'] };
+  const dienst = w(diensttage, 'Diensttag', 'Diensttage');
+  const text = art === 'freizeitausgleich'
+    ? `${dienst}, ohne Gutschrift (baut Plusstunden ab)`
+    : `${dienst}, ${w(gutschriftTage, ...(NAMEN[art] ?? ['Tag', 'Tage']))}${feiertageAnDienst ? ` (${feiertageAnDienst} ${feiertageAnDienst === 1 ? 'Feiertag zählt' : 'Feiertage zählen'} nicht doppelt)` : ''}`;
+  return { kalender: tage.length, diensttage, feiertageAnDienst, gutschriftTage, ohneDienst: tage.length - diensttage, text };
+}
+
+/** How many existing absence rows a booking of von..bis (type art) would replace or shorten; an identical booking is not counted. */
+export function ueberschneidungen(zeilen, von, bis, art) {
+  return zeilen.filter((z) => z.von <= bis && z.bis >= von && !(z.art === art && z.von <= von && z.bis >= bis)).length;
 }
 
 /** Marker in abwesenheiten.notiz: tells the rows of a closing period apart from personal absences (no extra column needed). */
@@ -258,6 +303,7 @@ export function beschreibeAenderung(h) {
       if (alt.startsaldo_min !== neu.startsaldo_min) felder.push(`Startsaldo ${minutenSaldoText(alt.startsaldo_min)} → ${minutenSaldoText(neu.startsaldo_min)}`);
       if (alt.startdatum !== neu.startdatum) felder.push(`Startdatum ${datumDe(alt.startdatum)} → ${datumDe(neu.startdatum)}`);
       if (alt.aktiv !== neu.aktiv) felder.push(neu.aktiv ? 'aktiviert' : 'deaktiviert');
+      if ((alt.austritt ?? null) !== (neu.austritt ?? null)) felder.push(neu.austritt ? `Austritt ${alt.austritt ? `${datumDe(alt.austritt)} → ` : ''}${datumDe(neu.austritt)}` : `Austritt ${datumDe(alt.austritt)} entfernt`);
       if (alt.rolle !== neu.rolle) felder.push(`Rolle ${alt.rolle} → ${neu.rolle}`);
       return { gruppe: 'stamm', text: `Profil geändert${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }

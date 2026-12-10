@@ -1,0 +1,21 @@
+# Cloudflare static-assets headers.
+# The app itself (/) must not be embeddable anywhere (clickjacking protection for the sign-in).
+# Only the public widget may be embedded in an <iframe> on the Kita homepage; it carries no
+# X-Frame-Options and no frame-ancestors restriction, and nothing else is changed for it.
+/
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+/index.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/impressum
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/impressum.html
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+/widget
+  Content-Security-Policy: frame-ancestors *
+/widget.html
+  Content-Security-Policy: frame-ancestors *

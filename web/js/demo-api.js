@@ -28,6 +28,12 @@ export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso(), { mu
       { id: 1, tabelle: 'arbeitsvertrag', datensatz_id: 'v2', mitarbeiter_id: 'u-svenja', aktion: 'INSERT', alt: null, neu: { gueltig_ab: start, grundzeit_min: 1260, vz_min: 120, urlaubstage_jahr: 24 }, geaendert_von: 'u-leitung', geaendert_am: `${start}T08:00:00Z` },
     ],
     einstellungen: [{ id: true, hinweisgrenze_min: 2400 }],
+    oeffnungszeiten: [1, 2, 3, 4, 5].map((w) => ({ wochentag: w, geschlossen: false, von: '07:30:00', bis: '16:30:00' })).concat([6, 7].map((w) => ({ wochentag: w, geschlossen: true, von: null, bis: null }))),
+    ausfaelle: [
+      { id: 'af1', von: addTage(heute, 3), bis: addTage(heute, 3), art: 'geschlossen', text: 'Schließtag Teamfortbildung' },
+      { id: 'af2', von: heute, bis: addTage(heute, 1), art: 'eingeschraenkt', text: 'Notbetreuung wegen Krankheit, 8–13 Uhr' },
+      { id: 'af3', von: addTage(heute, 20), bis: addTage(heute, 24), art: 'hinweis', text: 'Elternabend am Donnerstag um 19 Uhr' },
+    ],
   };
   const plan = (pid, tage, b, e) => tage.forEach((w) => db.dienstplan.push({ id: `d-${pid}-${w}`, mitarbeiter_id: pid, gueltig_ab: start, wochentag: w, beginn: b, ende: e }));
   plan('u-leitung', [1, 2, 3, 4, 5], '08:00:00', '13:30:00');
@@ -51,7 +57,7 @@ export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso(), { mu
   let mussEigenes = muss;
   const nurLeitung = () => { if (rolle !== 'leitung') throw new Error('Das darf nur die Leitung.'); };
   const eigene = ['zeiteintraege', 'abwesenheiten'];
-  const sieht = (t, z) => rolle !== 'mitarbeitende' || t === 'feiertage' || t === 'einstellungen' || (z.mitarbeiter_id ?? z.id) === ID.mitarbeitende;
+  const sieht = (t, z) => rolle !== 'mitarbeitende' || ['feiertage', 'einstellungen', 'oeffnungszeiten', 'ausfaelle'].includes(t) || (z.mitarbeiter_id ?? z.id) === ID.mitarbeitende;
   const passt = (z, filter) => Object.entries(filter ?? {}).every(([k, v]) => (Array.isArray(v) ? { gte: z[k] >= v[1], lte: z[k] <= v[1] }[v[0]] : String(z[k]) === String(v)));
   const sortiere = (zeilen, order) => {
     if (!order) return zeilen;

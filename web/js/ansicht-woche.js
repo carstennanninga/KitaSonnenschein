@@ -1,7 +1,8 @@
 // Screen "Woche" (Mon-Sun) for one person: per day target, actual, balance and the week total.
 import { $, tip, dauer, saldo, klasse, hideTip, esc } from './ui.js';
 import { addTage, datumDe, datumKurz } from './logik.js';
-import { wochenModell } from './modelle.js';
+import { wochenModell, offeneTageInfo } from './modelle.js';
+import { offenHinweis } from './offene-tage.js';
 
 /** subj = { profil, daten }, st = { datum } (state of this view), opt = { onTag(datum) | null } */
 export function renderWoche(el, ctx, subj, st, opt = {}) {
@@ -11,7 +12,9 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
     const tiptext = m.laufend
       ? `Die laufende Woche zählt das Soll nur bis heute (${datumKurz(ctx.heute)}). Spätere Tage zeigen – und zählen nicht in die Summe. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00, bis etwas eingetragen ist.`
       : 'Vergangene Wochen zählen voll, spätere Tage einer laufenden Woche zählen nicht. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00.';
+    const offen = offeneTageInfo(subj.daten, subj.profil, ctx.heute);
     el.innerHTML = `
+      ${offenHinweis(offen)}
       <section class="card"><div class="navrow">
         <button class="icon" id="prev" aria-label="Vorherige Woche">‹</button>
         <strong aria-live="polite">KW ${m.kw} · ${datumKurz(m.von)}–${datumKurz(m.bis)}</strong>
@@ -37,6 +40,10 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
     if (!b) return;
     if (b.id === 'prev') { st.datum = addTage(st.datum, -7); zeichne(); }
     else if (b.id === 'next') { st.datum = addTage(st.datum, 7); zeichne(); }
+    else if (b.dataset.offen) { // jump to the first open day: Tag screen when available, else the week of that day
+      if (opt.onTag) opt.onTag(b.dataset.offen);
+      else { st.datum = b.dataset.offen; zeichne(); }
+    }
     else if (b.dataset.tag) opt.onTag(b.dataset.tag);
   };
   zeichne();

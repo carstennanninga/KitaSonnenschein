@@ -109,7 +109,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline
 input::placeholder{color:var(--muted);opacity:.8}
 
 /* segmented control and toggle chips */
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--s1);padding:var(--s1);background:var(--surface-2);border-radius:var(--r-m);margin-bottom:var(--s3)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);padding:var(--s1);background:var(--surface-2);border-radius:var(--r-m);margin-bottom:var(--s3)}
 .seg button{min-height:44px;border:0;border-radius:calc(var(--r-m) - 3px);background:none;color:var(--muted);font-weight:600;transition:background-color .15s,color .15s,box-shadow .15s}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
@@ -288,3 +288,20 @@ button.wkbtn:active{background:var(--surface-2)}
 .pw-hinweis{margin:var(--s3) 0 0;font-weight:600;color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:var(--s3)}
 .kto{display:flex;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s2);flex-wrap:wrap}
 .kto strong{overflow-wrap:anywhere}
+
+/* F-33: notice for days still open (Tag and Woche) */
+.offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-l);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+.offenhinweis small{display:block;font-weight:400}
+.offenhinweis .btn{min-height:44px;color:inherit;border-color:currentColor}
+.offen-n{color:var(--minus);font-weight:600}
+/* F-34: carry-over line under the vacation figures */
+.urlaubhinweis{margin:var(--s2) 0 0;font-weight:600}
+/* F-32: final balance and the folded "Ausgeschieden" list */
+.endsaldo{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
+.ausgeschieden{margin-top:var(--s3)}
+.ausgeschieden>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+/* four tabs in the person view of the Leitung must fit on a 360 px phone */
+.seg.vier button{padding:0 2px;font-size:.84rem;white-space:nowrap}
+.seg.vier{grid-auto-flow:row;grid-template-columns:1.45fr 1.55fr .95fr .95fr}
+/* Leitung sees 5 sub views (incl. Konto): two rows, font stays 16px */
+.seg.fuenf{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
