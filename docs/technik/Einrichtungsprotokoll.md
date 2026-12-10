@@ -427,3 +427,18 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 
 **Grenzen (für die Kurzdoku):** keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag).
 
+---
+
+## 19 · Geplant: F-28 bis F-31 (10.12.2026)
+
+**Stand:** geplant, Stand folgt. Die Stunden dafür stammen aus Ayleens Anteil (krankheitsbedingt frei).
+
+| Anforderung | Inhalt | Prüfung | Stand |
+|---|---|---|---|
+| F-28 | Schließzeit ändern und löschen (Leitung, für alle Personen der Schließzeit) | P-12 | geplant |
+| F-29 | Feiertage für ein Jahr vorschlagen lassen (Jahr und Bundesland, Leitung prüft und übernimmt) | P-13 | geplant |
+| F-30 | Passwort selbst zurücksetzen per E-Mail-Link | P-14 | geplant |
+| F-31 | Leitung legt Konten in der App an (Einladung per E-Mail, serverseitig, ohne Admin-Schlüssel im Browser) | P-15 | geplant |
+
+**Umsetzung, Commits, Migrationen, Tests, Live-Stand:** folgen.
+

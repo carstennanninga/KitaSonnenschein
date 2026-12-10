@@ -43,7 +43,8 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 | F-21 Schließzeiten für alle | Leitung trägt Von, Bis, Urlaub oder Freizeitausgleich für alle aktiven Beschäftigten ein, zweistufig bestätigt | Automatiktests grün; live seit 10.12.2026 14:05. Grenze: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag) |
 | F-23, F-24 Resturlaub, Hinweis ab 40 Plusstunden | Monatsansicht, Hinweisgrenze einstellbar | ja: T-38 bis T-40, T-44, T-45 |
 | F-27 Dienstzeiten, „Wie geplant bestätigen“ | Dienstzeiten je Arbeitstag in den Stammdaten; ohne Dienstzeiten keine Vorbelegung | Automatiktests grün; live seit 10.12.2026 14:05, Migration `20261210160000_dienstplan_zeiten_optional` am 10.12.2026 um 14:04 eingespielt; manueller Test P-11 steht noch aus |
-| F-25 CSV-Export, Passwort zurücksetzen | **gestrichen**, Ersatz ist der Monatsbogen | – |
+| F-25 CSV-Export | **gestrichen**, Ersatz ist der Monatsbogen | – |
+| F-28 bis F-31 Schließzeit ändern/löschen, Feiertage vorschlagen, Passwort zurücksetzen, Konten durch die Leitung | geplant (Soll), Stand folgt | P-12 bis P-15, Stand folgt |
 | NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Handy-Breite ja; Safari auf dem iPhone ja (Layoutfunde behoben); Firefox und Tablet nicht geprüft |
 | NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
 
@@ -57,6 +58,7 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 - Annahme A12 geändert: Supabase und Cloudflare statt lokaler Lösung. Neue Annahmen A16 bis A23.
 - Kein `supabase-js`, die Oberfläche spricht die Schnittstelle direkt an (nur `api.js`).
 - Offene Tage zählen als Minus (A23), anders als im UI-Entwurf. Anforderungen F-26 und F-27 sind hinzugekommen, F-25 wurde gestrichen.
+- **Zusatzaufwand:** Für F-28 bis F-31 hat Carsten Projektstunden genutzt, die aus Ayleens Anteil stammen und wegen ihrer Krankheit frei waren: [Zahl der Stunden folgt].
 - Gegen das Pausieren des Free-Tarifs läuft ein Keepalive-Workflow (alle 3 Tage, nur mit dem öffentlichen Schlüssel; die Antwort 401/42501 zählt als Erfolg). Die Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
 - Live-Prüfung AP 11 am 10.12.2026 mit allen drei Rollen: Rechenwerte stimmen, keine Konsolenfehler; Funde wurden behoben (Protokoll: Einrichtungsprotokoll Abschnitt 17).
 

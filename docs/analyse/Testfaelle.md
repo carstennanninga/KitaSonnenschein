@@ -220,6 +220,10 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | P-08 | NF-02 | Testperson ohne Einweisung trägt „08:00–13:00 Kernzeit“ ein | Gespeichert in höchstens 2 Minuten und 5 Bedienschritten |
 | P-09 | F-21 | Leitung bucht Schließtage für alle als Urlaub bzw. Freizeitausgleich | Jede Person bekommt den Eintrag; Salden entsprechen T-17 bzw. T-20 |
 | P-10 | NF-07 | Eintrag älter als ein Jahr nachtragen | Möglich, nichts wurde automatisch gelöscht |
+| P-12 | F-28 | Leitung hat 14.–18.12.2026 als Urlaub für alle gebucht. Sie ändert den Zeitraum auf 14.–16.12. und danach löscht sie die Schließzeit | Nach der Änderung haben alle Personen Urlaub nur noch am 14.–16.12.; Salden stimmen mit T-17. Nach dem Löschen ist bei allen Personen kein Urlaub aus dieser Schließzeit mehr gebucht, Zeiteinträge sind unverändert. Mitarbeitende und Träger sehen die Funktion nicht |
+| P-13 | F-29 | Leitung wählt Jahr 2027 und Bundesland, lässt Feiertage vorschlagen, entfernt einen Vorschlag und übernimmt den Rest | Es wird nur gespeichert, was die Leitung übernimmt. Ein schon vorhandener Feiertag wird nicht doppelt angelegt. Ein Feiertag an einem Arbeitstag schreibt danach das Tagessoll gut (T-21), an einem dienstfreien Tag nicht (T-22) |
+| P-14 | F-30 | Auf der Anmeldeseite „Passwort vergessen“ mit einer Testadresse, dann mit einer unbekannten Adresse. Link aus der Test-Mail öffnen, neues Passwort setzen, anmelden | Beide Anfragen zeigen dieselbe neutrale Meldung. Mit dem Link lässt sich ein neues Passwort setzen, das alte gilt nicht mehr, die Anmeldung klappt |
+| P-15 | F-31 | Leitung legt ein Konto mit erfundener Testadresse an (Rolle Mitarbeitende). Danach versucht eine Mitarbeitende und der Träger dasselbe | Die Person erhält eine Einladung und kann sich nach dem Setzen des Passworts anmelden, sieht nur eigene Daten (P-02). Mitarbeitende und Träger können kein Konto anlegen (Meldung, kein neues Konto). Im Browser (Quelltext, Netzwerk) kommt kein Admin-Schlüssel vor |
 | P-11 | F-27 | Leitung trägt für Svenja Dienstzeiten je Arbeitstag ein; Svenja öffnet die Tageskarte. Danach Dienstzeiten entfernen und erneut öffnen | Mit Dienstzeiten ist die Karte vorbelegt und „Wie geplant bestätigen“ speichert diese Zeiten. Ohne Dienstzeiten ist die Karte leer, nichts wird vorgeschlagen |
 
 ## Rückverfolgung Anforderung → Testfall
@@ -247,6 +251,10 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | F-21 Schließtage | P-09 |
 | F-26 Freizeitausgleich | T-20, T-53 |
 | F-27 Dienstzeiten, Vorbelegung | P-11 |
+| F-28 Schließzeit ändern/löschen | P-12 |
+| F-29 Feiertage vorschlagen | P-13 |
+| F-30 Passwort zurücksetzen | P-14 |
+| F-31 Konten durch die Leitung | P-15 |
 | F-23 Resturlaub (Kann) | T-40 |
 | F-24 Hinweis, einstellbare Grenze (Kann) | T-38, T-39, T-44, T-45 |
 | NF-01 Korrektheit | alle T-Fälle |
