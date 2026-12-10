@@ -126,9 +126,9 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 ### Szene 12 · 2:39–3:04 · Ehrlich: erfüllt, nicht enthalten, offen
 - **Bild:** Textfolie in drei Spalten, die nacheinander eingeblendet werden: grün „Erfüllt“, grau „Nicht enthalten“, orange „Offen“. Stichworte siehe Einblendung. Hintergrund ruhig, ohne Bewegung, weil hier gelesen wird.
 - **Sprechertext (50 Wörter):**
-  > Erfüllt sind alle Muss-Anforderungen, dazu Hinweis ab 40 Plusstunden und Resturlaub. Alle 51 Testrechnungen laufen fehlerfrei. Nicht enthalten: Eintragen ohne Internet, Urlaub und Krank nur ganztägig. Offen: Der Träger muss der Cloud-Lösung samt Auftragsverarbeitung zustimmen. Der kostenlose Tarif pausiert ohne Nutzung und sichert nicht automatisch. Schließzeiten für alle fehlen noch.
+  > Erfüllt sind alle Muss-Anforderungen, dazu Hinweis ab 40 Plusstunden und Resturlaub. Alle 54 Testrechnungen laufen fehlerfrei. Nicht enthalten: Eintragen ohne Internet, Urlaub und Krank nur ganztägig. Offen: Der Träger muss der Cloud-Lösung samt Auftragsverarbeitung zustimmen. Der kostenlose Tarif pausiert ohne Nutzung und sichert nicht automatisch. Schließzeiten für alle fehlen noch.
 - **Einblendung (Stichworte):**
-  - Erfüllt: alle Muss · Hinweis ab 40:00 · Resturlaub · 51 Testfälle grün
+  - Erfüllt: alle Muss · Hinweis ab 40:00 · Resturlaub · 54 Testfälle grün
   - Nicht enthalten: Eintragen braucht Internet · Urlaub und Krank nur ganztägig
   - Offen: Zustimmung Träger + Auftragsverarbeitung (A12) · Free-Tarif pausiert nach 1 Woche ohne Nutzung, keine automatische Sicherung · Schließzeiten für alle
 - **Belege:** Abschnitt 3.
@@ -165,7 +165,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 | 8 | Resturlaub 29 | wie T-40 | 30 Tage − 1 Urlaubstag (Mi 09.12.) |
 | 9 | Tom Resturlaub 27 | T-40 | 30 − 3 Urlaubstage |
 
-**Wichtig:** Die Wochensumme 32:18 ist **kein** eigener Testfall. Sie setzt sich aus Tageswerten zusammen, die jeweils ein Testfall belegt. Der Monat Februar 2027 aus T-33 und T-34 lässt sich in der laufenden App nicht zeigen, weil der Februar 2027 in der Zukunft liegt und die App nur das Soll bis heute zählt (A19). Deshalb zeigt Szene 8 den Dezember 2026. Wer 32:18 prüfen will, rechnet die sechs Tageswerte nach (siehe Tabelle) oder legt sie als zusätzlichen Fall T-52 an.
+**Wichtig:** Die Wochensumme 32:18 ist der Testfall **T-52** (Svenja-Woche 07.–13.12.2026). Die Tageswerte stammen zusätzlich aus T-04, T-17, T-18, T-28, T-30 und T-47. Der Monat Februar 2027 aus T-33 und T-34 lässt sich in der laufenden App nicht zeigen, weil er in der Zukunft liegt und die App nur das Soll bis heute zählt (A19). Deshalb zeigt Szene 8 den Dezember 2026.
 
 ## 3 Ehrlicher Teil: Belege für Szene 12
 
@@ -175,7 +175,7 @@ Grundlage: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md), Umsetzun
 
 | Stufe | Anforderungen | Stand |
 |---|---|---|
-| **Muss** | F-01 bis F-19, NF-01 bis NF-07 | umgesetzt. Rechenkern: 51 Abnahmetests aus `testfaelle.json` und 61 weitere Tests grün (112), Oberfläche 33 Tests grün (zusammen 145). **Vor der Aufnahme prüfen:** der Live-Test (AP 11) mit echter Anmeldung, Rollen und Datenbank ist im Protokoll als „nicht getestet“ geführt. Die Aussage „alle Muss erfüllt“ im Video erst nach diesem Test sprechen |
+| **Muss** | F-01 bis F-19, NF-01 bis NF-07 | umgesetzt. Rechenkern: 54 Abnahmetests aus `testfaelle.json` (T-01 bis T-54) laufen grün, zusammen mit den übrigen Tests des Rechenkerns und der Oberfläche (Stand Protokoll: 145 Tests, plus die drei neuen Fälle). **Vor der Aufnahme prüfen:** der Live-Test (AP 11) mit echter Anmeldung, Rollen und Datenbank ist im Protokoll als „nicht getestet“ geführt. Die Aussage „alle Muss erfüllt“ im Video erst nach diesem Test sprechen |
 | **Soll** | F-22 (Tagesliste in Woche und Monat) und NF-08 bis NF-11 | umgesetzt oder durch Prüfkriterium gedeckt. F-20 (Historie): für die Leitung ja, für Mitarbeitende **nein** |
 | **Kann** | F-23 Resturlaub, F-24 Hinweis ab Grenze | umgesetzt |
 
@@ -192,10 +192,10 @@ Im Video genannt (Szene 12): **Eintragen braucht Internet** (keine Offline-Erfas
 | Aufbewahrungsfrist und Format für den Träger | Interview: „weiß ich nicht“; App löscht nichts | A11, 5.5 |
 | Bundesland und Feiertage | Leitung pflegt sie von Hand | 5.5 |
 | Zählung der Sommerschließung | A1 lässt Urlaub und Freizeitausgleich zu | 5.5 |
-| Nicht gebaut (Soll/Kann) | F-21 Schließzeiten für alle buchen, F-20 Historie für Mitarbeitende, F-25 CSV-Export, Passwort zurücksetzen | Einrichtungsprotokoll Abschnitt 16 |
+| Nicht gebaut (Soll/Kann) | F-21 Schließzeiten für alle buchen und F-20 Historie für Mitarbeitende (bleiben Anforderungen, werden gerade gebaut). F-25 CSV-Export und Passwort zurücksetzen sind **gestrichen** | Einrichtungsprotokoll Abschnitt 16 |
 | Konten anlegen | Geschieht heute über die Technik (Skript, Supabase), nicht in der App durch die Leitung | Einrichtungsprotokoll Abschnitt 16 |
 
-Im gesprochenen Text sind nur die wichtigsten Punkte genannt (Träger-Zustimmung, Free-Tarif, Schließzeiten). Der Rest gehört in die Kurzdoku. Passt mehr Text in die Szene, ergänzen: „Passwort zurücksetzen und CSV-Export fehlen noch.“
+Im gesprochenen Text sind nur die wichtigsten Punkte genannt (Träger-Zustimmung, Free-Tarif, Schließzeiten). Der Rest gehört in die Kurzdoku. CSV-Export und Passwort zurücksetzen sind gestrichen und gehören nicht in den Text.
 
 ## 4 Aufwand und nächste Schritte (Szene 13)
 
@@ -334,12 +334,12 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 1. **Stimme: entschieden.** KI-Stimme, selbst erzeugt aus Carstens YouTube-Projekt; die Sprachaufnahme wird nachgereicht. Die Vorbereitung der Stimme zählt nicht zum Aufwand dieses Projekts. Abspann: „Stimme: KI-Stimme (selbst erzeugt)“, Werkzeugname bleibt Platzhalter.
 2. **Aufnahmetag: entschieden.** Sonntag 13.12.2026, Demo-Woche 07.–13.12. bleibt (Abschnitt 6.1).
 3. **Eintragsart in der Oberfläche:** Die Datenbank kennt Kernzeit, Verfügungszeit, Vertretung, Fortbildung, Sonstiges (F-01). Die Oberfläche lässt aber nur „Gearbeitet“ oder „Fortbildung“ wählen; neue Blöcke werden als Kernzeit gespeichert. „Vertretung“ und „Verfügungszeit“ sind in der App also nicht als Art sichtbar, die Rechnung ist davon unabhängig (A8). Der Sprechertext sagt deshalb nur „als Vertretung“ und beschriftet nichts auf dem Bild. Entscheiden: so lassen, oder die Auswahl noch bauen, oder in der Abgrenzung nennen.
-4. **Handprüfung der Testfälle:** Laut Testfaelle.md steht die Handrechnung durch Carsten und die Prüfung durch Ayleen noch aus. Szene 12 sagt „51 Testrechnungen laufen fehlerfrei“, das stimmt für den automatischen Lauf. Ob „stimmen nachgerechnet“ gesagt werden darf, hängt von der Handprüfung ab.
+4. **Handprüfung der Testfälle:** Laut Testfaelle.md steht die Handrechnung durch Carsten und die Prüfung durch Ayleen noch aus. Szene 12 sagt „54 Testrechnungen laufen fehlerfrei“, das stimmt für den automatischen Lauf. Ob „stimmen nachgerechnet“ gesagt werden darf, hängt von der Handprüfung ab.
 5. **„Alle Muss erfüllt“ in Szene 12:** erst sagen, wenn AP 11 (Test gegen die echte Anmeldung, Rollen, Datenbank, Druck als PDF) abgeschlossen ist. Das Protokoll listet diese Punkte noch als „nicht getestet“.
 6. **Cron-Job gegen das Pausieren des Free-Tarifs:** im Protokoll als Schritt geplant; bitte Stand prüfen. Ist er nicht eingerichtet, die Aussage in Szene 12 so lassen („pausiert ohne Nutzung“).
 7. **Aufwandszahlen: entschieden.** Die Schätzungen in Abschnitt 4 passen (Carsten, 10.12.2026).
 8. **Namen im Abspann: entschieden.** Volle Namen: Ayleen Müller und Carsten Nanninga.
-9. **Testfall T-52** für die Wochensumme 32:18: wird in `docs/analyse/Testfaelle.md` angelegt, damit die Zahl im Video belegt ist.
+9. **Testfall T-52** für die Wochensumme 32:18: erledigt, angelegt in `docs/analyse/Testfaelle.md` (zusammen mit T-53 Freizeitausgleich und T-54 offene Tage).
 10. **Namen der Demo-Personen** (Hanna Berger, Svenja Roth, Tom Lindner, Mira Aydin, Frieda Lorenz) sind erfunden. Falls eine Person im Umfeld so heißt, andere Namen wählen.
 11. **Feiertage vorschlagen lassen (Szene 13):** Die Funktion „Feiertage für ein Jahr vorschlagen, Leitung prüft und übernimmt“ ist in der App laut Protokoll nicht gebaut (heute pflegt die Leitung Feiertage von Hand). Als nächster Schritt im Video genannt. Entscheiden: bauen, oder im Video als „geplant“ kennzeichnen.
 12. **„Woche ausgeglichen“ (Szene 7):** Svenjas Demo-Woche ergibt insgesamt +5:18, nicht 0:00. Ausgeglichen ist nur die Verfügungszeit (5 × -0:24 + 2:00). Der Sprechertext sagt deshalb „die Verfügungszeit der Woche ausgeglichen“. Soll die ganze Woche 0:00 ergeben, müssen die Demo-Daten geändert werden (dann alle Zahlen in Szenen 4, 5, 8, 9, 10 neu rechnen).

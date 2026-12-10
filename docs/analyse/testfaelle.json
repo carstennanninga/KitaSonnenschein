@@ -4640,5 +4640,206 @@
    "ist": "1430:00",
    "saldo": "0:00"
   }
+ },
+ {
+  "id": "T-52",
+  "beschreibung": "[F-11] Wochensumme Demo-Woche: geteilter Dienst mit Vertretung, Pause, Urlaub, Krank, Samstag (Video, Szene 8)",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-07",
+     "art": "vertretung",
+     "beginn": "14:00",
+     "ende": "17:00"
+    },
+    {
+     "datum": "2026-12-08",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "15:00"
+    },
+    {
+     "datum": "2026-12-11",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    },
+    {
+     "datum": "2026-12-12",
+     "art": "verfuegungszeit",
+     "beginn": "10:00",
+     "ende": "12:00"
+    }
+   ],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-09",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    },
+    {
+     "von": "2026-12-10",
+     "bis": "2026-12-10",
+     "art": "krank"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:00",
+   "ist": "32:18",
+   "saldo": "+5:18"
+  }
+ },
+ {
+  "id": "T-53",
+  "beschreibung": "[F-26] Freizeitausgleich baut Plusstunden ab: Übertrag nach Urlaub Mo–Mi und Freizeitausgleich Do",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [],
+   "abwesenheiten": [
+    {
+     "von": "2026-12-07",
+     "bis": "2026-12-09",
+     "art": "urlaub"
+    },
+    {
+     "von": "2026-12-10",
+     "bis": "2026-12-10",
+     "art": "freizeitausgleich"
+    }
+   ],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "uebertrag",
+    "bis": "2026-12-10",
+    "startsaldo_min": 600,
+    "startdatum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "uebertrag": "+4:36"
+  }
+ },
+ {
+  "id": "T-54",
+  "beschreibung": "[F-11] Vergangene Diensttage ohne Eintrag zählen als offen mit Ist 0:00 und damit als Minus",
+  "eingabe": {
+   "vertraege": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "grundzeit_min": 1500,
+     "vz_min": 120
+    }
+   ],
+   "dienstplan": [
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 1
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 2
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 3
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 4
+    },
+    {
+     "gueltig_ab": "2026-01-01",
+     "wochentag": 5
+    }
+   ],
+   "zeiteintraege": [
+    {
+     "datum": "2026-12-07",
+     "art": "kernzeit",
+     "beginn": "08:00",
+     "ende": "13:00"
+    }
+   ],
+   "abwesenheiten": [],
+   "feiertage": [],
+   "abfrage": {
+    "typ": "woche",
+    "datum": "2026-12-07"
+   }
+  },
+  "erwartet": {
+   "soll": "27:00",
+   "ist": "5:00",
+   "saldo": "-22:00"
+  }
  }
 ]

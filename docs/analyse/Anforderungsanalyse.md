@@ -55,13 +55,15 @@ Grundlage: Kundeninterview mit Frau Berends (Stand 30.11.2026, Zitate nach Absch
 | F-22 | Wochen- und Monatsansicht listen jeden Tag mit Einträgen, Abwesenheit, Ist, Soll und Tagessaldo auf („das habe ich gearbeitet, das muss ich noch machen“). | Soll | Interview Abschn. 5 | Sichtprüfung: Werte der Tageszeilen ergeben die Wochensumme aus T-30 |
 | F-23 | Urlaubsübersicht mit Resturlaub = Urlaubsanspruch − genommene Urlaubstage des Jahres (Krank und Entlastungstag zählen nicht). Wird umgesetzt. | Kann | Interview Abschn. 5 („Urlaubsübersicht“, „diese Urlaubstage stehen mir noch zu“); A3, A15 | T-40 ergibt 27 |
 | F-24 | Hinweis für die Leitung, wenn der Gesamtsaldo die Hinweisgrenze erreicht oder überschreitet (Gespräch zum Abbau). Die Leitung stellt die Grenze ein, Vorgabe 40:00. Kein Hinweis bei Minus. Wird umgesetzt. | Kann | Interview Abschn. 3 („bei 40 bis 50 Plusstunden sprechen wir“); A18 | T-38, T-39 (Vorgabe 40:00), T-44, T-45 (geänderte Grenze) |
-| F-25 | Export der Einträge als CSV, als Datensicherung neben dem Ausdruck. | Kann | Einrichtungsprotokoll Abschnitt 1 (Free-Tarif ohne Backups) | Datei öffnet sich in Tabellenkalkulation, Summe stimmt mit Monatsbogen |
+| F-25 | ~~Export der Einträge als CSV, als Datensicherung neben dem Ausdruck.~~ **Gestrichen (10.12.2026, Entscheidung Carsten):** Die Datensicherung bleibt der Monatsbogen (F-18). Ein CSV-Export bringt für die Kita keinen zusätzlichen Nutzen und kostet Testzeit. Ebenso gestrichen: Passwort zurücksetzen über die App (Konten legt die Technik an, ein vergessenes Passwort setzt sie neu). | gestrichen | Einrichtungsprotokoll Abschnitt 1 (Free-Tarif ohne Backups) | entfällt |
+| F-26 | Freizeitausgleich: Die Leitung oder die Person bucht einen ganzen Tag als Freizeitausgleich. Er schreibt nichts gut und baut Plusstunden ab (Saldo des Tages = −Tagessoll). In der Oberfläche wählbar unter „Art des Tages“. | Soll | Interview Abschn. 3 („Plus immer durch freie Tage“); A1 | T-20 (Tag -5:24), T-53 (Übertrag sinkt von +10:00 auf +4:36) |
+| F-27 | Dienstzeiten je Arbeitstag in den Stammdaten (Beginn und Ende je Wochentag laut Dienstplan). Sie sind die Grundlage für „Wie geplant bestätigen“: Die Tageskarte wird mit diesen Zeiten vorbelegt. **Ohne Dienstzeiten keine Vorbelegung**, die Person trägt dann von Hand ein. | Soll | Interview Abschn. 1, 5 („Dienstplan legt die Sollzeiten fest“, Eintragen mit einem Schritt); NF-02; A5 | P-11 |
 
 ## 3 Nicht-funktionale Anforderungen
 
 | ID | Anforderung | Prio | Quelle | Prüfkriterium |
 |---|---|---|---|---|
-| NF-01 | **Korrektheit:** Die Berechnung ist exakt: ohne Rundung und ohne Dezimalrechnung (intern in 1/420 Sekunden), Summen aus den exakten Werten, keine Drift. Der Rechenkern besteht alle Fälle T-01 bis T-51. | Muss | Interview Abschn. 1 („Überträge stimmen nicht“); Projektauftrag („korrekte Berechnungen“) | automatischer Testlauf, 0 Abweichungen |
+| NF-01 | **Korrektheit:** Die Berechnung ist exakt: ohne Rundung und ohne Dezimalrechnung (intern in 1/420 Sekunden), Summen aus den exakten Werten, keine Drift. Der Rechenkern besteht alle Fälle T-01 bis T-54. | Muss | Interview Abschn. 1 („Überträge stimmen nicht“); Projektauftrag („korrekte Berechnungen“) | automatischer Testlauf, 0 Abweichungen |
 | NF-02 | **Bedienbarkeit:** Eine Testperson ohne Einweisung speichert einen Zeiteintrag in höchstens 2 Minuten und 5 Bedienschritten. Beschäftigte rechnen nie selbst. | Muss | Interview Abschn. 4, Abschn. 5 („so einfach wie möglich“, „keiner muss rechnen“) | P-08 |
 | NF-03 | **Geräte:** Läuft im Browser auf Handy (Hochformat ab 360 px Breite), Tablet und PC, ohne App-Installation, in den aktuellen Versionen von Chrome, Safari, Firefox, Edge. Die Person mit Tastenhandy trägt am Gruppentablet oder PC ein. | Muss | Interview Abschn. 4 (private Handys, Tablets, PCs, ein Tastenhandy) | P-07 |
 | NF-04 | **Kosten:** Keine laufenden Kosten im Betrieb (Supabase Free, Cloudflare Free, keine Zahlungsmittel hinterlegt). | Muss | Interview Abschn. 4 („keine Kosten“); A12 | Dashboards zeigen Free-Tarif; Kostenstand 0 € |
@@ -80,13 +82,13 @@ Grundlage: Kundeninterview mit Frau Berends (Stand 30.11.2026, Zitate nach Absch
 - **Keine Integration von Stay Informed** oder anderen Systemen (Interview: nicht gefordert).
 - **Keine Genehmigungs- oder Unterschriftsprozesse**, keine Monatsabschlüsse (Interview Abschn. 3: gibt es heute nicht).
 - **Keine halben Abwesenheitstage.** Urlaub, Krank, Entlastungstag, Freizeitausgleich und Feiertag gelten ganztägig (A20).
-- **Keine Nachtdienste und keine Einträge über Mitternacht.** Ein Eintrag liegt immer an einem Kalendertag.
+- **Keine Nachtdienste und keine Einträge über Mitternacht.** Ein Eintrag liegt immer an einem Kalendertag. **Ausweg:** Wer über Mitternacht arbeitet, trägt zwei Einträge ein (bis 23:59 am ersten Tag, ab 00:00 am Folgetag). Die Pausenregel gilt dann je Kalendertag. Das gehört in die Kurzdoku.
 - **Keine automatische Berechnung von Feiertagen.** Die Leitung pflegt sie, abhängig vom Bundesland.
 - **Keine Rechtsprüfung der Arbeitszeit.** Die Pausenregel folgt § 4 ArbZG, weitere Höchstgrenzen (Tages- oder Wochenhöchstarbeitszeit, Ruhezeit) werden nicht geprüft und nicht gemeldet.
 - **Kein Eintragen am Tastenhandy.** Die Person nutzt Tablet oder PC.
 - **Keine verbindliche Aufbewahrungsfrist.** Die Frist ist offen (Interview Abschn. 4: „weiß ich nicht“). Die Lösung löscht nichts, die Frist muss der Träger klären.
 - **Keine Offline-Erfassung.** Ohne Internet ist kein Eintragen möglich.
-- **Keine Datensicherung durch die Lösung selbst** (Free-Tarif ohne Backups). Als Ersatz dienen der Monatsbogen und optional der CSV-Export (F-25).
+- **Keine Datensicherung durch die Lösung selbst** (Free-Tarif ohne Backups). Der Ersatz ist der Monatsbogen (F-18); ein CSV-Export ist gestrichen (F-25).
 - **Keine echten Personendaten im Schulprojekt.** Der Echtbetrieb braucht vorher die Zustimmung des Trägers zur Datenverarbeitung (siehe Abschnitt 5.3).
 
 ## 5 Offene Fragen und Annahmen
@@ -126,6 +128,7 @@ Beim Rechnen der Testfälle zeigten sich Lücken, die A1–A15 nicht schließen.
 | A20 | Halbe Abwesenheitstage, Abwesenheit plus Arbeit am selben Tag | Abwesenheiten gelten ganztägig. Wird an einem Tag mit Gutschrift zusätzlich gearbeitet, zählt die Arbeit obendrauf (T-24) | Interview nennt keine halben Tage. Einfachere Regel, weniger Fehlerquellen |
 | A21 | Gibt es Sa und So? | **Ja, es gilt Mo–So.** VZ kann auch am Wochenende genutzt werden. Sa und So sind normale Tage: Ist zählt mit Pausenregel, Soll gibt es nur an Dienstplan-Tagen. Die Zahl der Arbeitstage n je Woche kann 1 bis 7 sein | Entscheidung Carsten. Die frei einteilbare VZ (Interview Abschn. 2) schließt das Wochenende nicht aus. T-29, T-46, T-47, T-48, T-49 |
 | A22 | Ab wann gelten geänderte Stammdaten? | Jeder Tag wird mit der Arbeitszeit gerechnet, die für diesen Zeitraum festgelegt war (Variante A). Nachträgliche Änderungen verändern frühere Tage nicht | Entscheidung Carsten, folgt A15. Soll und Gutschrift eines Tages bleiben stabil, wenn der Vertrag sich ändert (T-37) |
+| A23 | Zählt ein vergangener Diensttag ohne Eintrag? | **Ja, als offen mit Ist 0:00, also als Minus.** Das Soll des Tages bleibt, bis die Person einträgt oder eine Abwesenheit bucht. Der Tag zählt in Woche, Monat und Übertrag gleich (T-54) | Entscheidung Carsten (10.12.2026), Umsetzung im Rechenkern und in der Oberfläche („offen“). Der UI-Entwurf nahm offene Tage aus der Summe; so stimmen Woche, Monat und Übertrag überein. Heutige und künftige Tage zählen nicht (A19) |
 
 ### 5.3 Anpassung A12: Cloud statt lokaler Lösung
 
@@ -141,7 +144,7 @@ Beim Rechnen der Testfälle zeigten sich Lücken, die A1–A15 nicht schließen.
 
 **Lesart „keine Cloud“:** „Eine Cloud haben wir auch nicht“ (Interview Abschn. 4) beschreibt den Ist-Stand und ist kein Verbot. Die Kita nutzt mit Stay Informed bereits einen Online-Dienst. Der Wunsch „keine Kosten“ bleibt eine eigene Anforderung (NF-04) und wird vom Free-Tarif erfüllt. Die Lösung weicht damit vom Ist-Stand „keine Cloud“ ab, nicht von einer Vorgabe.
 
-**Grenzen des Free-Tarifs:** Pausieren nach einer Woche ohne Zugriff (Cron-Job, NF-10), keine automatischen Backups (Monatsbogen, F-25), keine Verfügbarkeitsgarantie.
+**Grenzen des Free-Tarifs:** Pausieren nach einer Woche ohne Zugriff (Cron-Job, NF-10), keine automatischen Backups (Monatsbogen; CSV-Export gestrichen, F-25), keine Verfügbarkeitsgarantie.
 
 **Offenes Risiko:** Der Träger muss der Cloud-Lösung samt Auftragsverarbeitungsvertrag zustimmen (siehe 5.5).
 

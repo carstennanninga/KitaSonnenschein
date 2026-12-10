@@ -84,6 +84,7 @@ tags: [kita, zeiterfassung, kickoff, projektplanung]
 | A20 | Halbe Abwesenheitstage, Arbeit an einem Tag mit Gutschrift | nicht genannt | Abwesenheiten gelten ganztägig. Arbeit an einem Tag mit Gutschrift (z. B. Feiertag) zählt zusätzlich, Urlaub und Feiertag am selben Tag nur einmal |
 | A21 | Gibt es Sa und So? | VZ „frei einteilbar“ (Abschn. 2); Dienstpläne im Interview Mo–Fr und Mo–Do | Ja, es gilt Mo–So. Sa/So sind normale Tage: Ist zählt mit Pausenregel, Soll nur an Dienstplan-Tagen. Arbeitstage n = 1 bis 7 |
 | A22 | Ab wann gelten geänderte Stammdaten? | „Änderungen gelten ab Datum“ (A15) | Jeder Tag wird mit der Arbeitszeit gerechnet, die für diesen Zeitraum festgelegt war; frühere Tage ändern sich nicht |
+| A23 | Zählt ein vergangener Diensttag ohne Eintrag? | nicht genannt | **Ja, als offen mit Ist 0:00, also als Minus** (Entscheidung Carsten, 10.12.2026). Heutige und künftige Tage zählen nicht (A19) |
 
 ### Notizen aus dem Interview
 - feste Arbeitszeiten am Kind
@@ -132,7 +133,7 @@ tags: [kita, zeiterfassung, kickoff, projektplanung]
 | Gestückelt | 16:00–17:00 + 17:00–17:15 | **1:15** |
 | Kollegin Mo–Do | Mo 8–17, Di 14–17, Mi 8–17, Do 14–17 | 8:30 + 3:00 + 8:30 + 3:00 = **23:00** (bei 30 min Pause) |
 
-> Vollständige Testfalltabelle mit 51 Fällen, Rechenwegen und maschinenlesbarer Datei: [Testfaelle.md](../analyse/Testfaelle.md), [testfaelle.json](../analyse/testfaelle.json). Anforderungen: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md).
+> Vollständige Testfalltabelle mit 54 Fällen, Rechenwegen und maschinenlesbarer Datei: [Testfaelle.md](../analyse/Testfaelle.md), [testfaelle.json](../analyse/testfaelle.json). Anforderungen: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md).
 
 ## 1b) Arbeitspakete und Zuständigkeiten
 > Grundlage: Arbeitsplan von Ayleen Müller (03.12.2026), angepasst nach Review (siehe „Änderungen gegenüber Entwurf“)

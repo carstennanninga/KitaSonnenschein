@@ -8,11 +8,11 @@ status: Entwurf, Rechenwege von Hand erstellt, Prüfung durch Carsten und danach
 
 # Testfälle mit Zahlen
 
-Erweiterung der Tabelle „Arbeitszeiten und Verfügungszeiten“ aus dem Plan zu einer vollständigen Testfalltabelle. **51 Testfälle (T-01 … T-51)**, jeder mit Bezug zur Anforderung (siehe [Anforderungsanalyse](Anforderungsanalyse.md)), Eingabe, erwartetem Ergebnis in h:mm und Rechenweg. Alle Personen und Daten sind erfunden.
+Erweiterung der Tabelle „Arbeitszeiten und Verfügungszeiten“ aus dem Plan zu einer vollständigen Testfalltabelle. **54 Testfälle (T-01 … T-54)**, jeder mit Bezug zur Anforderung (siehe [Anforderungsanalyse](Anforderungsanalyse.md)), Eingabe, erwartetem Ergebnis in h:mm und Rechenweg. Alle Personen und Daten sind erfunden.
 
 Dieselben Fälle liegen maschinenlesbar in [`testfaelle.json`](testfaelle.json) (Array aus `{ id, beschreibung, eingabe, erwartet }`). Der Rechenkern (AP 8) nutzt sie als Abnahmetests, die Oberfläche (AP 6, AP 9) als Bedienszenarien: Jeder Fall muss sich in der App eingeben und das Ergebnis ablesen lassen.
 
-> **Vier-Augen-Prinzip:** Die Erwartungswerte wurden unabhängig vom Rechenkern erstellt und Schritt für Schritt von Hand durchgerechnet. Als Gegenprobe der Rechnung wurde zusätzlich ein Wegwerf-Skript über alle 51 Fälle laufen gelassen (0 Abweichungen); es liegt nicht im Repo und ist kein Teil des Rechenkerns. **Offen:** Nachrechnen durch Carsten, danach Prüfung durch Ayleen.
+> **Vier-Augen-Prinzip:** Die Erwartungswerte wurden unabhängig vom Rechenkern erstellt und Schritt für Schritt von Hand durchgerechnet. Als Gegenprobe der Rechnung wurde zusätzlich ein Wegwerf-Skript über die ersten 51 Fälle laufen gelassen (0 Abweichungen); T-52 bis T-54 kamen später dazu und wurden von Hand gerechnet und im Rechenkern bestätigt; es liegt nicht im Repo und ist kein Teil des Rechenkerns. **Offen:** Nachrechnen durch Carsten, danach Prüfung durch Ayleen.
 
 ## Rechenregeln (Kurzfassung)
 
@@ -180,6 +180,9 @@ Die Beispielzeiten des Interviews (8–13, 8–15, 8–14, 8–13 + 14–17, 16�
 | T-36 | F-02 | Wie T-35, aber der Eintrag Mo 22.02. wurde nachträglich auf Fortbildung 09:00–15:30 geändert. Frage: Übertrag am 28.02.2027 | Übertrag **+2:30** (vorher -0:30) | Neuer Wert 22.02.: 09:00–15:30 = 390 min > 360 → Pflichtpause 30, Lücke 0 → 360 min (vorher 180).<br>Februar-Ist = 2610 − 180 + 360 = 2790 min; Soll 2640 min.<br>Saldo = 150 min = 2 × 60 + 30 → **+2:30**. Differenz zu T-35: +180 min = 3:00. Es gibt keinen gespeicherten Monatswert, der veraltet. |
 | T-50 | F-13 | Zweitkraft 24:00 + 3:30, Dienst Mo–So. Urlaub durchgehend von Mo 07.12.2026 bis So 05.12.2027 (52 Wochen = 364 Tage). Zeitraum dieselben 364 Tage | Soll **1430:00**, Ist **1430:00**, Saldo **0:00** | Soll: 52 Wochen × 27:30 = 52 × 99 000 s = 5 148 000 s = 1430:00 (364 Tage × 99 000 ÷ 7 s, ohne Rest).<br>Ist: jeder Tag schreibt dieses exakte Tagessoll gut → ebenfalls 5 148 000 s.<br>Würde jeder Tag auf 3:55:43 gerundet, ergäben 364 Tage 364 × 14 143 = 5 148 052 s = 1430:00:52, also 52 s Abweichung. Erwartet ist genau **1430:00** und Saldo **0:00**. |
 | T-51 | F-13 | Wie T-50, aber statt Urlaub: Mo–Fr jeder der 52 Wochen Kernzeit 08:00–13:30 (260 Einträge, in der JSON-Datei ausgeschrieben), Sa und So keine Einträge | Soll **1430:00**, Ist **1430:00**, Saldo **0:00** | Soll wie T-50: 5 148 000 s = 1430:00.<br>Ist je Tag: 08:00–13:30 = 330 min, nicht > 360 → keine Pause. Je Woche 5 × 330 = 1650 min = 27:30. 52 Wochen × 1650 = 85 800 min = 1430:00.<br>Saldo = 0. Mit gerundetem Tagessoll wäre das Soll 1430:00:52 und der Saldo -0:00:52. |
+| T-52 | F-11 | Leitung (Mo–Fr), Woche 07.–13.12.2026 (Demo-Woche des Produktvideos, Szene 8): Mo Kernzeit 08–13 + Vertretung 14–17 · Di Kernzeit 08–15 · Mi Urlaub · Do Krank · Fr Kernzeit 08–13 · Sa Verfügungszeit 10–12 | Soll 27:00, Ist **32:18**, Saldo **+5:18** | **Soll:** 5 × 324 = 1620 min = 27:00.<br>**Mo:** 300 + 180 = 480 min > 360 → Pflichtpause 30, Lücke 60 ≥ 30 → Abzug 0 → 480 (T-28).<br>**Di:** 420 − 30 = 390 (T-04).<br>**Mi:** Urlaub 324. **Do:** Krank 324.<br>**Fr:** 300. **Sa:** 120 (< 360, Soll 0).<br>**Ist:** 480 + 390 + 324 + 324 + 300 + 120 = 1938 min = 32 × 60 + 18 = 32:18.<br>**Saldo:** 1938 − 1620 = 318 min = 5 × 60 + 18 → **+5:18**. |
+| T-53 | F-26 | Leitung (Mo–Fr), Startsaldo +10:00 ab Mo 07.12.2026. Mo–Mi Urlaub, Do 10.12. Freizeitausgleich. Übertrag am 10.12.2026 | Übertrag **+4:36** | Startsaldo 10:00 = 600 min.<br>Mo–Mi: Urlaub, Saldo je Tag 0.<br>Do: Freizeitausgleich schreibt nichts gut, Soll 324 → Saldo −324 (T-20).<br>600 − 324 = 276 min = 4 × 60 + 36 → **+4:36**. |
+| T-54 | F-11 | Leitung (Mo–Fr), Woche 07.–13.12.2026 (vergangen): nur Mo Kernzeit 08:00–13:00, sonst keine Einträge, keine Abwesenheit | Soll 27:00, Ist **5:00**, Saldo **-22:00** | Soll 1620 min = 27:00 (A23: vergangene Diensttage ohne Eintrag zählen als offen).<br>Ist: Mo 300 min (< 360, keine Pause), Di–Fr je 0 = 300 min = **5:00**.<br>Saldo = 300 − 1620 = −1320 min = −(22 × 60) → **-22:00**. |
 
 ### Stammdaten ändern sich ab Datum (A15)
 
@@ -217,6 +220,7 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | P-08 | NF-02 | Testperson ohne Einweisung trägt „08:00–13:00 Kernzeit“ ein | Gespeichert in höchstens 2 Minuten und 5 Bedienschritten |
 | P-09 | F-21 | Leitung bucht Schließtage für alle als Urlaub bzw. Freizeitausgleich | Jede Person bekommt den Eintrag; Salden entsprechen T-17 bzw. T-20 |
 | P-10 | NF-07 | Eintrag älter als ein Jahr nachtragen | Möglich, nichts wurde automatisch gelöscht |
+| P-11 | F-27 | Leitung trägt für Svenja Dienstzeiten je Arbeitstag ein; Svenja öffnet die Tageskarte. Danach Dienstzeiten entfernen und erneut öffnen | Mit Dienstzeiten ist die Karte vorbelegt und „Wie geplant bestätigen“ speichert diese Zeiten. Ohne Dienstzeiten ist die Karte leer, nichts wird vorgeschlagen |
 
 ## Rückverfolgung Anforderung → Testfall
 
@@ -232,7 +236,7 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | F-08 Feiertag | T-21 bis T-24 |
 | F-09 Fortbildung | T-25, T-26 |
 | F-10 Vertretung | T-27 bis T-29 |
-| F-11 Wochensaldo | T-30 bis T-32, T-42, T-43, T-47, T-49 |
+| F-11 Wochensaldo | T-30 bis T-32, T-42, T-43, T-47, T-49, T-52, T-54 |
 | F-12 Monatssaldo | T-33 |
 | F-13 Übertrag, Startsaldo | T-34, T-35, T-36, T-50, T-51 |
 | F-14 Anzeige h:mm | T-15 (und alle Erwartungswerte) |
@@ -241,9 +245,11 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | F-17 Historie speichern, F-20 Anzeige | P-05 |
 | F-18 Monatsbogen | P-06 |
 | F-21 Schließtage | P-09 |
+| F-26 Freizeitausgleich | T-20, T-53 |
+| F-27 Dienstzeiten, Vorbelegung | P-11 |
 | F-23 Resturlaub (Kann) | T-40 |
 | F-24 Hinweis, einstellbare Grenze (Kann) | T-38, T-39, T-44, T-45 |
 | NF-01 Korrektheit | alle T-Fälle |
 | NF-02, NF-03, NF-06, NF-07 | P-08, P-07, P-02, P-10 |
 
-Ohne eigenen Testfall: F-19 (Person auswählen, wird mit P-04 geprüft), F-22, F-25, NF-04, NF-05, NF-08 bis NF-11 – sie werden in der Anforderungsanalyse über ihr Prüfkriterium abgenommen.
+Ohne eigenen Testfall: F-19 (Person auswählen, wird mit P-04 geprüft), F-22, NF-04, NF-05, NF-08 bis NF-11 – sie werden in der Anforderungsanalyse über ihr Prüfkriterium abgenommen.
