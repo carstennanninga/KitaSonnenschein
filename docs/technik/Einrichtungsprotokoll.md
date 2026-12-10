@@ -437,17 +437,21 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 |---|---|---|---|---|
 | F-28 | Schließzeit ändern und löschen | P-12 | Oberfläche | live 14:18 |
 | F-29 | Feiertage für ein Jahr vorschlagen, Leitung übernimmt | P-13 | Oberfläche | live 14:18 |
-| F-30 | Passwort neu setzen ohne E-Mail (Startpasswort, Person wählt eigenes) | P-14 | Konten | geplant |
-| F-31 | Konten in der App anlegen und sperren, Startpasswort einmal sichtbar, serverseitig | P-15 | Konten | geplant |
-| F-32 | Austrittsdatum (letzter Arbeitstag, danach kein Soll, Endsaldo fest) | P-16 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
-| F-33 | Offene Tage sichtbar („N Tage noch offen“, Zahl je Person für die Leitung) | P-17 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
-| F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
-| F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | gebaut, Migration ausstehend |
-| F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe (`widget.html`, Beispielseite `widget-beispiel.html`; die App selbst ist nicht einbettbar) | P-20 | Web | gebaut, Migration ausstehend |
+| F-30 | Passwort neu setzen ohne E-Mail (Startpasswort, Person wählt eigenes) | P-14 | Konten | gebaut (ee9dd3f, 64a5c6e), noch nicht auf main |
+| F-31 | Konten in der App anlegen und sperren, Startpasswort einmal sichtbar, serverseitig | P-15 | Konten | gebaut (ee9dd3f, 64a5c6e), noch nicht auf main |
+| F-32 | Austrittsdatum (letzter Arbeitstag, danach kein Soll, Endsaldo fest) | P-16 | Rechenkern | live seit 10.12.2026 14:37 (d333d55) |
+| F-33 | Offene Tage sichtbar („N Tage noch offen“, Zahl je Person für die Leitung) | P-17 | Rechenkern | live seit 10.12.2026 14:37 (d333d55) |
+| F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | live seit 10.12.2026 14:37 (d333d55) |
+| F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | live (6317821) |
+| F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe (`widget.html`, Beispielseite `widget-beispiel.html`; die App selbst ist nicht einbettbar) | P-20 | Web | live (6317821) |
 | F-37 | Leitung bucht Abwesenheit für eine Person (auch ohne Login) | P-21 | Oberfläche | gebaut, main 88cc7db |
 | F-38 | Abwesenheit als Zeitraum von–bis | P-22 | Oberfläche | gebaut, main c067528 |
 
-**Migrationen (ausstehend, Carsten per SQL-Editor):** `20261210170500_rechenkern_luecken` (Spalten `mitarbeitende.austritt`, `einstellungen.urlaub_verfall_stichtag`), `20261210173000_oeffentliche_oeffnungszeiten`. Der Keepalive-Workflow fragt jetzt `oeffnungszeiten` ab (nur HTTP 200 zählt). Neue Annahmen A24 (bestätigt) und A25.
+**Migrationen (von Carsten am 10.12.2026 um 14:36 eingespielt):** `20261210170500_rechenkern_luecken` (Spalten `mitarbeitende.austritt`, `einstellungen.urlaub_verfall_stichtag`), `20261210173000_oeffentliche_oeffnungszeiten`. Der Keepalive-Workflow fragt jetzt `oeffnungszeiten` ab (nur HTTP 200 zählt). Neue Annahmen A24 (bestätigt) und A25.
+
+**Weitere Live-Änderungen:** 924c1ef (Fix: nach dem Speichern in der Leitungsansicht blieben Reiter Woche/Monat und Schließzeiten-Knöpfe tot, TypeError `ctx.alle` null; jetzt über `neuRendern(ctx)`; Browser-Ablauftest `web/tests/leitung-ablauf.mjs`, 13 Schritte, `npm run test:browser`).
+
+**F-30/F-31 (Konten):** gebaut, noch nicht auf main: ee9dd3f (Edge Function „konten“), 64a5c6e (UI), keine Migration, Kennzeichen `app_metadata.muss_passwort_aendern`. Bereitstellung durch Carsten im Supabase-Dashboard (Edge Functions → Deploy a new function → Via Editor, Name „konten“, Code aus `supabase/functions/konten/index.ts`, Verify JWT aus, weil die Function das Token selbst prüft, keine Secrets). UI: „+ Neue Person anlegen“ (Vorname, Nachname, E-Mail, Rolle) → Karte mit 12-stelligem Startpasswort in Vierergruppen, „Kopieren“, „nur jetzt sichtbar“ → „Weiter zu den Stammdaten“; Reiter „Konto“ (Benutzername, Status, „Neues Startpasswort setzen“, Sperren/Entsperren, eigenes Konto nicht sperrbar); Erstanmeldung „Eigenes Passwort wählen“ (mind. 10 Zeichen); freiwillig Avatar → „Passwort ändern“. Grenzen: Pflichtwechsel nur im Browser erzwungen (nicht per RLS); Träger-Konten nicht in der Personenliste; ein gesperrtes Konto behält ein ausgestelltes Token bis zu 1 h.
 
 **Entscheidung F-30:** ohne E-Mail, weil Supabase Free nur an Projektmitglieder mailt.
 

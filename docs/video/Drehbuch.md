@@ -152,7 +152,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 ### Szene 12 · 2:31–2:44 (optional) · Konto anlegen mit Startpasswort (optional)
 - **Optional:** Diese Szene entfällt, wenn F-31 am Samstag 12:00 (Freeze) nicht live ist. Ohne sie dauert das Video 3:40 statt 3:53.
-- **Bild:** PC. Leitung, Reiter „Beschäftigte“, „Konto anlegen“: Name **Nele Brandt**, Anmeldename (erfundene Adresse `nele.brandt@example.org`), Rolle Mitarbeitende. Nach dem Anlegen ist das Startpasswort **einmal** sichtbar; Bild bewusst kurz zeigen und danach schließen. Die UI-Texte stehen erst nach Fertigstellung von F-31 fest.
+- **Bild:** PC. Leitung, Reiter „Beschäftigte“, „Konto anlegen“: Name **Nele Brandt**, Anmeldename (erfundene Adresse `nele.brandt@example.org`), Rolle Mitarbeitende. Nach dem Anlegen ist das Startpasswort **einmal** sichtbar; Bild bewusst kurz zeigen und danach schließen. UI laut kita-konten: Reiter „Beschäftigte“ → „+ Neue Person anlegen“ (Vorname, Nachname, E-Mail, Rolle) → Karte mit 12-stelligem Startpasswort in Vierergruppen, „Kopieren“, Hinweis „nur jetzt sichtbar“ → „Weiter zu den Stammdaten“. Voraussetzung: Edge Function „konten“ ist von Carsten im Supabase-Dashboard bereitgestellt und F-31 ist auf main.
 - **Klicks:** (1) „Konto anlegen“. (2) Name, Adresse, Rolle. (3) Anlegen, Startpasswort einmal zeigen. (4) Schließen.
 - **Sprechertext (24 Wörter):**
   > Neue Kollegin? Die Leitung legt das Konto in der App an. Das Startpasswort ist einmal sichtbar, die Person wählt beim ersten Anmelden ein eigenes.
