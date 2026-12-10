@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI-Entwurf Arbeitszeiterfassung – Mockups zur Abnahme</title>
+<meta name="claude:search" content="Ein UI-Entwurf mit klickbaren Mockups einer digitalen Arbeitszeiterfassung für eine Kindertagesstätte. Enthalten sind Nutzergruppen, der Ablauf „Zeit eintragen“, Wireframes für Tag, Woche, Monat und Leitung, durchgespielte Rechenbeispiele im Anhang und eine Abnahme-Checkliste.">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#fbf8f1; --surface:#ffffff; --text:#2b2a26; --muted:#5e5a50;
+  --primary:#1f6f5c; --onprimary:#ffffff; --soft:#e6f2ee;
+  --sun:#ffd35c; --onsun:#2b2a26; --border:#8a8473; --line:#e2dccb;
+  --plus:#1b6b3a; --minus:#a63a1f; --warn-bg:#fff1c9; --warn-text:#5a3f00;
+  --shadow:0 2px 10px rgba(60,50,20,.12);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1a17; --surface:#26241f; --text:#f1ede3; --muted:#bdb7a8;
+    --primary:#6fd0b3; --onprimary:#10231d; --soft:#22352f;
+    --sun:#e8b93a; --onsun:#1b1a17; --border:#948e7d; --line:#3a372f;
+    --plus:#7fd99b; --minus:#ff9d85; --warn-bg:#4a3a0c; --warn-text:#ffe7a6;
+    --shadow:0 2px 12px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--primary)}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h1{font-size:1.9rem}
+h2{font-size:1.5rem;margin-top:0}
+h3{font-size:1.15rem}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{background:var(--sun);color:var(--onsun);padding:28px 0 22px}
+header.top p{margin:.3em 0 0;max-width:60ch}
+.tag{display:inline-block;font-size:.85rem;font-weight:700;border:2px solid currentColor;border-radius:999px;padding:0 .6em;line-height:1.5}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+nav.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--surface);border:2px solid var(--border);text-decoration:none;color:var(--text);font-weight:600}
+section.blk{padding:28px 0;border-top:1px solid var(--line)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 56px;position:relative;min-height:84px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--onprimary);font-weight:700;display:grid;place-items:center}
+
+.demobar{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demobar label{font-weight:600}
+select,input[type=text],input[type=time],input[type=date]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:2px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);max-width:100%}
+select.full{width:100%}
+input:disabled,select:disabled{opacity:.6}
+button{font:inherit;font-size:16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+.wf-grid{display:grid;gap:36px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,375px),1fr));justify-items:center;margin-top:20px}
+.wf{width:100%;max-width:375px}
+.wf h3{margin-bottom:.2em}
+.wf .sub{margin:0 0 10px;color:var(--muted);font-size:.95rem}
+.phone{width:100%;max-width:375px;margin:0;border:3px solid var(--text);border-radius:30px;background:var(--bg);overflow:hidden;box-shadow:var(--shadow)}
+.appbar{background:var(--sun);color:var(--onsun);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px}
+.appbar strong{font-size:1.05rem;white-space:nowrap}
+.appbar .who{font-size:.88rem;text-align:right}
+.pbody{padding:12px 12px 14px}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--line);background:var(--surface)}
+.tabbar button{background:none;border:0;min-height:52px;color:var(--text);font-weight:600}
+.tabbar button[aria-current=true]{background:var(--soft);color:var(--primary);box-shadow:inset 0 3px 0 var(--primary)}
+.row{display:flex;gap:8px;align-items:center}
+.row.sp{justify-content:space-between}
+.btn{min-height:48px;padding:0 12px;border-radius:12px;border:2px solid var(--primary);background:var(--primary);color:var(--onprimary);font-weight:700}
+.btn.ghost{background:var(--surface);color:var(--primary)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.icon{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-weight:600}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--primary);border-color:var(--primary);color:var(--onprimary)}
+.lbl{font-size:.9rem;font-weight:700;color:var(--muted);margin:0 0 2px;display:block;white-space:nowrap}
+.fld{margin:10px 0 8px}
+
+/* info tooltip trigger: small visible circle, 44 px hit area, no effect on line height */
+.tip{position:relative;width:24px;height:24px;margin:-6px 0 -6px 2px;padding:0;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font-size:.8rem;font-weight:700;line-height:1;vertical-align:middle}
+.tip::after{content:"";position:absolute;inset:-10px}
+#tipbox{display:none;position:fixed;z-index:200;max-width:250px;background:var(--text);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:.9rem;line-height:1.4;box-shadow:var(--shadow)}
+
+/* all dynamic areas reserve their space */
+.blocksArea{min-height:232px}
+.blocksArea.dim .block{opacity:.55}
+.block{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;align-items:end;margin-bottom:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.block label{font-size:.8rem;color:var(--muted);font-weight:700;display:block}
+.block input{width:100%}
+.res{background:var(--surface);border:2px solid var(--primary);border-radius:16px;padding:12px;margin:10px 0}
+.res .big{display:flex;justify-content:space-between;align-items:baseline;height:2.6rem}
+.res .big strong{font-size:2rem;line-height:1.2}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:6px 0 0}
+.res dt{color:var(--muted)}
+.res dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.status{height:3.1em;overflow:hidden;font-size:.92rem;line-height:1.5;margin-top:8px;color:var(--muted)}
+.status.ok{color:var(--plus);font-weight:600}
+.status.warn{color:var(--warn-text);background:var(--warn-bg);border-radius:8px;padding:0 8px;font-weight:600}
+.plus{color:var(--plus)}.minus{color:var(--minus)}.zero{color:var(--text)}
+.wkhead,.wkrow,.wkbtn{display:grid;grid-template-columns:1.2fr 1.4fr 1fr 1fr}
+.wkhead{font-size:.8rem;line-height:1.2;color:var(--muted);font-weight:700;text-align:right;padding:0 6px 4px;margin-top:8px;height:44px;align-items:end}
+.wkhead span:first-child,.wkrow span:first-child{text-align:left}
+.wkrow{padding:10px 6px;font-weight:800;background:var(--soft);border-radius:10px;text-align:right;margin-top:6px;height:46px;align-items:center}
+.wkbtn{width:100%;height:58px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--text);text-align:right;padding:4px 6px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.wkbtn span:first-child{text-align:left;font-weight:700;line-height:1.25}
+.wkbtn small{display:block;font-weight:400;color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-variant-numeric:tabular-nums}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:700;text-align:right}
+.kann{font-size:.72rem;font-weight:700;border:1.5px solid var(--muted);color:var(--muted);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.hintrow{height:52px;display:flex;align-items:center;gap:6px;border-radius:12px;padding:0 10px;margin:10px 0;font-weight:600}
+.hintrow.on{background:var(--warn-bg);color:var(--warn-text)}
+.hintrow.off{color:var(--muted);border:1px dashed var(--line);font-weight:400}
+.hintrow .tip{border-color:currentColor;color:inherit}
+.list{list-style:none;margin:0;padding:0;min-height:496px}
+.list li button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;height:56px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:6px;color:var(--text)}
+.list small{display:block;color:var(--muted)}
+.list .none{padding:12px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.setrow{display:flex;align-items:center;gap:8px;height:52px;margin-bottom:6px}
+.setrow input{width:92px}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.days7 .chip{padding:0;min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end}
+.fields>div{display:flex;flex-direction:column;justify-content:flex-end}
+.fields .wide{grid-column:1/-1}
+.fields input{width:100%}
+.tsoll{display:flex;justify-content:space-between;align-items:center;height:56px;background:var(--surface);border:2px solid var(--primary);border-radius:12px;padding:0 12px;margin:10px 0 4px}
+.tsoll strong{font-size:1.4rem}
+.msgline{height:1.8em;font-size:.92rem;font-weight:600;overflow:hidden;white-space:nowrap}
+.hist{height:9.6em;overflow:auto;margin:4px 0 0;padding:6px 8px 6px 24px;font-size:.9rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.hist li{margin-bottom:4px}
+.notes{margin:12px 0 0;padding-left:20px;font-size:.95rem}
+.notes li{margin-bottom:4px}
+details.anhang{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 14px}
+details.anhang summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details.anhang[open]{padding-bottom:14px}
+table.tests{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}
+table.tests th,table.tests td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.95rem}
+table.tests th{background:var(--soft)}
+.tests-wrap{overflow-x:auto}
+.case-res{margin-top:6px;font-weight:700;min-height:1.6em}
+.ok{color:var(--plus)}.bad{color:var(--minus)}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:26px;height:26px;margin:2px 0 0;flex:none;accent-color:var(--primary)}
+.check label{flex:1}
+.decide li{margin-bottom:6px}
+#printOverlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);overflow:auto;padding:16px}
+#printOverlay.open{display:block}
+.sheet{background:#fff;color:#111;max-width:780px;margin:0 auto;padding:24px;border-radius:6px;font-size:15px}
+.sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{border:1px solid #777;padding:5px 7px;text-align:left}
+.sheet .num{text-align:right}
+.sheet .sig{display:flex;gap:30px;margin-top:36px}
+.sheet .sig div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:13px}
+.sheet .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
+.sheet .btn.ghost{color:#1f6f5c;background:#fff}
+footer{padding:30px 0 50px;color:var(--muted);font-size:.9rem}
+@media (max-width:420px){
+  body{font-size:16px}
+  .wrap{padding:0 10px}
+  .phone{border-width:2px;border-radius:22px}
+}
+@media print{
+  body>*:not(#printOverlay){display:none!important}
+  #printOverlay{display:block!important;position:static;background:#fff;padding:0}
+  .sheet{box-shadow:none;max-width:none;padding:0}
+  .sheet .bar{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="tag">Entwurf zur Abnahme · AP 6</span>
+    <h1>Arbeitszeiterfassung für die Kita – UI/UX-Entwurf</h1>
+    <p>Klickbare Mockups für Handy, Tablet und PC. Alle Namen und Zeiten sind erfundene Beispiele. Es wird nichts gespeichert, ein Neuladen setzt alles zurück. Die Zeichen ⓘ öffnen eine kurze Erklärung.</p>
+  </div>
+</header>
+
+<main class="wrap">
+<nav class="toc" aria-label="Inhalt">
+  <a href="#gruppen">1 Nutzergruppen</a>
+  <a href="#ablauf">2 Ablauf</a>
+  <a href="#wireframes">3 Wireframes</a>
+  <a href="#abnahme">4 Abnahme</a>
+</nav>
+
+<section class="blk" id="gruppen">
+  <h2>1 · Nutzergruppen und Kontext</h2>
+  <div class="cards">
+    <article class="card"><h3>Mitarbeitende</h3>
+      <p>Tragen eigene Zeiten ein und sehen <strong>nur ihre eigenen</strong> Tage, Wochen und Monate.</p></article>
+    <article class="card"><h3>Leitung</h3>
+      <p>Sieht <strong>alle</strong> Beschäftigten, pflegt die Stammdaten (Soll, Verfügungszeit, Urlaub, Startsaldo), stellt die Hinweisgrenze ein, sieht die Änderungshistorie und druckt den Monatsbogen.</p></article>
+    <article class="card"><h3>Träger</h3>
+      <p>Sieht alle Zeiten, <strong>nur lesen</strong>. Keine Änderungen, kein Speichern.</p></article>
+  </div>
+  <h3 style="margin-top:20px">Kontext</h3>
+  <ul>
+    <li><strong>Handy zuerst:</strong> eine Spalte, große Tippflächen (mindestens 44 px), Schrift mindestens 16 px.</li>
+    <li><strong>Auch am Tablet oder PC:</strong> dieselbe Seite, nur breiter. Eine Kollegin mit Tastenhandy trägt ihre Zeiten am Gruppen-Tablet oder am Büro-PC ein.</li>
+    <li><strong>Einheitlich für alle:</strong> ein Weg zum Eintragen, egal mit welchem Gerät.</li>
+    <li><strong>Rückwirkend nachtragen</strong> ist erlaubt. Der Übertrag rechnet sich dann neu.</li>
+  </ul>
+</section>
+
+<section class="blk" id="ablauf">
+  <h2>2 · Ablauf „Zeit eintragen“</h2>
+  <ol class="steps">
+    <li><strong>Seite öffnen</strong><br><span class="muted">Anmelden, „Heute“ ist vorgewählt.</span></li>
+    <li><strong>Tag wählen</strong><br><span class="muted">Pfeile oder Woche antippen, auch rückwirkend.</span></li>
+    <li><strong>Zeiten prüfen</strong><br><span class="muted">Die Kernzeiten laut Dienstplan stehen schon da. Passt es: „Wie geplant bestätigen“.</span></li>
+    <li><strong>Abweichung ändern</strong><br><span class="muted">Von/Bis anpassen, Block hinzufügen oder Abwesenheit wählen.</span></li>
+    <li><strong>Speichern</strong><br><span class="muted">Woche und Monat zeigen den neuen Stand.</span></li>
+  </ol>
+</section>
+
+<section class="blk" id="wireframes">
+  <h2>3 · Wireframes zum Ausprobieren</h2>
+  <p class="muted">Die Mockups sind verbunden: Ein Tag in der Woche öffnet den Tageseintrag, „Speichern“ ändert die Woche.</p>
+  <div class="demobar">
+    <label for="demoPerson">Beispielperson (nur im Entwurf):</label>
+    <select id="demoPerson">
+      <option value="hanna">Hanna Berger · Leitung</option>
+      <option value="svenja">Svenja Roth · Mo–Do</option>
+      <option value="tom">Tom Lindner · Gruppenleitung</option>
+    </select>
+  </div>
+
+  <div class="wf-grid">
+    <!-- Tageseintrag -->
+    <div class="wf" id="wf-tag">
+      <h3>A · Tageseintrag</h3>
+      <p class="sub">Mitarbeitende</p>
+      <figure class="phone" aria-label="Mockup Tageseintrag">
+        <div class="appbar"><strong>Zeit eintragen</strong><span class="who" id="dayWho"></span></div>
+        <div class="pbody">
+          <div class="row sp">
+            <button class="icon" id="dayPrev" aria-label="Vorheriger Tag">‹</button>
+            <strong id="dayLabel" aria-live="polite"></strong>
+            <button class="icon" id="dayNext" aria-label="Nächster Tag">›</button>
+          </div>
+          <div class="fld">
+            <label class="lbl" for="absSel">Art des Tages<button type="button" class="tip" aria-label="Info zu Art des Tages" data-tip="Urlaub, Krank, Entlastungstag und Feiertag zählen mit dem Tagessoll. Fortbildung zählt mit den tatsächlichen Stunden.">i</button></label>
+            <select id="absSel" class="full">
+              <option value="arbeit">Gearbeitet</option>
+              <option value="urlaub">Urlaub</option>
+              <option value="krank">Krank</option>
+              <option value="entlastung">Entlastungstag</option>
+              <option value="fortbildung">Fortbildung</option>
+              <option value="feiertag">Feiertag</option>
+            </select>
+          </div>
+          <div class="blocksArea" id="blocksArea"></div>
+          <div class="res" id="dayRes" aria-live="polite"></div>
+          <div class="two">
+            <button class="btn ghost" id="dayConfirm">Wie geplant bestätigen</button>
+            <button class="btn" id="daySave">Speichern</button>
+          </div>
+          <div class="status" id="dayStatus" role="status"></div>
+        </div>
+        <div class="tabbar"><button aria-current="true">Tag</button><button data-go="wf-woche">Woche</button><button data-go="wf-monat">Monat</button></div>
+      </figure>
+      <ul class="notes">
+        <li>Von/Bis sind mit den Kernzeiten laut Dienstplan vorausgefüllt, bei dienstfreien Tagen bleiben sie leer.</li>
+        <li>Mehrere Zeitblöcke pro Tag sind möglich, die Pause wird automatisch berechnet.</li>
+      </ul>
+    </div>
+
+    <!-- Woche -->
+    <div class="wf" id="wf-woche">
+      <h3>B · Wochenansicht</h3>
+      <p class="sub">Mitarbeitende</p>
+      <figure class="phone" aria-label="Mockup Wochenansicht">
+        <div class="appbar"><strong>Meine Woche</strong><span class="who" id="weekWho"></span></div>
+        <div class="pbody">
+          <strong>KW 49 · 30.11.–06.12.2026</strong>
+          <div class="wkhead"><span>Tag</span><span>Soll bis heute<button type="button" class="tip" aria-label="Info zu Soll bis heute" data-tip="Die laufende Woche zählt das Soll nur bis heute (Do 03.12.). Spätere Tage zeigen – und zählen nicht in die Summe. Offene Tage zählen erst nach dem Bestätigen mit.">i</button></span><span>Ist</span><span>+/−</span></div>
+          <div id="weekRows"></div>
+          <div class="wkrow" id="weekSum"></div>
+        </div>
+        <div class="tabbar"><button data-go="wf-tag">Tag</button><button aria-current="true">Woche</button><button data-go="wf-monat">Monat</button></div>
+      </figure>
+      <ul class="notes">
+        <li>Soll, Ist und Plus/Minus pro Tag und für die Woche. Tag antippen zum Bearbeiten.</li>
+        <li>Heute ist im Beispiel Do 03.12. Spätere Tage zeigen „–“ und zählen nicht in die Summe. Offene Tage sind markiert.</li>
+      </ul>
+    </div>
+
+    <!-- Monat -->
+    <div class="wf" id="wf-monat">
+      <h3>C · Monatsübersicht</h3>
+      <p class="sub">Mitarbeitende</p>
+      <figure class="phone" aria-label="Mockup Monatsübersicht">
+        <div class="appbar"><strong>Mein Monat</strong><span class="who" id="monthWho"></span></div>
+        <div class="pbody" id="monthBody"></div>
+        <div class="tabbar"><button data-go="wf-tag">Tag</button><button data-go="wf-woche">Woche</button><button aria-current="true">Monat</button></div>
+      </figure>
+      <ul class="notes">
+        <li>Resturlaub und Hinweis bei zu vielen Plusstunden sind „Kann“-Funktionen. Zum Ansehen des Hinweises „Tom Lindner“ wählen.</li>
+      </ul>
+    </div>
+
+    <!-- Leitung -->
+    <div class="wf" id="wf-leitung">
+      <h3>D · Leitung und Träger</h3>
+      <p class="sub">Liste, Stammdaten, Historie, Druck</p>
+      <figure class="phone" aria-label="Mockup Leitung">
+        <div class="appbar"><strong id="leiTitle">Beschäftigte</strong><span class="who" id="leiWho"></span></div>
+        <div class="pbody">
+          <div class="seg" role="radiogroup" aria-label="Rolle">
+            <button class="chip" role="radio" id="roleLeitung" aria-checked="true">Leitung</button>
+            <button class="chip" role="radio" id="roleTraeger" aria-checked="false">Träger (nur lesen)</button>
+          </div>
+          <div id="leiBody"></div>
+        </div>
+      </figure>
+      <ul class="notes">
+        <li>Ein Tipp auf eine Person öffnet die Stammdaten, das Tagessoll rechnet sich beim Ändern sofort neu.</li>
+        <li>„Monatsbogen drucken“ zeigt die Druckvorschau, dort lässt sich als PDF sichern.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="abnahme">
+  <h2>4 · Abnahme</h2>
+  <h3>Checkliste</h3>
+  <p class="muted">Nur zum Abhaken, es wird nichts gespeichert.</p>
+  <div id="checks"></div>
+
+  <h3 style="margin-top:24px">Entschieden</h3>
+  <p class="muted">Keine offenen Punkte. Das Soll der Kollegin Mo–Do ist 21 h + 2 h VZ = 5:45 pro Tag. Die Leitung stellt die Hinweisgrenze ein (Vorgabe 40 h). Die Woche hat sieben Tage (Mo–So), denn VZ kann auch am Wochenende genutzt werden. Die Pausenregel gilt auch bei Fortbildung, denn es ist Arbeitszeit. Bei „Gültig ab“ wird je Tag mit den Werten gerechnet, die für den Zeitraum festgelegt sind. Das Tagessoll wird exakt gerechnet, ohne Runden (27:30 ÷ 4 Tage = 6:52:30). Angezeigt wird h:mm, Sekunden nur bei nicht glatten Werten. In der laufenden Woche zählt das Soll nur bis heute.</p>
+
+  <details class="anhang" id="anhang">
+    <summary>Anhang: Rechenbeispiele durchspielen</summary>
+    <p class="muted">Die Rechenbeispiele aus dem Plan. „Durchspielen“ trägt die Werte in das passende Mockup ein, springt dorthin und liest das Ergebnis von der Anzeige ab. Die Rechnung läuft nur im Browser, nicht im echten Rechenkern.</p>
+    <div class="tests-wrap"><table class="tests">
+      <thead><tr><th>Fall</th><th>Hier eingeben</th><th>Hier ablesen</th><th>Erwartet</th><th></th></tr></thead>
+      <tbody id="testRows"></tbody>
+    </table></div>
+  </details>
+</section>
+</main>
+
+<footer><div class="wrap">Entwurf, kein fertiges Produkt. Alle Personen und Zahlen sind erfunden.</div></footer>
+
+<div id="tipbox" role="tooltip"></div>
+
+<!-- Print preview overlay for the Monatsbogen -->
+<div id="printOverlay" role="dialog" aria-modal="true" aria-label="Druckvorschau Monatsbogen">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+// Minutes (may be fractional) as h:mm; seconds are appended only when the value is not a whole minute.
+const hm = m => {
+  const t = Math.abs(Math.round(m * 60)), s = t % 60, mm = Math.floor(t / 60) % 60, h = Math.floor(t / 3600);
+  return h + ':' + pad(mm) + (s ? ':' + pad(s) : '');
+};
+const sg = m => (m > 0 ? '+' : m < 0 ? '−' : '±') + hm(m);
+const cls = m => m > 0 ? 'plus' : m < 0 ? 'minus' : 'zero';
+const tmin = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tip = (text, label) => '<button type="button" class="tip" aria-label="Info zu ' + esc(label) + '" data-tip="' + esc(text) + '">i</button>';
+// Accepts "25", "25:30", "2,5" and an optional sign; returns minutes or NaN.
+function parseHM(str) {
+  const t = String(str).trim().replace('−', '-').replace(',', '.');
+  let m = t.match(/^([+-]?)(\d+):(\d{1,2})$/);
+  if (m) return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]));
+  m = t.match(/^([+-]?)(\d+(?:\.\d+)?)$/);
+  if (m) return (m[1] === '-' ? -1 : 1) * Math.round(Number(m[2]) * 60);
+  return NaN;
+}
+
+/* ---------- invented sample data ---------- */
+const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const DATES = ['30.11.', '01.12.', '02.12.', '03.12.', '04.12.', '05.12.', '06.12.'];
+const ABS = { arbeit:'Gearbeitet', urlaub:'Urlaub', krank:'Krank', entlastung:'Entlastungstag', fortbildung:'Fortbildung', feiertag:'Feiertag' };
+const FIXED = ['urlaub', 'krank', 'entlastung', 'feiertag'];
+const B = (...p) => p.map(([s, e]) => ({ s, e }));
+
+// Core times per weekday from the duty roster (Dienstplan); an empty list means off duty.
+const DIENST = {
+  hanna:  [B(['08:00','13:30']), B(['08:00','13:30']), B(['08:00','13:30']), B(['08:00','12:00'],['13:00','15:00']), B(['08:00','13:30']), [], []],
+  tom:    [B(['07:30','14:15']), B(['07:30','14:15']), B(['07:30','14:15']), B(['07:30','14:15']), B(['07:30','14:15']), [], []],
+  svenja: [B(['08:00','17:00']), B(['14:00','17:00']), B(['08:00','17:00']), B(['14:00','17:00']), [], [], []]
+};
+
+function seedPeople() {
+  const P = [
+    { id:'hanna',  name:'Hanna Berger',  role:'Leitung',        grund:1500, vz:120, days:[1,1,1,1,1,0,0], urlaub:30, start:'+1:30',  saldo:null },
+    { id:'tom',    name:'Tom Lindner',   role:'Gruppenleitung', grund:1800, vz:240, days:[1,1,1,1,1,0,0], urlaub:30, start:'+2:00',  saldo:null },
+    { id:'svenja', name:'Svenja Roth',   role:'Zweitkraft',     grund:1260, vz:120, days:[1,1,1,1,0,0,0], urlaub:24, start:'±0:00',  saldo:null },
+    { id:'mira',   name:'Mira Aydin',    role:'Zweitkraft',     grund:1260, vz:150, days:[1,1,1,1,1,0,0], urlaub:30, start:'−1:10',  saldo:-190 },
+    { id:'jonas',  name:'Jonas Kern',    role:'Zweitkraft',     grund:1200, vz:210, days:[1,1,1,1,1,0,0], urlaub:30, start:'+0:00',  saldo:725 },
+    { id:'lea',    name:'Lea Wagner',    role:'Gruppenleitung', grund:1800, vz:240, days:[1,1,1,1,1,0,0], urlaub:30, start:'+0:45',  saldo:45 },
+    { id:'paul',   name:'Paul Neumann',  role:'Zweitkraft',     grund:1500, vz:210, days:[1,1,1,1,1,0,0], urlaub:30, start:'−0:30',  saldo:-80 },
+    { id:'nele',   name:'Nele Frank',    role:'Zweitkraft',     grund:1200, vz:150, days:[1,1,1,1,0,0,0], urlaub:24, start:'+3:00',  saldo:1360 }
+  ];
+  P.forEach(p => {
+    p.hist = [
+      { when:'01.01.2026', txt:'Startsaldo ' + p.start + ' angelegt (aus Papierzettel), gültig ab 01.01.2026', by:'Hanna Berger' },
+      { when:'01.09.2026', txt:'Verfügungszeit auf ' + hm(p.vz) + ' gesetzt, gültig ab 01.09.2026', by:'Hanna Berger' }
+    ];
+  });
+  return P;
+}
+// conf = true: the person has saved or confirmed this day; false: still open (only the roster plan exists).
+function seedWeeks() {
+  const e = (b, abs = 'arbeit') => ({ abs, b, conf:true });
+  return {
+    hanna: [ e(B(['08:00','15:00'])), e(B(['08:00','14:00'])), e([], 'urlaub'), { abs:'arbeit', b:[], conf:false }, { abs:'arbeit', b:[], conf:false }, e([]), e([]) ],
+    svenja:[ e(B(['08:00','17:00'])), e(B(['14:00','17:00'])), e(B(['08:00','17:00'])), e(B(['14:00','17:00'])), e([]), e([]), e([]) ],
+    tom:   [ e(B(['07:30','16:00'])), e(B(['07:30','16:00'])), e(B(['07:30','15:30'])), e(B(['08:00','16:30'])), e(B(['07:30','13:30'])), e([]), e([]) ]
+  };
+}
+// Month data November 2026 in minutes (invented).
+const MONTHS = {
+  hanna:  { soll:21*324, ist:7050, uebertrag:198,  urlaubGen:24, urlaubTage:30 },
+  tom:    { soll:21*408, ist:8768, uebertrag:2295, urlaubGen:22, urlaubTage:30 },
+  svenja: { soll:17*345, ist:5835, uebertrag:120,  urlaubGen:15, urlaubTage:24 }
+};
+const TODAY = 3;     // index of "today" in the example week: Thu 03.12.2026
+let LIMIT = 40 * 60; // plus-hours hint threshold, set by the Leitung
+
+let PEOPLE = seedPeople();
+let WEEKS = seedWeeks();
+let cur = 'hanna';
+const person = id => PEOPLE.find(p => p.id === id);
+const tagessoll = p => { const n = p.days.filter(Boolean).length; return n ? (p.grund + p.vz) / n : 0; };   // exact, no rounding
+const sollOf = (p, i) => p.days[i] ? tagessoll(p) : 0;
+const monthSaldo = id => { const m = MONTHS[id]; return m.uebertrag + m.ist - m.soll; };
+
+/* ---------- calculation (draft only, the real core comes in AP 8) ---------- */
+function calcDay(blocks, abs, soll) {
+  const r = { gross:0, gaps:0, req:0, deduct:0, ist:0, warn:'', short:'' };
+  if (['urlaub','krank','entlastung'].includes(abs)) { r.ist = soll; r.short = 'Bei Abwesenheit wird keine Pause berechnet, es zählt das Tagessoll.'; return r; }
+  if (abs === 'feiertag') {
+    r.ist = soll; r.short = 'Bei Abwesenheit wird keine Pause berechnet.';
+    if (!soll) r.warn = 'Kein Soll laut Dienstplan: keine Gutschrift.';
+    return r;
+  }
+  const iv = blocks.filter(b => b.s && b.e).map(b => [tmin(b.s), tmin(b.e)]);
+  if (iv.some(([s, e]) => e <= s)) r.warn = 'Ein Block endet nicht nach seinem Beginn, er zählt nicht mit.';
+  const merged = [];
+  iv.filter(([s, e]) => e > s).sort((a, b) => a[0] - b[0]).forEach(([s, e]) => {
+    const last = merged[merged.length - 1];
+    if (last && s < last[1]) { r.warn = 'Blöcke überschneiden sich, doppelte Zeit zählt nur einmal.'; last[1] = Math.max(last[1], e); }
+    else merged.push([s, e]);
+  });
+  merged.forEach((x, i) => { r.gross += x[1] - x[0]; if (i) r.gaps += x[0] - merged[i - 1][1]; });
+  r.req = r.gross > 540 ? 45 : r.gross > 360 ? 30 : 0;
+  r.deduct = Math.max(0, r.req - r.gaps);
+  r.ist = r.gross - r.deduct;
+  if (!r.gross) r.short = 'Ab 6 h Arbeitszeit sind mindestens 30 min Pause nötig (ab 9 h: 45 min).';
+  else if (!r.req) r.short = 'Bis 6 h Arbeitszeit ist keine Pause nötig.';
+  else if (!r.deduct) r.short = 'Ab 6 h sind ' + r.req + ' min Pause nötig. Die Lücke zwischen den Blöcken (' + hm(r.gaps) + ') zählt schon als Pause.';
+  else if (!r.gaps) r.short = 'Ab 6 h sind ' + r.req + ' min Pause nötig. Keine Lücke zwischen den Blöcken, daher wird automatisch abgezogen.';
+  else r.short = r.req + ' min Pause nötig, Lücke ' + hm(r.gaps) + ': der Rest (' + hm(r.deduct) + ') wird abgezogen.';
+  return r;
+}
+
+/* ---------- Tageseintrag ---------- */
+const D = { idx:0, abs:'arbeit', blocks:[], plan:[], conf:true, test:false, msg:'' };
+const planOf = i => DIENST[cur][i] || [];
+function loadDay(i) {
+  D.sollOverride = undefined;
+  const w = WEEKS[cur][i];
+  D.idx = i; D.test = false; D.msg = ''; D.plan = planOf(i).map(x => ({ ...x }));
+  D.conf = !!w.conf;
+  if (w.conf) { D.abs = w.abs; D.blocks = w.b.map(x => ({ ...x })); }
+  else { D.abs = 'arbeit'; D.blocks = D.plan.map(x => ({ ...x })); }   // prefill from the roster
+  renderDay();
+}
+function loadTest(abs, blocks, soll) {
+  D.sollOverride = soll; D.idx = 0; D.test = true; D.msg = ''; D.plan = []; D.conf = true; D.abs = abs; D.blocks = blocks.map(x => ({ ...x }));
+  renderDay();
+}
+const daySoll = () => D.test ? (D.sollOverride !== undefined ? D.sollOverride : tagessoll(person(cur))) : sollOf(person(cur), D.idx);
+const samePlan = () => D.plan.length === D.blocks.length && D.plan.every((b, i) => b.s === D.blocks[i].s && b.e === D.blocks[i].e);
+function renderDay() {
+  $('#dayWho').textContent = person(cur).name;
+  $('#dayLabel').textContent = D.test ? 'Testeintrag' : DAYS[D.idx] + ' ' + DATES[D.idx] + '2026';
+  $('#absSel').value = D.abs;
+  renderBlocks();
+  renderResult();
+}
+function renderBlocks() {
+  const fixed = FIXED.includes(D.abs);
+  if (!D.blocks.length) D.blocks.push({ s:'', e:'' });
+  const dis = fixed ? ' disabled' : '';
+  $('#blocksArea').className = 'blocksArea' + (fixed ? ' dim' : '');
+  $('#blocksArea').innerHTML = D.blocks.map((b, i) =>
+    '<div class="block"><div><label for="s' + i + '">Von</label><input type="time" id="s' + i + '" data-i="' + i + '" data-k="s" value="' + b.s + '"' + dis + '></div>' +
+    '<div><label for="e' + i + '">Bis</label><input type="time" id="e' + i + '" data-i="' + i + '" data-k="e" value="' + b.e + '"' + dis + '></div>' +
+    '<button class="icon" data-del="' + i + '" aria-label="Zeitblock ' + (i + 1) + ' entfernen"' + dis + '>×</button></div>').join('') +
+    '<button class="btn ghost full" id="addBlock"' + dis + '>+ Weiteren Zeitblock</button>';
+}
+function renderResult() {
+  hideTip();
+  const soll = daySoll();
+  const r = calcDay(D.blocks, D.abs, soll);
+  const diff = r.ist - soll;
+  const fixed = FIXED.includes(D.abs);
+  $('#dayRes').innerHTML =
+    '<div class="big"><span>Tag zeigt</span><strong id="dayIst">' + hm(r.ist) + '</strong></div><dl>' +
+    '<dt>Gearbeitet</dt><dd>' + (fixed ? '–' : hm(r.gross)) + '</dd>' +
+    '<dt>Pause (automatisch)' + tip(r.short, 'Pause') + '</dt><dd>' + (fixed ? '–' : r.deduct ? '−' + hm(r.deduct) : '0:00') + '</dd>' +
+    '<dt>Soll' + tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Die Anzeige zeigt Sekunden nur bei nicht glatten Werten und rundet auf die Sekunde (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt.', 'Soll') + '</dt><dd>' + hm(soll) + '</dd>' +
+    '<dt>Plus/Minus</dt><dd class="' + cls(diff) + '">' + sg(diff) + '</dd></dl>';
+  // fixed-height status line: message > warning > roster hint
+  let t = '', c = 'status';
+  if (D.msg) { t = D.msg; c += ' ok'; }
+  else if (r.warn) { t = '⚠ ' + r.warn; c += ' warn'; }
+  else if (!D.test && !D.conf && D.plan.length) t = 'Aus dem Dienstplan vorausgefüllt. Bestätigen oder ändern.';
+  else if (!D.test && !D.conf && !soll) t = 'Dienstfrei laut Dienstplan.';
+  $('#dayStatus').className = c; $('#dayStatus').textContent = t;
+  $('#dayConfirm').disabled = D.test || D.conf || !D.plan.length || D.abs !== 'arbeit' || !samePlan();
+}
+$('#absSel').addEventListener('change', e => { D.abs = e.target.value; D.msg = ''; renderBlocks(); renderResult(); });
+$('#blocksArea').addEventListener('input', e => {
+  const i = e.target.dataset.i; if (i === undefined) return;
+  D.blocks[i][e.target.dataset.k] = e.target.value; D.msg = ''; renderResult();
+});
+$('#blocksArea').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'addBlock') {
+    const last = D.blocks[D.blocks.length - 1];
+    D.blocks.push({ s: last && last.e || '', e:'' }); D.msg = ''; renderBlocks(); renderResult();
+  } else if (b.dataset.del !== undefined) { D.blocks.splice(Number(b.dataset.del), 1); D.msg = ''; renderBlocks(); renderResult(); }
+});
+$('#dayPrev').onclick = () => loadDay(D.test ? 0 : (D.idx + 6) % 7);
+$('#dayNext').onclick = () => loadDay(D.test ? 0 : (D.idx + 1) % 7);
+function saveDay(msg) {
+  if (D.test) { D.msg = 'Testeintrag, wird nicht in die Woche übernommen.'; renderResult(); return; }
+  WEEKS[cur][D.idx] = { abs:D.abs, b:D.blocks.filter(b => b.s || b.e).map(x => ({ ...x })), conf:true };
+  D.conf = true; D.msg = msg;
+  renderWeek(); renderResult();
+}
+$('#daySave').onclick = () => saveDay('✓ Gespeichert. Die Woche zeigt den neuen Stand.');
+$('#dayConfirm').onclick = () => saveDay('✓ Wie geplant bestätigt.');
+
+/* ---------- Woche ---------- */
+function weekData(id) {
+  const p = person(id);
+  return WEEKS[id].map((w, i) => {
+    const soll = sollOf(p, i), future = i > TODAY, open = !future && !w.conf && soll > 0;
+    const skip = future || open;
+    const ist = skip ? 0 : calcDay(w.b, w.abs, soll).ist;
+    return { i, w, soll: future ? 0 : soll, future, open, ist, diff: skip ? 0 : ist - soll };
+  });
+}
+function renderWeek() {
+  $('#weekWho').textContent = person(cur).name;
+  const rows = weekData(cur);
+  $('#weekRows').innerHTML = rows.map(r =>
+    '<button class="wkbtn" data-day="' + r.i + '"><span>' + DAYS[r.i] + ' ' + DATES[r.i] +
+    '<small>' + (r.future ? 'kommt noch' : r.open ? 'offen' : r.soll === 0 && !r.ist ? 'dienstfrei' : ABS[r.w.abs]) + '</small></span><span>' + (r.future ? '–' : hm(r.soll)) +
+    '</span><span>' + (r.future || r.open ? '–' : hm(r.ist)) + '</span><span class="' + (r.future || r.open ? 'zero' : cls(r.diff)) + '">' + (r.future || r.open ? '–' : sg(r.diff)) + '</span></button>').join('');
+  const S = rows.reduce((a, r) => ({ soll:a.soll + (r.open ? 0 : r.soll), ist:a.ist + r.ist, diff:a.diff + r.diff }), { soll:0, ist:0, diff:0 });
+  $('#weekSum').innerHTML = '<span>Woche</span><span id="wkSoll">' + hm(S.soll) + '</span><span id="wkIst">' + hm(S.ist) +
+    '</span><span id="wkDiff" class="' + cls(S.diff) + '">' + sg(S.diff) + '</span>';
+}
+$('#weekRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-day]'); if (!b) return;
+  loadDay(Number(b.dataset.day));
+  $('#wf-tag').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+/* ---------- Monat ---------- */
+function renderMonth() {
+  const m = MONTHS[cur];
+  $('#monthWho').textContent = person(cur).name;
+  const diff = m.ist - m.soll, saldo = m.uebertrag + diff, over = saldo >= LIMIT;
+  $('#monthBody').innerHTML =
+    '<strong>November 2026</strong>' +
+    '<dl class="kv" style="margin-top:8px"><dt>Soll</dt><dd>' + hm(m.soll) + '</dd><dt>Ist</dt><dd>' + hm(m.ist) +
+    '</dd><dt>Plus/Minus im Monat</dt><dd class="' + cls(diff) + '">' + sg(diff) + '</dd>' +
+    '<dt>Übertrag aus Oktober' + tip('Saldo aus dem Vormonat. Wird bei jeder Änderung neu aus allen Einträgen berechnet.', 'Übertrag') + '</dt><dd class="' + cls(m.uebertrag) + '">' + sg(m.uebertrag) + '</dd></dl>' +
+    '<div class="res"><div class="big"><span>Saldo Ende Nov.' + tip('Übertrag plus Plus/Minus dieses Monats. Wird zum Übertrag für den nächsten Monat.', 'Saldo') + '</span><strong class="' + cls(saldo) + '" id="monthSaldo">' + sg(saldo) + '</strong></div></div>' +
+    '<div class="hintrow ' + (over ? 'on' : 'off') + '" id="monthHint">' + (over
+      ? '<span>⚠ Über ' + hm(LIMIT) + ' h Plus</span><span class="kann">Kann</span>' + tip('Bitte ein Gespräch führen, wie die Plusstunden durch freie Tage abgebaut werden. Die Grenze stellt die Leitung ein.', 'Hinweis')
+      : '<span>Kein Hinweis (Grenze ' + hm(LIMIT) + ' h)</span>') + '</div>' +
+    '<strong>Urlaub</strong><span class="kann">Kann</span>' +
+    '<dl class="kv" style="margin-top:6px"><dt>Anspruch</dt><dd>' + m.urlaubTage + ' Tage</dd><dt>Genommen</dt><dd>' + m.urlaubGen +
+    ' Tage</dd><dt>Resturlaub' + tip('Anspruch minus genommene Urlaubstage.', 'Resturlaub') + '</dt><dd>' + (m.urlaubTage - m.urlaubGen) + ' Tage</dd></dl>';
+}
+
+/* ---------- Leitung / Träger ---------- */
+const L = { view:'liste', id:null, role:'leitung', filter:'alle' };
+const saldoOf = p => p.saldo === null ? monthSaldo(p.id) : p.saldo;
+function renderLeitung() {
+  const ro = L.role === 'traeger';
+  $('#roleLeitung').setAttribute('aria-checked', !ro);
+  $('#roleTraeger').setAttribute('aria-checked', ro);
+  $('#leiWho').textContent = ro ? 'Träger · nur lesen' : 'Leitung';
+  if (L.view === 'liste') { $('#leiTitle').textContent = 'Beschäftigte'; renderListe(ro); }
+  else renderStamm(ro);
+}
+function renderListe(ro) {
+  $('#leiBody').innerHTML =
+    '<div class="setrow"><label for="limitInp" class="lbl" style="margin:0">Hinweis ab (Plusstunden)</label>' + tip('Ab diesem Saldo erscheint der Hinweis. Vorgabe 40 h, die Leitung kann ihn ändern.', 'Hinweisgrenze') +
+    '<input type="text" id="limitInp" inputmode="decimal" aria-label="Hinweisgrenze in Stunden" value="' + hm(LIMIT) + '"' + (ro ? ' disabled' : '') + '></div>' +
+    '<div class="chips" style="margin-bottom:10px"><button class="chip" aria-pressed="' + (L.filter === 'alle') + '" data-f="alle">Alle (' + PEOPLE.length + ')</button>' +
+    '<button class="chip" aria-pressed="' + (L.filter === 'hinweis') + '" data-f="hinweis">Mit Hinweis</button></div>' +
+    '<ul class="list" id="leiList"></ul>';
+  renderListItems();
+}
+function renderListItems() {
+  const list = PEOPLE.filter(p => L.filter === 'alle' || saldoOf(p) >= LIMIT);
+  $('#leiList').innerHTML = list.length ? list.map(p => { const s = saldoOf(p);
+    return '<li><button data-id="' + p.id + '"><span><strong>' + esc(p.name) + '</strong><small>' + p.role + ' · ' + hm(p.grund + p.vz) + ' h/Woche</small></span>' +
+      '<span class="' + cls(s) + '"><strong>' + sg(s) + '</strong>' + (s >= LIMIT ? '<small>⚠ Hinweis</small>' : '') + '</span></button></li>'; }).join('')
+    : '<li class="none">Niemand über ' + hm(LIMIT) + ' h Plus.</li>';
+}
+function renderStamm(ro) {
+  const p = person(L.id);
+  $('#leiTitle').textContent = p.name;
+  const dis = ro ? ' disabled' : '';
+  $('#leiBody').innerHTML =
+    '<button class="btn ghost" id="back">‹ Zurück zur Liste</button>' +
+    '<div class="fields" style="margin-top:12px">' +
+    '<div><label class="lbl" for="fGrund">Grundzeit/Woche' + tip('Feste Stunden pro Woche am Kind, im Format h:mm.', 'Grundzeit') + '</label><input type="text" inputmode="decimal" id="fGrund" placeholder="h:mm" value="' + hm(p.grund) + '"' + dis + '></div>' +
+    '<div><label class="lbl" for="fVz">Verfügungszeit' + tip('VZ: Zeit für Vorbereitung und Besprechung, zählt zum Soll. Format h:mm.', 'Verfügungszeit') + '</label><input type="text" inputmode="decimal" id="fVz" placeholder="h:mm" value="' + hm(p.vz) + '"' + dis + '></div>' +
+    '<div class="wide"><span class="lbl">Arbeitstage' + tip('Arbeitstage laut Dienstplan. Daraus wird das Tagessoll berechnet.', 'Arbeitstage') + '</span><div class="chips days7" id="fDays">' +
+      DAYS.map((d, i) => '<button class="chip" aria-pressed="' + !!p.days[i] + '" data-d="' + i + '"' + dis + '>' + d + '</button>').join('') + '</div></div>' +
+    '</div>' +
+    '<div class="tsoll"><span>Tagessoll<span id="fTipWrap"></span></span><strong id="fTagessoll"></strong></div>' +
+    '<div class="fields" style="margin-top:8px">' +
+    '<div><label class="lbl" for="fUrlaub">Urlaub (Tage)</label><input type="text" inputmode="numeric" id="fUrlaub" placeholder="Tage" value="' + p.urlaub + '"' + dis + '></div>' +
+    '<div><label class="lbl" for="fStart">Startsaldo' + tip('Übertrag aus den Papierzetteln, mit Vorzeichen, z. B. +1:30.', 'Startsaldo') + '</label><input type="text" id="fStart" placeholder="±h:mm" value="' + esc(p.start) + '"' + dis + '></div>' +
+    '<div><label class="lbl" for="fAb">Gültig ab' + tip('Gerechnet wird je Datum mit den dann gültigen Werten (Empfehlung).', 'Gültig ab') + '</label><input type="date" id="fAb" value="2026-12-01"' + dis + '></div><div></div></div>' +
+    '<div id="fMsg" class="msgline" role="status"></div>' +
+    '<div class="two"><button class="btn" id="fSave"' + dis + '>Speichern</button><button class="btn ghost" id="fPrint">Monatsbogen drucken</button></div>' +
+    '<span class="lbl" style="margin-top:14px">Änderungshistorie</span><ul class="hist" id="fHist"></ul>';
+  updateTagessoll(); renderHist();
+}
+function readForm() {
+  return {
+    grund: parseHM($('#fGrund').value), vz: parseHM($('#fVz').value),
+    days: [...document.querySelectorAll('#fDays .chip')].map(b => b.getAttribute('aria-pressed') === 'true' ? 1 : 0),
+    urlaub: Number($('#fUrlaub').value), start: $('#fStart').value.trim(), p: person(L.id)
+  };
+}
+function updateTagessoll() {
+  const f = readForm(), n = f.days.filter(Boolean).length;
+  const ok = !isNaN(f.grund) && !isNaN(f.vz) && n;
+  const t = ok ? (f.grund + f.vz) / n : 0;
+  $('#fTagessoll').textContent = ok ? hm(t) : '–';
+  $('#fTipWrap').innerHTML = tip(ok ? '(' + hm(f.grund) + ' + ' + hm(f.vz) + ') ÷ ' + n + ' Arbeitstage = ' + hm(t) : 'Bitte gültige Werte und mindestens einen Arbeitstag angeben.', 'Tagessoll');
+}
+function renderHist() {
+  $('#fHist').innerHTML = [...person(L.id).hist].reverse().map(h => '<li><strong>' + esc(h.when) + '</strong> · ' + esc(h.txt) + ' <span class="muted">(' + esc(h.by) + ')</span></li>').join('');
+}
+function msg(text, bad) { const m = $('#fMsg'); m.className = 'msgline ' + (bad ? 'minus' : 'plus'); m.textContent = text; }
+$('#roleLeitung').onclick = () => { L.role = 'leitung'; renderLeitung(); };
+$('#roleTraeger').onclick = () => { L.role = 'traeger'; renderLeitung(); };
+$('#leiBody').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.f) { L.filter = t.dataset.f; renderLeitung(); return; }
+  if (t.dataset.id) { L.view = 'stamm'; L.id = t.dataset.id; renderLeitung(); return; }
+  if (t.id === 'back') { L.view = 'liste'; renderLeitung(); return; }
+  if (t.dataset.d !== undefined && L.role === 'leitung') { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); updateTagessoll(); return; }
+  if (t.id === 'fPrint') { openPrint(); return; }
+  if (t.id === 'fSave') saveStamm();
+});
+$('#leiBody').addEventListener('input', e => {
+  if (['fGrund', 'fVz'].includes(e.target.id)) updateTagessoll();
+  if (e.target.id === 'limitInp') {
+    const v = parseHM(e.target.value);
+    if (!isNaN(v) && v > 0) { LIMIT = v; renderListItems(); renderMonth(); }
+  }
+});
+function saveStamm() {
+  const f = readForm(), p = f.p;
+  if (isNaN(f.grund) || isNaN(f.vz) || !f.days.some(Boolean) || isNaN(parseHM(f.start)) || isNaN(f.urlaub)) { msg('Bitte Werte prüfen, z. B. 25:00, 2:00, +1:30.', true); return; }
+  const ab = $('#fAb').value.split('-').reverse().join('.');
+  const ch = [];
+  if (f.grund !== p.grund) ch.push('Grundzeit ' + hm(p.grund) + ' → ' + hm(f.grund));
+  if (f.vz !== p.vz) ch.push('VZ ' + hm(p.vz) + ' → ' + hm(f.vz));
+  if (f.days.join() !== p.days.join()) ch.push('Arbeitstage ' + p.days.filter(Boolean).length + ' → ' + f.days.filter(Boolean).length);
+  if (f.urlaub !== p.urlaub) ch.push('Urlaub ' + p.urlaub + ' → ' + f.urlaub);
+  if (f.start !== p.start) ch.push('Startsaldo ' + p.start + ' → ' + f.start);
+  if (!ch.length) { msg('Keine Änderung.', false); return; }
+  p.hist.push({ when:new Date().toLocaleDateString('de-DE'), txt:ch.join(', ') + ', gültig ab ' + ab, by:'Hanna Berger' });
+  Object.assign(p, { grund:f.grund, vz:f.vz, days:f.days, urlaub:f.urlaub, start:f.start });
+  msg('✓ Gespeichert, in der Historie vermerkt.', false);
+  renderHist(); renderWeek(); renderDay();
+}
+
+/* ---------- print preview Monatsbogen ---------- */
+function openPrint() {
+  const p = person(L.id), m = MONTHS[p.id];
+  let rows = '<tr><td colspan="5">Für diese Beispielperson sind im Entwurf keine Tageswerte hinterlegt.</td></tr>';
+  if (WEEKS[p.id]) {
+    rows = weekData(p.id).map(r => '<tr><td>' + DAYS[r.i] + ' ' + DATES[r.i] + '2026</td><td>' +
+      (r.future ? 'kommt noch' : r.open ? 'offen' : ['arbeit','fortbildung'].includes(r.w.abs) ? (r.w.b.length ? r.w.b.map(b => b.s + '–' + b.e).join(' + ') : '–') : ABS[r.w.abs]) +
+      '</td><td class="num">' + (r.future ? '–' : hm(r.soll)) + '</td><td class="num">' + (r.future || r.open ? '–' : hm(r.ist)) + '</td><td class="num">' + (r.future || r.open ? '–' : sg(r.diff)) + '</td></tr>').join('');
+  }
+  $('#sheet').innerHTML =
+    '<div class="bar"><button class="btn ghost" id="closePrint">Schließen</button><button class="btn" id="doPrint">Drucken / als PDF sichern</button></div>' +
+    '<h2 style="margin:0">Monatsbogen Arbeitszeit</h2>' +
+    '<p style="margin:2px 0 8px"><strong>' + esc(p.name) + '</strong> · ' + p.role + ' · November/Dezember 2026 (Auszug: KW 49)</p>' +
+    '<table><thead><tr><th>Datum</th><th>Zeiten</th><th class="num">Soll</th><th class="num">Ist</th><th class="num">+/−</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    (m ? '<table><tbody><tr><th>Soll November</th><td class="num">' + hm(m.soll) + '</td><th>Ist November</th><td class="num">' + hm(m.ist) + '</td></tr>' +
+         '<tr><th>Übertrag Oktober</th><td class="num">' + sg(m.uebertrag) + '</td><th>Saldo Ende November</th><td class="num"><strong>' + sg(monthSaldo(p.id)) + '</strong></td></tr></tbody></table>' : '') +
+    '<p style="font-size:13px">Stand: Ausdruck vom ' + new Date().toLocaleDateString('de-DE') + '. Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie.</p>' +
+    '<div class="sig"><div>Unterschrift Beschäftigte/r</div><div>Unterschrift Leitung</div></div>';
+  $('#printOverlay').classList.add('open');
+  $('#closePrint').focus();
+}
+$('#sheet').addEventListener('click', e => {
+  if (e.target.id === 'closePrint') $('#printOverlay').classList.remove('open');
+  if (e.target.id === 'doPrint') window.print();
+});
+
+/* ---------- tooltips (floating, never move the layout) ---------- */
+let tipFor = null;
+function hideTip() { $('#tipbox').style.display = 'none'; if (tipFor) tipFor.removeAttribute('aria-expanded'); tipFor = null; }
+function showTip(t) {
+  const box = $('#tipbox');
+  tipFor = t; box.textContent = t.dataset.tip; box.style.display = 'block';
+  const r = t.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8) + 'px';
+  box.style.top = (r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8) + 'px';
+  t.setAttribute('aria-expanded', 'true');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tip');
+  if (t) { e.preventDefault(); const same = tipFor === t; hideTip(); if (!same) showTip(t); }
+  else hideTip();
+  const g = e.target.closest('[data-go]');
+  if (g) $('#' + g.dataset.go).scrollIntoView({ behavior:'smooth', block:'start' });
+});
+window.addEventListener('scroll', hideTip, { passive:true });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); $('#printOverlay').classList.remove('open'); } });
+
+/* ---------- person switch ---------- */
+function setPerson(id) {
+  cur = id; $('#demoPerson').value = id;
+  loadDay(0); renderWeek(); renderMonth();
+}
+$('#demoPerson').onchange = e => setPerson(e.target.value);
+
+/* ---------- appendix: test cases ---------- */
+const TESTS = [
+  { n:'Tagessoll Leitung', input:'Leitung → Hanna Berger → Grundzeit 25:00, Verfügungszeit 2:00, 5 Arbeitstage', read:'Feld „Tagessoll“ in den Stammdaten', exp:'5:24', wf:'wf-leitung',
+    run: () => { PEOPLE = seedPeople(); L.role = 'leitung'; L.view = 'stamm'; L.id = 'hanna'; renderLeitung(); return $('#fTagessoll').textContent; } },
+  { n:'Urlaubstag Leitung', input:'Tageseintrag, Hanna Berger, Art des Tages „Urlaub“', read:'„Tag zeigt“', exp:'5:24', wf:'wf-tag',
+    run: () => { setPerson('hanna'); loadTest('urlaub', []); return $('#dayIst').textContent; } },
+  { n:'Pause über 6 h', input:'Tageseintrag, Von 8:00 Bis 15:00', read:'„Tag zeigt“, Pause −0:30 (ⓘ erklärt sie)', exp:'6:30', wf:'wf-tag',
+    run: () => { setPerson('hanna'); loadTest('arbeit', B(['08:00','15:00'])); return $('#dayIst').textContent; } },
+  { n:'Genau 6 h', input:'Tageseintrag, Von 8:00 Bis 14:00', read:'„Tag zeigt“, Pause 0:00', exp:'6:00', wf:'wf-tag',
+    run: () => { setPerson('hanna'); loadTest('arbeit', B(['08:00','14:00'])); return $('#dayIst').textContent; } },
+  { n:'Geteilter Dienst', input:'Tageseintrag, Block 1: 8:00–13:00, „Weiteren Zeitblock“: 14:00–17:00', read:'„Tag zeigt“, Pause 0:00 (Lücke zählt)', exp:'8:00', wf:'wf-tag',
+    run: () => { setPerson('hanna'); loadTest('arbeit', B(['08:00','13:00'],['14:00','17:00'])); return $('#dayIst').textContent; } },
+  { n:'Gestückelt', input:'Tageseintrag, Block 1: 16:00–17:00, Block 2: 17:00–17:15', read:'„Tag zeigt“', exp:'1:15', wf:'wf-tag',
+    run: () => { setPerson('hanna'); loadTest('arbeit', B(['16:00','17:00'],['17:00','17:15'])); return $('#dayIst').textContent; } },
+  { n:'VZ am Samstag', input:'Tageseintrag, Tom Lindner, Samstag (kein Dienstplan-Tag): Von 9:00 Bis 11:00', read:'„Tag zeigt“ 2:00 bei Soll 0:00, Plus/Minus +2:00', exp:'2:00', wf:'wf-tag',
+    run: () => { setPerson('tom'); loadTest('arbeit', B(['09:00','11:00']), 0); return $('#dayIst').textContent; } },
+  { n:'Kollegin Mo–Do', input:'Svenja Roth, Woche: Mo 8–17, Di 14–17, Mi 8–17, Do 14–17', read:'Zeile „Woche“, Spalte Ist (Mo 8:30, Di 3:00, Mi 8:30, Do 3:00)', exp:'23:00', wf:'wf-woche',
+    run: () => { WEEKS = seedWeeks(); PEOPLE = seedPeople(); setPerson('svenja'); return $('#wkIst').textContent; } }
+];
+$('#testRows').innerHTML = TESTS.map((t, i) =>
+  '<tr><td><strong>' + t.n + '</strong></td><td>' + t.input + '</td><td>' + t.read + '</td><td><strong>' + t.exp + '</strong></td>' +
+  '<td><button class="btn ghost" data-t="' + i + '">Durchspielen</button><div class="case-res" id="tr' + i + '" role="status"></div></td></tr>').join('');
+$('#testRows').addEventListener('click', e => {
+  const i = e.target.dataset.t; if (i === undefined) return;
+  const t = TESTS[i], got = t.run();
+  $('#tr' + i).innerHTML = got === t.exp ? '<span class="ok">✓ zeigt ' + got + '</span>' : '<span class="bad">✗ zeigt ' + got + ', erwartet ' + t.exp + '</span>';
+  $('#' + t.wf).scrollIntoView({ behavior:'smooth', block:'start' });
+});
+
+/* ---------- checklist ---------- */
+const CHECKS = [
+  'Die drei Nutzergruppen und ihre Rechte sind klar.',
+  'Der Ablauf „Zeit eintragen“ ist in fünf Schritten verständlich.',
+  'Tageseintrag: Vorbefüllung aus dem Dienstplan und „Wie geplant bestätigen“ sind verständlich.',
+  'Mehrere Zeitblöcke und die Art des Tages (Auswahlfeld) sind bedienbar.',
+  'Die automatische Pause ist sichtbar, die Erklärung hinter dem ⓘ reicht.',
+  'Wochenansicht zeigt Soll, Ist und Plus/Minus pro Tag und pro Woche.',
+  'Monatsübersicht zeigt Saldo, Übertrag, Resturlaub und den Hinweis bei Plusstunden.',
+  'Leitung: Liste mit Saldo, Hinweisgrenze, Stammdaten, Historie und Monatsbogen sind vorhanden.',
+  'Träger sieht alles, kann aber nichts ändern.',
+  'Die Rechenbeispiele im Anhang zeigen die erwarteten Werte.',
+  'Nichts springt beim Tippen, Speichern oder Umschalten.',
+  'Am Handy sind Tippflächen und Schrift groß genug, am Tablet und PC sieht es ebenfalls gut aus.'
+];
+$('#checks').innerHTML = CHECKS.map((c, i) =>
+  '<div class="check"><input type="checkbox" id="c' + i + '"><label for="c' + i + '">' + c + '</label></div>').join('');
+
+/* ---------- start ---------- */
+setPerson('hanna');
+renderLeitung();
+</script>
+</body>
+</html>
