@@ -242,12 +242,24 @@ button.wkbtn:active{background:var(--surface-2)}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
 @media (max-width:480px){.sheet{padding:12px}.sheet th,.sheet td{padding:4px}}
+/* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
+@page{size:A4 portrait;margin:10mm}
 @media print{
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
   body>*:not(#printOverlay){display:none!important}
-  #printOverlay{display:block!important;position:static;background:#fff;padding:0}
-  .sheet{box-shadow:none;max-width:none;padding:0;font-size:12px}
+  #printOverlay{display:block!important;position:static;background:#fff;padding:0;overflow:visible}
+  .sheet{box-shadow:none;max-width:none;overflow:visible;padding:0;border-radius:0;font-size:10pt;line-height:1.25;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sheet .bar{display:none}
-  .sheet tr{break-inside:avoid}
+  .sheet h2{font-size:13pt}
+  .sheet p{margin:1mm 0}
+  .sheet table{margin:2mm 0;table-layout:fixed;break-inside:avoid;page-break-inside:avoid}
+  .sheet th,.sheet td{padding:.6mm 1.5mm;border-color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .sheet tr{break-inside:avoid;page-break-inside:avoid}
+  .sheet table:first-of-type th:nth-child(1){width:34mm}
+  .sheet table:first-of-type th:nth-child(3),.sheet table:first-of-type th:nth-child(4),.sheet table:first-of-type th:nth-child(5),.sheet table:first-of-type th:nth-child(6){width:16mm}
+  .sheet .sig{margin-top:8mm;gap:12mm;break-inside:avoid}
+  .sheet .sig div{font-size:9pt}
+  .sheet .mute{font-size:8pt}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
