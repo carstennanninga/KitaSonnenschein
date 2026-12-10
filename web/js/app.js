@@ -104,7 +104,12 @@ async function hochfahren() {
   ctx = {
     api, profil, grenzeMin, heute, daten, alle: null,
     state: { tab: profil.rolle === 'traeger' ? 'leitung' : 'tag', woche: { datum: heute }, monat: { datum: `${heute.slice(0, 7)}-01` }, tagDatum: heute },
-    async neuLaden() { ctx.daten = profil.rolle === 'traeger' ? leereDaten() : await ladeDaten(api, profil.id); ctx.alle = null; },
+    // also reloads the own profile: start date and start balance live there (a Leitung can edit them for themselves)
+    async neuLaden() {
+      ctx.profil = (await ladeProfil(api, profil.id)) ?? ctx.profil;
+      ctx.daten = profil.rolle === 'traeger' ? leereDaten() : await ladeDaten(api, profil.id);
+      ctx.alle = null;
+    },
     setzeTitel: (t) => { $('#titel').textContent = t ?? TITEL[ctx.state.tab]; },
   };
   const tabs = profil.rolle === 'traeger' ? ['leitung'] : profil.rolle === 'leitung' ? ['tag', 'woche', 'monat', 'leitung'] : ['tag', 'woche', 'monat'];
