@@ -4,13 +4,13 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
-  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten, zeitraumVorschau, ueberschneidungen,
 } from '../js/logik.js';
 import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
-import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie, speichereSchliesszeit, ladeAlle, loescheSchliesszeit } from '../js/daten.js';
+import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie, speichereSchliesszeit, ladeAlle, loescheSchliesszeit, speichereZeitraum, loescheAbwesenheit } from '../js/daten.js';
 
 const MIN = 60 * 420;
 // Person: 21 h + 2 h VZ, Mon-Thu -> 5:45 per day. 2026-12-07 is a Monday.
@@ -421,5 +421,75 @@ describe('Schließzeit ändern und löschen (F-28)', () => {
     await speichereSchliesszeit(api, ziel(await ladeAlle(api)), '2027-02-08', '2027-02-12', 'freizeitausgleich');
     const neu = gruppiereSchliesszeiten(zeilen(await ladeAlle(api)));
     assert.deepEqual(neu.map((x) => [x.von, x.bis, x.art]), [['2027-02-08', '2027-02-12', 'freizeitausgleich']]);
+  });
+});
+
+describe('Abwesenheit als Zeitraum (F-38)', () => {
+  const plan = [1, 2, 3, 4, 5].map((w) => ({ wochentag: w, gueltig_ab: '2026-01-01', beginn: '08:00', ende: '13:00' }));
+  test('zählt Diensttage und Urlaubstage, Wochenende zählt nicht', () => {
+    const v = zeitraumVorschau('2026-12-07', '2026-12-18', plan, [], 'urlaub'); // two weeks Mon-Fri
+    assert.equal(v.kalender, 12); assert.equal(v.diensttage, 10); assert.equal(v.gutschriftTage, 10);
+    assert.equal(v.text, '10 Diensttage, 10 Urlaubstage');
+  });
+  test('Feiertag im Zeitraum wird nicht doppelt gutgeschrieben', () => {
+    const v = zeitraumVorschau('2026-12-21', '2026-12-25', plan, [{ datum: '2026-12-25' }], 'urlaub');
+    assert.deepEqual([v.diensttage, v.feiertageAnDienst, v.gutschriftTage], [5, 1, 4]);
+    assert.equal(v.text, '5 Diensttage, 4 Urlaubstage (1 Feiertag zählt nicht doppelt)');
+  });
+  test('Freizeitausgleich schreibt nichts gut, Einzeltag und Einzahl', () => {
+    assert.equal(zeitraumVorschau('2026-12-07', '2026-12-08', plan, [], 'freizeitausgleich').text, '2 Diensttage, ohne Gutschrift (baut Plusstunden ab)');
+    assert.equal(zeitraumVorschau('2026-12-07', '2026-12-07', plan, [], 'krank').text, '1 Diensttag, 1 Krankheitstag');
+  });
+  test('Dienstplanwechsel im Zeitraum wird je Tag beachtet', () => {
+    const neu = [...plan, { wochentag: 6, gueltig_ab: '2026-12-12', beginn: '08:00', ende: '12:00' }];
+    // Mon-Fri 7..11 use the old roster (5 days); from the 12th only the new rows (Saturday) are valid -> 6
+    assert.equal(zeitraumVorschau('2026-12-07', '2026-12-13', neu, [], 'urlaub').diensttage, 6);
+  });
+  test('ungültiger Zeitraum und Obergrenze', () => {
+    assert.ok(zeitraumVorschau('2026-12-10', '2026-12-01', plan, [], 'urlaub').fehler);
+    assert.ok(zeitraumVorschau('', '2026-12-01', plan, [], 'urlaub').fehler);
+    assert.ok(zeitraumVorschau('2026-01-01', '2027-06-01', plan, [], 'urlaub').fehler);
+  });
+  test('Überschneidungen und persönliche Buchung ersetzt ohne Schließzeit-Kennung', () => {
+    const z = [{ id: 'a', von: '2026-12-01', bis: '2026-12-10', art: 'krank', notiz: null }];
+    assert.equal(ueberschneidungen(z, '2026-12-08', '2026-12-12', 'urlaub'), 1);
+    assert.equal(ueberschneidungen(z, '2026-12-11', '2026-12-12', 'urlaub'), 0);
+    assert.equal(ueberschneidungen(z, '2026-12-02', '2026-12-04', 'krank'), 0); // identical type already covers it
+    const p = planeSchliesszeit(z, '2026-12-08', '2026-12-12', 'urlaub', null);
+    assert.deepEqual(p.einfuegen, [{ von: '2026-12-08', bis: '2026-12-12', art: 'urlaub', notiz: null }]);
+    assert.deepEqual(p.aendern, [{ id: 'a', werte: { bis: '2026-12-07' } }]);
+  });
+});
+
+describe('Leitung bucht Abwesenheit für eine Person (F-37)', () => {
+  const tom = async (api) => { const a = await ladeAlle(api); const p = a.profile.find((x) => x.nachname === 'Lindner') ?? a.profile.find((x) => x.rolle === 'mitarbeitende'); return { p, zeilen: a.daten.get(p.id).abwesenheiten, a }; };
+  test('bucht einen Zeitraum, ersetzt Überschneidung, ändert und löscht – nur bei dieser Person', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const { p, a } = await tom(api);
+    const andere = [...a.daten.entries()].filter(([id]) => id !== p.id).map(([, d]) => d.abwesenheiten.length);
+    await speichereZeitraum(api, p.id, '2027-03-01', '2027-03-05', 'urlaub', a.daten.get(p.id).abwesenheiten);
+    let z = (await tom(api)).zeilen.filter((x) => x.von >= '2027-03-01');
+    assert.deepEqual(z.map((x) => [x.von, x.bis, x.art, x.notiz ?? null]), [['2027-03-01', '2027-03-05', 'urlaub', null]]);
+    // overlapping booking of another type replaces the middle part (split)
+    await speichereZeitraum(api, p.id, '2027-03-03', '2027-03-03', 'krank', (await tom(api)).zeilen);
+    z = (await tom(api)).zeilen.filter((x) => x.von >= '2027-03-01').sort((x, y) => x.von.localeCompare(y.von));
+    assert.deepEqual(z.map((x) => [x.von, x.bis, x.art]), [['2027-03-01', '2027-03-02', 'urlaub'], ['2027-03-03', '2027-03-03', 'krank'], ['2027-03-04', '2027-03-05', 'urlaub']]);
+    // change one row: written first, old row removed afterwards
+    const krank = z[1];
+    await speichereZeitraum(api, p.id, '2027-03-03', '2027-03-04', 'entlastungstag', (await tom(api)).zeilen, [krank.id]);
+    z = (await tom(api)).zeilen.filter((x) => x.von >= '2027-03-01').sort((x, y) => x.von.localeCompare(y.von));
+    assert.ok(!z.some((x) => x.id === krank.id));
+    assert.ok(z.some((x) => x.art === 'entlastungstag' && x.von === '2027-03-03' && x.bis === '2027-03-04'));
+    await loescheAbwesenheit(api, z.find((x) => x.art === 'entlastungstag').id);
+    assert.ok(!(await tom(api)).zeilen.some((x) => x.art === 'entlastungstag'));
+    const nach = await ladeAlle(api);
+    assert.deepEqual([...nach.daten.entries()].filter(([id]) => id !== p.id).map(([, d]) => d.abwesenheiten.length), andere);
+  });
+  test('Mitarbeitende buchen einen Zeitraum für sich selbst', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-10');
+    const profil = (await api.liste('mitarbeitende')).find((x) => x.rolle === 'mitarbeitende');
+    const daten = await ladeDaten(api, profil.id);
+    await speichereZeitraum(api, profil.id, '2027-04-05', '2027-04-09', 'urlaub', daten.abwesenheiten);
+    assert.ok((await ladeDaten(api, profil.id)).abwesenheiten.some((x) => x.von === '2027-04-05' && x.bis === '2027-04-09'));
   });
 });
