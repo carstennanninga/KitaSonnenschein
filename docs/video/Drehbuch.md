@@ -133,13 +133,13 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 10 · 2:05–2:21 · Leitung bucht Krankmeldung für eine Person, offene Tage
-- **Bild:** PC. **Hanna Berger (Leitung)**, Reiter „Beschäftigte“. In der Liste steht bei **Lena Ott** „2 Tage noch offen“ (Do 10.12., Fr 11.12.). Lena öffnen, Abwesenheit für sie buchen: Art „Krank“, Zeitraum von 10.12. bis 11.12.2026, speichern. Danach zeigt die Liste bei Lena 0 offene Tage.
-- **Klicks:** (1) Liste, Zeile Lena Ott mit der Zahl offener Tage zeigen. (2) Lena öffnen, „Abwesenheit buchen“ (Bezeichnung der App noch nicht festgelegt, F-37/F-38 sind im Bau), Art „Krank“, von–bis, speichern. (3) zurück zur Liste, Zahl ist 0.
+- **Bild:** PC. **Hanna Berger (Leitung)**, Reiter „Beschäftigte“. In der Liste steht bei **Lena Ott** „2 Tage noch offen“ (Do 10.12., Fr 11.12.). Lena öffnen, vierter Reiter „Abwesenheit“ (Reiter: Stammdaten · Abwesenheit · Woche · Monat), Karte „Abwesenheit buchen“: Art „Krank“, Von 10.12., Bis 11.12.2026, „Buchen“. Die Vorschau zeigt „2 Diensttage, 2 Krankheitstage“ (sinngemäß); Meldung „✓ Krank gebucht.“ (sinngemäß). Danach zeigt die Liste bei Lena 0 offene Tage.
+- **Klicks:** (1) Liste, Zeile Lena Ott mit der Zahl offener Tage zeigen. (2) Lena öffnen, Reiter „Abwesenheit“, Karte „Abwesenheit buchen“, Von, Bis, Art „Krank“, „Buchen“. Darunter erscheint die Liste „Gebuchte Abwesenheiten“ (Ändern, ×). (3) zurück zur Liste, Zahl ist 0.
 - **Sprechertext (30 Wörter):**
   > Lena hat sich telefonisch krank gemeldet, Donnerstag und Freitag. In der Liste stehen bei ihr zwei Tage noch offen. Die Leitung bucht die Krankheit für sie, als Zeitraum von bis.
 - **Einblendung:** „Krankmeldung per Telefon: die Leitung bucht für die Person“ · „Zeitraum von–bis“ · „2 Tage noch offen → 0“.
 - **Zahlen:** Lena (25:00 + 2:00, Mo–Fr): Mi 09.12. Kernzeit 08–13 = 5:00 (-0:24); Do und Fr offen (je -5:24), nach der Buchung Krank je 5:24 (T-18, T-22). Saldo vorher -11:12, nachher -0:24.
-- **Demo-Daten:** Person Lena Ott (siehe Abschnitt 10), Do/Fr ohne Eintrag. Nach jeder Aufnahme die Krankbuchung für Lena löschen (Retake).
+- **Demo-Daten:** Person Lena Ott (siehe Abschnitt 10), Do/Fr ohne Eintrag. Nach jeder Aufnahme die Krankbuchung für Lena in der Liste „Gebuchte Abwesenheiten“ löschen (×, zweiter Tipp „Löschen?“). F-37/F-38 sind auf main (88cc7db, c067528).
 
 ### Szene 11 · 2:21–2:31 · Feiertage vorschlagen lassen
 - **Bild:** PC. Leitung, Reiter „Beschäftigte“, Bereich „Feiertage“, Abschnitt „Feiertage vorschlagen“: Jahr **2027**, Bundesland **[PLATZHALTER Carsten: Bundesland der Kita-Beispiel]**, „Vorschlagen“, Liste prüfen, einen Vorschlag abwählen, „Ausgewählte übernehmen“. Meldung „Bitte prüfen, dann übernehmen.“
@@ -418,7 +418,7 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 **Stand Demo-Daten:** Die Demo-Daten liegen laut Hauptchat in der Live-DB, die Nachprüfung stimmt mit Abschnitt 6.1 überein.
 13. **Szene 12 (Konto anlegen, F-31) optional:** nur drehen, wenn F-31 am Samstag 12:00 live ist, sonst die Fassung ohne Szene 12 (3:39) nehmen.
 14. **Bundesland für Szene 11:** welches Bundesland soll im Video gewählt werden (reine Beispielwahl, die Kita-Daten sind erfunden)?
-15. **Szene 10 (F-37/F-38):** Texte und Knöpfe der Abwesenheitsbuchung für eine Person stehen erst nach dem Bau fest; die Klickfolge ist danach nachzuziehen.
+15. **Szene 10 (F-37/F-38): erledigt.** Die Klickfolge folgt den UI-Texten von main (88cc7db, c067528); nur noch am fertigen Bild gegenprüfen.
 
 ## 10 Demo-Daten-Bedarf (für das Demo-Skript, Stand 10.12.2026)
 

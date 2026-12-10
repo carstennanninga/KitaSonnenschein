@@ -444,8 +444,8 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 | F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | geplant |
 | F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | geplant |
 | F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe | P-20 | Web | geplant |
-| F-37 | Leitung bucht Abwesenheit für eine Person (auch ohne Login) | P-21 | Oberfläche | geplant |
-| F-38 | Abwesenheit als Zeitraum von–bis | P-22 | Oberfläche | geplant |
+| F-37 | Leitung bucht Abwesenheit für eine Person (auch ohne Login) | P-21 | Oberfläche | gebaut, main 88cc7db |
+| F-38 | Abwesenheit als Zeitraum von–bis | P-22 | Oberfläche | gebaut, main c067528 |
 
 **Entscheidung F-30:** ohne E-Mail, weil Supabase Free nur an Projektmitglieder mailt.
 
