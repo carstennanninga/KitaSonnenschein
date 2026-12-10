@@ -73,10 +73,17 @@ tags: [kita, zeiterfassung, kickoff, projektplanung]
 | A9 | Feiertag an dienstfreiem Tag | Soll kommt aus dem Dienstplan | Kein Soll an dem Tag → **keine Gutschrift** |
 | A10 | Fortbildung kürzer als Tagessoll | „schaut, wie viele Stunden man gemacht hat“ | Tatsächliche Stunden, Minus ist möglich |
 | A11 | Aufbewahrung & Format für Träger | „weiß ich nicht“; heute Papier im Büro | Daten bleiben dauerhaft gespeichert, Träger bekommt Lesezugriff, PDF-Monatsbogen zum Ausdrucken |
-| A12 | Private Handys vs. keine Cloud/keine Kosten | WLAN, Büro-PCs, Tablets vorhanden; Ausdruck gewünscht | Vorläufig (endgültig in Aufgabe 3): **lokale, kostenlose Lösung im Kita-Netz**, Eintrag per Browser von Handy, Tablet oder PC. Eintrag von zu Hause = dokumentierte Grenze, rückwirkendes Nachtragen gleicht das aus |
+| A12 | Private Handys vs. keine Cloud/keine Kosten | WLAN, Büro-PCs, Tablets vorhanden; Ausdruck gewünscht; Eintragen „am Ende des Tages, gerne auch zu Hause“ auf privaten Handys | **Angepasst am 10.12.2026 (Aufgabe 3):** Statt der vorläufigen lokalen Lösung im Kita-Netz nutzen wir **Supabase Free (EU, Frankfurt) und Cloudflare**. Hauptgrund: Eintragen von zu Hause auf privaten Handys geht mit einer rein lokalen Lösung nicht. Folgerung (nicht im Interview genannt): Wer krank ist, könnte sonst erst nach der Rückkehr nachtragen, der Saldo wäre bis dahin falsch und Einträge gingen leicht vergessen. Zweiter Grund: VZ am Wochenende (A21), meist von zu Hause, kann eine lokale Lösung in der Kita ebenfalls nicht leisten (Folgerung, nicht ausdrücklich im Interview). Weitere Gründe: keine Kosten (eigene Anforderung, vom Free-Tarif erfüllt), EU-Standort mit AVV (Supabase-DPA, Träger als Kontoinhaber), kein eigener Server zu betreuen. „Eine Cloud haben wir auch nicht“ (Interview, Abschnitt 4) beschreibt den Ist-Stand und ist kein Verbot; Stay Informed zeigt, dass die Kita schon einen Online-Dienst nutzt. Grenzen des Free-Tarifs: Pausieren nach einer Woche ohne Zugriff (Cron-Job), keine automatischen Backups (Monatsbogen als Ersatz). Offenes Risiko: Zustimmung des Trägers samt AVV. Details: Einrichtungsprotokoll Abschnitt 1 und 11 |
 | A13 | Ausdruck vs. digital – was gilt? | Ausdruck nur „damit wir es in der Einrichtung haben“ | **Digital ist führend**, der Ausdruck ist eine Kopie mit Druckdatum |
 | A14 | Kein Monatsabschluss vs. genauer Übertrag | rückwirkend änderbar, „Übertrag wird angepasst“ | Übertrag wird **immer neu** aus allen Einträgen berechnet; Änderungen bleiben in der Historie sichtbar |
 | A15 | Stammdaten, Urlaubsanspruch, Startsaldo | Leitung pflegt Dienstplan und neue Mitarbeitende; Übertrag wird „mit rübergenommen“ | Leitung pflegt Soll, VZ, Urlaubsanspruch und **Startsaldo** aus den Papierzetteln; Änderungen gelten ab Datum |
+| A16 | Tagessoll nicht in ganzen Minuten teilbar (27:30 ÷ 4, ÷ 7) | Interview kennt nur glatte Beispiele (27 h ÷ 5) | **Keine Rundung.** Intern in 1/420 Sekunden (420 = kgV von 1 bis 7), Summen nie zwischengerundet. Gerundet wird nur die Anzeige auf ganze Sekunden, Sekunden nur bei nicht glatten Werten (n = 7: Tag 3:55:43, Woche genau 27:30) |
+| A17 | Worauf beziehen sich die Pausenschwellen? | „Nach 6 Stunden“, Tagesarbeitszeit | Auf die **Summe** der Einträge eines Tages, nicht die Spanne. Überlappende Einträge werden zusammengelegt. Gilt für alle Eintragsarten, auch Fortbildung (Arbeitszeit), und jeden Wochentag |
+| A18 | Hinweis auf Plusstunden | „bei 40 bis 50 Plusstunden sprechen wir“ | Hinweis bei Gesamtsaldo ≥ Grenze, nur Plus. Die Leitung stellt die Grenze ein, Vorgabe 40:00 (Kann) |
+| A19 | Zählen zukünftige Tage der laufenden Woche zum Soll? | nicht genannt | Nein, die laufende Woche und der laufende Monat zeigen das Soll bis heute |
+| A20 | Halbe Abwesenheitstage, Arbeit an einem Tag mit Gutschrift | nicht genannt | Abwesenheiten gelten ganztägig. Arbeit an einem Tag mit Gutschrift (z. B. Feiertag) zählt zusätzlich, Urlaub und Feiertag am selben Tag nur einmal |
+| A21 | Gibt es Sa und So? | VZ „frei einteilbar“ (Abschn. 2); Dienstpläne im Interview Mo–Fr und Mo–Do | Ja, es gilt Mo–So. Sa/So sind normale Tage: Ist zählt mit Pausenregel, Soll nur an Dienstplan-Tagen. Arbeitstage n = 1 bis 7 |
+| A22 | Ab wann gelten geänderte Stammdaten? | „Änderungen gelten ab Datum“ (A15) | Jeder Tag wird mit der Arbeitszeit gerechnet, die für diesen Zeitraum festgelegt war; frühere Tage ändern sich nicht |
 
 ### Notizen aus dem Interview
 - feste Arbeitszeiten am Kind
@@ -124,6 +131,8 @@ tags: [kita, zeiterfassung, kickoff, projektplanung]
 | Geteilter Dienst | 8–13 + 14–17 (1 h Pause) | **8:00** |
 | Gestückelt | 16:00–17:00 + 17:00–17:15 | **1:15** |
 | Kollegin Mo–Do | Mo 8–17, Di 14–17, Mi 8–17, Do 14–17 | 8:30 + 3:00 + 8:30 + 3:00 = **23:00** (bei 30 min Pause) |
+
+> Vollständige Testfalltabelle mit 51 Fällen, Rechenwegen und maschinenlesbarer Datei: [Testfaelle.md](../analyse/Testfaelle.md), [testfaelle.json](../analyse/testfaelle.json). Anforderungen: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md).
 
 ## 1b) Arbeitspakete und Zuständigkeiten
 > Grundlage: Arbeitsplan von Ayleen Müller (03.12.2026), angepasst nach Review (siehe „Änderungen gegenüber Entwurf“)
@@ -233,4 +242,6 @@ Wird es eng: Kann-Anforderungen streichen, Leitungsansicht bleibt eine einfache 
 ### Abweichungen vom Plan
 | Datum | Arbeitspaket | Änderung | Grund |
 |---|---|---|---|
-| | | | |
+| 10.12.2026 | AP 3, 4, 5 | Carsten übernimmt (statt Ayleen) | Ayleen krank, sonst ist der kritische Pfad blockiert |
+| 10.12.2026 | Vier-Augen-Prinzip (AP 5, AP 8) | Testfälle und Rechenkern entstehen in getrennten Durchgängen. Die Testfälle werden von Hand nachgerechnet, bevor der Rechenkern dagegen läuft. Ayleen prüft sie nach ihrer Rückkehr | Ayleen krank, die Aufteilung „Ayleen rechnet, Carsten programmiert“ aus 1b ist so nicht möglich |
+| 10.12.2026 | AP 4 | Annahme A12 angepasst (Supabase Free EU und Cloudflare statt lokaler Lösung), ergänzende Annahmen A16–A22 (Annahmentabelle und Anforderungsanalyse); A16 ohne Rundung, A19 Soll bis heute, A21 Mo–So nach Entscheidung Carsten | Entscheidung aus Aufgabe 3; Lücken beim Rechnen der Testfälle |
