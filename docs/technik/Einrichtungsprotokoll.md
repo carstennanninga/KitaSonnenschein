@@ -439,13 +439,15 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 | F-29 | Feiertage für ein Jahr vorschlagen, Leitung übernimmt | P-13 | Oberfläche | live 14:18 |
 | F-30 | Passwort neu setzen ohne E-Mail (Startpasswort, Person wählt eigenes) | P-14 | Konten | geplant |
 | F-31 | Konten in der App anlegen und sperren, Startpasswort einmal sichtbar, serverseitig | P-15 | Konten | geplant |
-| F-32 | Austrittsdatum (danach kein Soll, Endsaldo fest) | P-16 | Rechenkern | geplant |
-| F-33 | Offene Tage sichtbar („N Tage noch offen“, Zahl je Person für die Leitung) | P-17 | Rechenkern | geplant |
-| F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | geplant |
-| F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | geplant |
-| F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe | P-20 | Web | geplant |
+| F-32 | Austrittsdatum (letzter Arbeitstag, danach kein Soll, Endsaldo fest) | P-16 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
+| F-33 | Offene Tage sichtbar („N Tage noch offen“, Zahl je Person für die Leitung) | P-17 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
+| F-34 | Resturlaub über den Jahreswechsel (verfällt am 31.03., einstellbar) | P-18 | Rechenkern | gebaut (d64ae4e, d7c5303), Migration ausstehend |
+| F-35 | Anmeldeseite als kleine Landingpage | P-19 | Web | gebaut, Migration ausstehend |
+| F-36 | Öffentliches Widget „Öffnungszeiten und Ausfälle“ per iframe (`widget.html`, Beispielseite `widget-beispiel.html`; die App selbst ist nicht einbettbar) | P-20 | Web | gebaut, Migration ausstehend |
 | F-37 | Leitung bucht Abwesenheit für eine Person (auch ohne Login) | P-21 | Oberfläche | gebaut, main 88cc7db |
 | F-38 | Abwesenheit als Zeitraum von–bis | P-22 | Oberfläche | gebaut, main c067528 |
+
+**Migrationen (ausstehend, Carsten per SQL-Editor):** `20261210170500_rechenkern_luecken` (Spalten `mitarbeitende.austritt`, `einstellungen.urlaub_verfall_stichtag`), `20261210173000_oeffentliche_oeffnungszeiten`. Der Keepalive-Workflow fragt jetzt `oeffnungszeiten` ab (nur HTTP 200 zählt). Neue Annahmen A24 (bestätigt) und A25.
 
 **Entscheidung F-30:** ohne E-Mail, weil Supabase Free nur an Projektmitglieder mailt.
 

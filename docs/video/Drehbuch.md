@@ -142,7 +142,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 - **Demo-Daten:** Person Lena Ott (siehe Abschnitt 10), Do/Fr ohne Eintrag. Nach jeder Aufnahme die Krankbuchung für Lena in der Liste „Gebuchte Abwesenheiten“ löschen (×, zweiter Tipp „Löschen?“). F-37/F-38 sind auf main (88cc7db, c067528).
 
 ### Szene 11 · 2:21–2:31 · Feiertage vorschlagen lassen
-- **Bild:** PC. Leitung, Reiter „Beschäftigte“, Bereich „Feiertage“, Abschnitt „Feiertage vorschlagen“: Jahr **2027**, Bundesland **[PLATZHALTER Carsten: Bundesland der Kita-Beispiel]**, „Vorschlagen“, Liste prüfen, einen Vorschlag abwählen, „Ausgewählte übernehmen“. Meldung „Bitte prüfen, dann übernehmen.“
+- **Bild:** PC. Leitung, Reiter „Beschäftigte“, Bereich „Feiertage“, Abschnitt „Feiertage vorschlagen“: Jahr **2027**, Bundesland **Niedersachsen** (Entscheidung Carsten), „Vorschlagen“, Liste prüfen, einen Vorschlag abwählen, „Ausgewählte übernehmen“. Meldung „Bitte prüfen, dann übernehmen.“
 - **Klicks:** (1) Jahr und Bundesland wählen. (2) „Vorschlagen“. (3) Einen Eintrag abwählen. (4) „Ausgewählte übernehmen“.
 - **Sprechertext (17 Wörter):**
   > Die Feiertage des Jahres schlägt die App vor, nach Jahr und Bundesland. Die Leitung prüft und übernimmt.
@@ -417,7 +417,7 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 
 **Stand Demo-Daten:** Die Demo-Daten liegen laut Hauptchat in der Live-DB, die Nachprüfung stimmt mit Abschnitt 6.1 überein.
 13. **Szene 12 (Konto anlegen, F-31) optional:** nur drehen, wenn F-31 am Samstag 12:00 live ist, sonst die Fassung ohne Szene 12 (3:39) nehmen.
-14. **Bundesland für Szene 11:** welches Bundesland soll im Video gewählt werden (reine Beispielwahl, die Kita-Daten sind erfunden)?
+14. **Bundesland für Szene 11: entschieden.** Niedersachsen, Jahr 2027.
 15. **Szene 10 (F-37/F-38): erledigt.** Die Klickfolge folgt den UI-Texten von main (88cc7db, c067528); nur noch am fertigen Bild gegenprüfen.
 
 ## 10 Demo-Daten-Bedarf (für das Demo-Skript, Stand 10.12.2026)
@@ -432,6 +432,6 @@ Zusätzlich zu Abschnitt 6.1 (Hanna, Svenja, Tom, Mira, Träger Frieda; unverän
 | 11 | Leitung mit Recht auf Feiertage; Jahr 2027 | keine Feiertage 2027 gepflegt | Feiertage 2027 wieder löschen |
 | 12 (optional) | keine Vorab-Daten. Neues Konto Nele Brandt (`nele.brandt@example.org`, Mitarbeitende) wird live angelegt | – | Konto sperren |
 | 13, 14 | wie 6.1 | – | – |
-| 15 | Öffnungszeiten der erfundenen Kita (Mo–Fr 07:00–16:30) und ein Ausfall (z. B. „Mo 14.12.: Gruppe Sonne geschlossen“) im Widget; Beispielseite `widget-beispiel.html` | Öffnungszeiten und mindestens ein Ausfall eingetragen | Ausfall optional entfernen |
+| 15 | Öffnungszeiten der erfundenen Kita (Mo–Fr 07:00–16:30) und ein Ausfall (z. B. „Mo 14.12.: Gruppe Sonne geschlossen“) im Widget; Beispielseite `widget-beispiel.html` (von kita-web gebaut, erfundene Kita-Homepage; `widget.html` ist die einbettbare Seite, die App selbst ist nicht einbettbar) | Öffnungszeiten und mindestens ein Ausfall eingetragen | Ausfall optional entfernen |
 
 **Erwartete Werte (Gegenprobe):** Lena vor der Buchung: Mi 5:00 (-0:24), Do und Fr offen (je -5:24), Übertrag -11:12, „2 Tage noch offen“. Nach der Buchung: Saldo -0:24, 0 offen. Alle anderen Personen wie in 6.1.

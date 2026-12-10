@@ -46,8 +46,8 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 | F-25 CSV-Export | **gestrichen**, Ersatz ist der Monatsbogen | – |
 | F-28 Schließzeit ändern/löschen, F-29 Feiertage vorschlagen | Liste gebuchter Schließzeiten mit Ändern/Löschen; Feiertage nach Jahr und Bundesland, Leitung übernimmt | live seit 10.12.2026 14:18; P-12, P-13 [Carsten prüft] |
 | F-30, F-31 Passwort neu setzen, Konten anlegen und sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort der Leitung, Person wählt eigenes; serverseitig, kein Admin-Schlüssel im Browser | geplant (Stand folgt); P-14, P-15 |
-| F-32 bis F-34 Austritt, offene Tage, Resturlaub-Übertrag | Soll endet am Austrittsdatum; „N Tage noch offen“; Übertrag verfällt am 31.03. (A24) | geplant (Stand folgt); P-16 bis P-18 |
-| F-35, F-36 Landingpage, öffentliches Widget | Anmeldeseite mit Erklärung; Widget „Öffnungszeiten und Ausfälle“ per iframe, ohne Personendaten | geplant (Stand folgt); P-19, P-20 |
+| F-32 bis F-34 Austritt, offene Tage, Resturlaub-Übertrag | Austritt = letzter Arbeitstag, dann kein Soll; „N Tage noch offen“; Übertrag verfällt am 31.03. (A24, A25) | gebaut (d64ae4e, d7c5303), Migration ausstehend; P-16 bis P-18 |
+| F-35, F-36 Landingpage, öffentliches Widget | Anmeldeseite mit Erklärung; Widget „Öffnungszeiten und Ausfälle“ per iframe, ohne Personendaten (App selbst nicht einbettbar) | gebaut, Migration ausstehend; P-19, P-20 |
 | F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Leitung bucht Urlaub/Krank/Entlastungstag/Freizeitausgleich von–bis (Reiter „Abwesenheit“, Live-Vorschau), auch ohne Login der Person; Mitarbeitende buchen eigene Zeiträume. Grenze: mehrere Schreibvorgänge ohne gemeinsame Transaktion, bei Störung erneut tippen | gebaut auf main (88cc7db, c067528), live in Kürze; P-21, P-22 |
 | NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Handy-Breite ja; Safari auf dem iPhone ja (Layoutfunde behoben); Firefox und Tablet nicht geprüft |
 | NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
