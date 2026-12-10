@@ -21,7 +21,7 @@ Zweck: Jeder technische Schritt wird hier festgehalten (was, wie, Ergebnis), dam
 | 6 | 03.12.2026 | Migration in Supabase einspielen und prüfen | ✅ erledigt (inkl. Sicherheitsnachbesserung) |
 | 7 | | Erfundene Testnutzer anlegen | ⬜ offen |
 | 8 | | Login (SMTP oder Passwort-Konten) | ⬜ offen |
-| 9 | | Cron-Job gegen Pausieren | ⬜ offen |
+| 9 | 10.12.2026 | Keepalive-Workflow gegen Pausieren (statt Cron-Job), main 40a1b47 | ✅ eingerichtet, Wirkung erst nach einer Woche prüfbar |
 | 10 | 03.12.2026 | Claude-Code-Konfiguration (`.claude/`) für die Arbeit in VS Code | ✅ erledigt |
 | 11 | 03.12.2026 | Frontend-Technologie entschieden (Vanilla JS, ES-Module, kein Build) | ✅ entschieden |
 | 12 | 03.12.2026 | Hosting: Cloudflare-Verbindung zum privaten Repo steht (Klonen erfolgreich); erster Deploy schlug fehl, weil noch kein Frontend-Ordner existiert | 🟡 teilweise |
@@ -402,8 +402,8 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 | Monatsbogen (P-06) | ✓ Vorschau. Die Spalte „+/−“ war bei 375 px abgeschnitten, behoben in b64813e. Echter Druckdialog und PDF nicht ausgelöst: **[Carsten prüft]** |
 | Safari auf dem iPhone (P-07) | ✓ Layoutpunkte gefunden (Bottom-Navigation, Zeitfelder, Fokusrand, Scrollen beim Reiterwechsel, Sticky-Kopf) und behoben in c6692f0, 80cf153, 8f88540 |
 | Firefox, Tablet | nicht geprüft |
-| F-21 Schließzeiten, F-27 Vorbelegung (P-11) | werden gebaut, **[Stand prüfen]** bis zur Meldung |
-| F-03 Eingabeprüfung in der Datenbank, Cron-Job gegen Pausieren (NF-10) | **[Carsten prüft]** |
+| F-21 Schließzeiten, F-27 Vorbelegung (P-11) | zum Zeitpunkt der Prüfung im Bau, danach gebaut und live, siehe Abschnitt 18 |
+| F-03 Eingabeprüfung in der Datenbank, Gegen Pausieren (NF-10) | F-03: **[Carsten prüft]**; Pausieren: Keepalive-Workflow, siehe Abschnitt 18 |
 
 **Weitere Funde und Behebung:** eigenes Profil nach dem Speichern (ca1d13d), Anzeige „1 Tag“ (58612a5), Info-Knöpfe auf 44 px, Feiertag-„×“ und Querscrollen (b64813e).
 
@@ -411,7 +411,7 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 
 ## 18 · F-20, F-21, F-27 nach AP 11 (10.12.2026)
 
-**Stand:** gebaut auf Branch `feat/oberflaechen` und auf origin gesichert, Automatiktests 167 von 167 grün. **Live und Migration angewendet: [Stand prüfen]** (Hauptchat bestätigt).
+**Stand:** gebaut auf Branch `feat/oberflaechen` und auf origin gesichert, Automatiktests 167 von 167 grün. **Migration am 10.12.2026 um 14:04 eingespielt (Carsten). Live seit 10.12.2026 14:05, main `40a1b47`, Hash-Abgleich bestanden.**
 
 | Anforderung | Umsetzung | Commit |
 |---|---|---|
@@ -419,7 +419,11 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 | F-20 Historie für Mitarbeitende | Reiter „Monat“, Karte „Änderungshistorie“ (Meine Einträge / Stammdaten), nur lesen. Fremdänderungen „(Leitung)“, eigene „(von dir)“. Policy `aenderungshistorie_lesen`, Test: nur die eigene Historie | b5e73c2 |
 | F-21 Schließzeiten | Leitungsansicht unter „Feiertage“: Von, Bis, „Als Urlaub / Freizeitausgleich“, „Für alle eintragen“ (alle aktiven Mitarbeitenden und die Leitung, nicht der Träger), zweistufige Bestätigung. Vorhandene Abwesenheiten im Zeitraum werden ersetzt, gekürzt oder geteilt, gleiche Art bereits gebucht: keine Änderung. Zeiteinträge bleiben. Bei Teilfehler erscheint eine Namensliste, erneutes Tippen holt die Fehlenden nach | d089ed4 |
 
-**Migration:** `20261210160000_dienstplan_zeiten_optional` (Spalten `beginn` und `ende` im Dienstplan nullable), Commit f5e600c. Carsten spielt sie per SQL-Editor ein. Stand: **offen / [Stand prüfen]**.
+**Migration:** `20261210160000_dienstplan_zeiten_optional` (Spalten `beginn` und `ende` im Dienstplan nullable), Commit f5e600c. Von Carsten per SQL-Editor eingespielt, 10.12.2026 um 14:04. Das Demo-Skript passt nach F-27 unverändert; der Trockenlauf gegen die echte DB fand nichts zu tun, die Zielwerte aus Drehbuch 6.1 sind nachgerechnet (Svenja +5:18 / Übertrag +17:48, Tom +40:00 mit Hinweis, Hanna 0:00, Mira 0:00).
+
+**Weitere Änderungen in main 40a1b47:**
+- Monatsbogen passt auf eine A4-Seite im Hochformat (ce944cd).
+- Keepalive-Workflow gegen das Pausieren des Free-Tarifs (40a1b47): läuft alle 3 Tage, nutzt nur den Publishable Key, die Antworten 401 und 42501 zählen als Erfolg. Das ersetzt den geplanten Cron-Job (Schritt 9); die Wirkung ist erst nach einer Woche ohne Nutzung nachweisbar.
 
 **Grenzen (für die Kurzdoku):** keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag).
 

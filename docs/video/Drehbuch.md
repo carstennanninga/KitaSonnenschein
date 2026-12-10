@@ -10,7 +10,7 @@ status: Entwurf, Entscheidungen von Carsten offen (Abschnitt 9)
 
 **Zielgruppe:** Kita-Leitung und Träger. Sie sollen danach entscheiden können, ob sie diese Umsetzung wählen.
 **Form:** Bildschirmaufnahme der App mit Sprecher (Stimme: KI-Stimme, selbst erzeugt, entschieden am 10.12.2026; Abschnitt 7).
-**Gesamtdauer: 3:29** (Obergrenze der Aufgabe 4:00, Vorgabe für den Entwurf 3:45). **Sprechertext: 373 Wörter** bei grob 130 Wörtern je Minute (reine Sprechzeit rund 2:50; der Rest sind Pausen zum Ansehen der Bilder und der Abspann).
+**Gesamtdauer: 3:29** (Obergrenze der Aufgabe 4:00, Vorgabe für den Entwurf 3:45). **Sprechertext: 367 Wörter** bei grob 130 Wörtern je Minute (reine Sprechzeit rund 2:50; der Rest sind Pausen zum Ansehen der Bilder und der Abspann).
 
 Alle Personen, Zeiten und Zahlen sind erfunden. Die Zahlen stammen aus [Testfaelle.md](../analyse/Testfaelle.md); Abschnitt 2 ordnet jede Zahl ihrem Testfall zu.
 
@@ -29,10 +29,10 @@ Alle Personen, Zeiten und Zahlen sind erfunden. Die Zahlen stammen aus [Testfael
 | 9 | 2:01–2:16 | Leitung: Stammdaten, Hinweis bei vielen Plusstunden | Leitung, PC | 28 |
 | 10 | 2:16–2:29 | Monatsbogen drucken | Leitung, PC | 23 |
 | 11 | 2:29–2:39 | Träger: nur lesen | Träger, PC | 17 |
-| 12 | 2:39–3:04 | Ehrlich: erfüllt, nicht enthalten, offen | Textfolie | 50 |
+| 12 | 2:39–3:04 | Ehrlich: erfüllt, nicht enthalten, offen | Textfolie | 44 |
 | 13 | 3:04–3:21 | Aufwand und nächste Schritte | Textfolie | 32 |
 | 14 | 3:21–3:29 | Abspann | Textfolie | 0 |
-| | **3:29** | | | **373** |
+| | **3:29** | | | **367** |
 
 Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis 2,5 s zum Ansehen. Nach dem Schnitt die echte Länge messen (Abschnitt 6.4).
 
@@ -52,7 +52,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 - **Einblendung:** drei Zeilen, je zum Symbol: „Beschäftigte: nur Beginn und Ende“ · „Leitung: alle Stände auf einen Blick“ · „Träger: nur lesen“.
 
 ### Szene 3 · 0:29–0:48 · Zeit eintragen am Handy, „Wie geplant bestätigen“
-- **Bild:** Handy hochkant (Bildschirmaufnahme im schmalen Fenster). Angemeldet als **Svenja Roth (Mitarbeitende)**. Reiter „Zeit eintragen“, Datum **Freitag 11.12.2026**. Der Tag ist aus dem Dienstplan vorausgefüllt: Von 08:00 Bis 13:00. Die Ergebnisleiste zeigt Ist 5:00, Soll 5:24 mit der kleinen Zeile „davon Verfügungszeit 0:24“ (kommt mit der laufenden Oberflächenänderung, vor der Aufnahme prüfen), Saldo -0:24.
+- **Bild:** Handy hochkant (Bildschirmaufnahme im schmalen Fenster). Angemeldet als **Svenja Roth (Mitarbeitende)**. Reiter „Tag“ (Seitentitel „Zeit eintragen“), Datum **Freitag 11.12.2026**. Der Tag ist aus dem Dienstplan vorausgefüllt: Von 08:00 Bis 13:00. Die Ergebnisleiste zeigt Ist 5:00, Soll 5:24 mit der kleinen Zeile „davon Verfügungszeit 0:24“ (in der App vorhanden). Die Zeilen heißen in der App „Tag zeigt“ (= Ist), „Gearbeitet“, „Pause (automatisch)“, „Soll“, „davon Verfügungszeit“, „Plus/Minus“ (nicht „Saldo“): Plus/Minus -0:24.
 - **Klicks:** (1) Datum steht auf Fr 11.12. (2) Tippen auf **„Wie geplant bestätigen“**. (3) Meldung „Wie geplant bestätigt.“ erscheint.
 - **Sprechertext (37 Wörter):**
   > So sieht das am Handy aus. Am Freitag hat Svenja wie geplant gearbeitet, fünf Stunden. Ein Tipp auf „Wie geplant bestätigen“. Ihr Soll ist 5:24, davon 24 Minuten Verfügungszeit. Die trägt sie getrennt ein, dazu gleich mehr.
@@ -60,7 +60,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 - **Zahlen:** Freitag aus T-30 (Fr 08–13 = 5:00), Tagessoll aus T-01.
 
 ### Szene 4 · 0:48–1:02 · Geteilter Dienst und Vertretung
-- **Bild:** Handy. Svenja, Reiter „Zeit eintragen“, **Montag 07.12.2026**. Zwei Zeitblöcke: 08:00–13:00 und 14:00–17:00. Ergebnisleiste: Ist 8:00, Pause 0:00, Saldo +2:36.
+- **Bild:** Handy. Svenja, Reiter „Tag“, **Montag 07.12.2026**. Zwei Zeitblöcke: 08:00–13:00 und 14:00–17:00. Ergebnisleiste: Ist 8:00, Pause 0:00, Saldo +2:36.
 - **Klicks:** (1) Datum Mo 07.12. wählen. (2) Der Dienstplan füllt 08:00–13:00 vor. (3) „+ Weiteren Zeitblock“ (zweiter Block), Von 14:00, Bis 17:00 eintippen. (4) „Speichern“.
 - **Sprechertext (26 Wörter):**
   > Am Montag: geteilter Dienst, acht bis eins, dann als Vertretung zwei bis fünf. Zwei Zeitblöcke genügen, die Lücke zählt als Pause. Ergebnis: acht Stunden, 2:36 Plus.
@@ -93,23 +93,23 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 - **Zahlen:** T-47 (Sa 10–12 = 2:00, Soll 0), T-46 (Samstag hat kein Soll).
 
 ### Szene 8 · 1:43–2:01 · Woche und Monat mit Übertrag
-- **Bild:** Handy. Svenja, Reiter „Meine Woche“, Woche 07.–13.12.2026: Tagesliste Mo bis So, darunter Soll 27:00, Ist 32:18, Saldo +5:18. Dann Reiter „Mein Monat“, Dezember 2026: Startsaldo +12:30, Saldo +5:18, Übertrag +17:48, Resturlaub 29 Tage, „Kein Hinweis (Grenze 40:00 h)“.
-- **Klicks:** (1) Reiter „Meine Woche“ (Wochenpfeile auf die Woche 07.12. stellen). (2) Reiter „Mein Monat“, Dezember.
+- **Bild:** Handy. Svenja, Reiter „Woche“ (Seitentitel „Meine Woche“), Woche 07.–13.12.2026: Tagesliste Mo bis So mit den Spalten „Soll bis heute“, „Ist“, „+/−“, darunter die Zeile „Woche“: 27:00, 32:18, +5:18. Dann Reiter „Monat“ (Titel „Mein Monat“), Dezember 2026: Soll bis heute 27:00, Ist 32:18, „Plus/Minus im Monat“ +5:18, „Startsaldo“ +12:30, „Saldo heute“ +17:48 (die App nennt den Übertrag hier „Saldo heute“), Resturlaub 29 Tage, „Kein Hinweis (Grenze 40:00 h)“.
+- **Klicks:** (1) Reiter „Woche“ (öffnet auf der Woche von „heute“ = 07.–13.12.). (2) Reiter „Monat“, Dezember. Der Monat zeigt unten die Karte „Änderungshistorie“ (F-20); sie nicht ins Bild scrollen, oder bewusst kurz zeigen.
 - **Sprechertext (34 Wörter):**
   > Die Woche zeigt Soll 27 Stunden, gearbeitet 32:18. Den alten Stand von den Papierzetteln, 12:30, hat die Leitung nur einmal beim Start eingetragen. Ab dann rechnet die App den Übertrag selbst weiter: jetzt 17:48.
 - **Einblendung:** „Woche: 27:00 Soll · 32:18 Ist · +5:18“ · „Startsaldo: einmal beim Start · danach automatisch“ · „Übertrag: +12:30 + 5:18 = +17:48“.
 - **Zahlen:** Die Tageswerte stammen aus T-28, T-04, T-17, T-18, T-30 (Freitag), T-47 (Samstag). Rechnung: 480 + 390 + 324 + 324 + 300 + 120 = 1938 min = 32:18; Soll 5 × 324 = 1620 min = 27:00; Saldo 318 min = +5:18; Übertrag 750 + 318 = 1068 min = +17:48 (Rechenweg wie T-34).
 
 ### Szene 9 · 2:01–2:16 · Leitung: Stammdaten und Hinweis
-- **Bild:** PC-Fenster (Browser, breit). Angemeldet als **Hanna Berger (Leitung)**. Reiter „Beschäftigte“: Liste mit Salden. Svenja +17:48, Tom +40:00 mit „⚠ Hinweis“, Mira 0:00, Hanna 0:00. Klick auf **Svenja**: Stammdaten (Grundzeit 25:00, Verfügungszeit 2:00, Arbeitstage Mo–Fr, Tagessoll 5:24, Urlaub 30 Tage, Startdatum 07.12.2026, Startsaldo +12:30). Danach zurück, Klick auf **Tom**: Monat mit „⚠ Ab 40:00 h Plus erreicht“.
-- **Klicks:** (1) Reiter „Beschäftigte“. (2) Zeile „Svenja Roth“ öffnen, Stammdaten zeigen, nichts speichern. (3) Zurück zur Liste. (4) Zeile „Tom Lindner“ öffnen, Hinweis zeigen.
+- **Bild:** PC-Fenster (Browser, breit). Angemeldet als **Hanna Berger (Leitung)**. Reiter „Beschäftigte“: Liste mit Salden (Plätzchen „⚠ +40:00“ bei Tom, Filter „Mit Hinweis“, Zeile „Hinweis ab (Plusstunden)“ mit „Übernehmen“). Svenja +17:48, Tom +40:00 mit „⚠ Hinweis“, Mira 0:00, Hanna 0:00. Klick auf **Svenja**: oben die Umschalter „Stammdaten · Woche · Monat“, zuerst Stammdaten (Grundzeit 25:00, Verfügungszeit 2:00, Arbeitstage Mo–Fr, Dienstzeiten je Tag 08:00–13:00, Tagessoll 5:24, Urlaub 30 Tage, Startdatum 07.12.2026, Startsaldo +12:30). Danach „‹ Zurück zur Liste“, Klick auf **Tom**, Umschalter „Monat“: dort „⚠ Ab 40:00 h Plus erreicht“.
+- **Klicks:** (1) Reiter „Beschäftigte“. (2) Zeile „Svenja Roth“ öffnen, Stammdaten zeigen, nichts speichern. (3) Zurück zur Liste. (4) Zeile „Tom Lindner“ öffnen, oben „Monat“ antippen, Hinweis zeigen.
 - **Sprechertext (28 Wörter):**
   > Die Leitung sieht am PC alle Beschäftigten und pflegt Arbeitszeit, Verfügungszeit, Arbeitstage und Startsaldo. Bei Tom erscheint ein Hinweis: 40 Plusstunden erreicht. Die Grenze stellt die Leitung ein.
 - **Einblendung:** „Leitung: alle Beschäftigten, Stammdaten, Hinweis ab 40:00 (einstellbar)“.
 - **Zahlen:** Tom nach T-38 (Startsaldo +40:00, Übertrag +40:00, Hinweis ja; mit +39:59 wäre es nein, T-39). Tagessoll 5:24 aus T-01.
 
 ### Szene 10 · 2:16–2:29 · Monatsbogen drucken
-- **Bild:** PC. Leitung, bei Svenja der Knopf **„Monatsbogen drucken“**. Die Druckansicht „Monatsbogen Arbeitszeit“ mit Tagesliste, Summen, Übertrag Vormonat, Hinweis „Ausdruck vom … Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie.“ Im Druckdialog „Als PDF sichern“ zeigen (nicht wirklich drucken).
+- **Bild:** PC. Leitung, bei Svenja der Knopf **„Monatsbogen drucken“**. Die Druckansicht „Monatsbogen Arbeitszeit“ mit Tagesliste (auf einer A4-Seite), Summen „Soll bis heute 27:00 · Ist 32:18 · Plus/Minus im Monat +5:18“, „Startsaldo +12:30“, „Saldo heute +17:48“ (im Dezember heißt es „Startsaldo“, ab Januar „Übertrag Vormonat"), Unterschriftszeilen, Hinweis „Ausdruck vom … Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie.“ Im Druckdialog „Als PDF sichern“ zeigen (nicht wirklich drucken).
 - **Klicks:** (1) „Monatsbogen drucken“. (2) „Drucken / als PDF sichern“ (Dialog des Browsers einen Moment zeigen, dann abbrechen).
 - **Sprechertext (23 Wörter):**
   > Für die Ablage druckt die Leitung den Monatsbogen als PDF: jeder Tag, Summen, Übertrag. Der digitale Stand gilt, der Ausdruck ist eine Kopie.
@@ -117,7 +117,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 - **Zahlen:** Summen Soll 27:00 · Ist 32:18 · Saldo +5:18, Übertrag Vormonat +12:30.
 
 ### Szene 11 · 2:29–2:39 · Träger: nur lesen
-- **Bild:** PC. Angemeldet als **Träger (Frieda Lorenz, erfunden)**. Es gibt nur den Reiter „Beschäftigte“ und die Kennzeichnung „Träger · nur lesen“. Beim Öffnen einer Person sind alle Eingabefelder grau, die Speichern-Knöpfe gesperrt.
+- **Bild:** PC. Angemeldet als **Träger (Frieda Lorenz, erfunden)**. Es gibt nur den Reiter „Beschäftigte“ (Seitentitel gleich) und die Kennzeichnung „Träger · nur lesen“. Beim Öffnen einer Person sind alle Eingabefelder grau, die Speichern-Knöpfe gesperrt.
 - **Klicks:** (1) Anmelden als Träger. (2) Eine Person öffnen. (3) Zeigen, dass die Felder gesperrt sind (auf ein graues Feld klicken, nichts passiert).
 - **Sprechertext (17 Wörter):**
   > Der Träger meldet sich an und sieht alle Beschäftigten. Ändern kann er nichts, die Eingaben sind gesperrt.
@@ -125,12 +125,12 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus 1,5 bis
 
 ### Szene 12 · 2:39–3:04 · Ehrlich: erfüllt, nicht enthalten, offen
 - **Bild:** Textfolie in drei Spalten, die nacheinander eingeblendet werden: grün „Erfüllt“, grau „Nicht enthalten“, orange „Offen“. Stichworte siehe Einblendung. Hintergrund ruhig, ohne Bewegung, weil hier gelesen wird.
-- **Sprechertext (50 Wörter):**
-  > Erfüllt sind alle Muss-Anforderungen, dazu Hinweis ab 40 Plusstunden und Resturlaub. Alle 54 Testrechnungen laufen fehlerfrei. Nicht enthalten: Eintragen ohne Internet, Urlaub und Krank nur ganztägig. Offen: Der Träger muss der Cloud-Lösung samt Auftragsverarbeitung zustimmen. Der kostenlose Tarif pausiert ohne Nutzung und sichert nicht automatisch. Schließzeiten für alle fehlen noch.
+- **Sprechertext (44 Wörter):**
+  > Erfüllt sind alle Muss-Anforderungen, dazu Hinweis ab 40 Plusstunden und Resturlaub. Alle 54 Testrechnungen laufen fehlerfrei. Nicht enthalten: Eintragen ohne Internet, Urlaub und Krank nur ganztägig. Offen: Der Träger muss der Cloud-Lösung samt Auftragsverarbeitung zustimmen. Der kostenlose Tarif pausiert ohne Nutzung und sichert nicht automatisch.
 - **Einblendung (Stichworte):**
   - Erfüllt: alle Muss · Hinweis ab 40:00 · Resturlaub · 54 Testfälle grün
   - Nicht enthalten: Eintragen braucht Internet · Urlaub und Krank nur ganztägig
-  - Offen: Zustimmung Träger + Auftragsverarbeitung (A12) · Free-Tarif pausiert nach 1 Woche ohne Nutzung, keine automatische Sicherung · Schließzeiten für alle
+  - Offen: Zustimmung Träger + Auftragsverarbeitung (A12) · Free-Tarif pausiert nach 1 Woche ohne Nutzung (Gegenmaßnahme: Keepalive alle 3 Tage), keine automatische Sicherung
 - **Belege:** Abschnitt 3.
 
 ### Szene 13 · 3:04–3:21 · Aufwand und nächste Schritte
@@ -188,14 +188,14 @@ Im Video genannt (Szene 12): **Eintragen braucht Internet** (keine Offline-Erfas
 | Punkt | Erklärung | Wo festgehalten |
 |---|---|---|
 | Zustimmung des Trägers zur Cloud-Lösung samt Auftragsverarbeitungsvertrag | Daten liegen bei Supabase (EU, Frankfurt) und Cloudflare; Träger als Kontoinhaber soll die Supabase-DPA annehmen. Ohne Zustimmung kein Echtbetrieb | A12, Anforderungsanalyse 5.3 und 5.5 |
-| Grenzen des Free-Tarifs | Projekt pausiert nach einer Woche ohne Zugriff (Gegenmaßnahme: Cron-Job, im Protokoll geplant, **Stand vor der Aufnahme prüfen**); keine automatischen Backups; keine Verfügbarkeitsgarantie | Einrichtungsprotokoll Abschnitt 1, NF-10 |
+| Grenzen des Free-Tarifs | Projekt pausiert nach einer Woche ohne Zugriff (Gegenmaßnahme: Keepalive-Workflow alle 3 Tage, main 40a1b47, nur mit Publishable Key; die Antwort 401/42501 zählt als Erfolg. Die Wirkung ist erst nach einer Woche ohne Nutzung beweisbar); keine automatischen Backups; keine Verfügbarkeitsgarantie | Einrichtungsprotokoll Abschnitt 1, NF-10 |
 | Aufbewahrungsfrist und Format für den Träger | Interview: „weiß ich nicht“; App löscht nichts | A11, 5.5 |
 | Bundesland und Feiertage | Leitung pflegt sie von Hand | 5.5 |
 | Zählung der Sommerschließung | A1 lässt Urlaub und Freizeitausgleich zu | 5.5 |
-| Nicht gebaut (Soll/Kann) | F-21 Schließzeiten für alle buchen und F-20 Historie für Mitarbeitende (bleiben Anforderungen, werden gerade gebaut). F-25 CSV-Export und Passwort zurücksetzen sind **gestrichen** | Einrichtungsprotokoll Abschnitt 16 |
+| Neu gebaut, live seit 10.12.2026 14:05 (main 40a1b47) | F-20 Historie für Mitarbeitende, F-21 Schließzeiten für alle, F-27 Dienstzeiten. Grenze bei F-21: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“. F-25 CSV-Export und Passwort zurücksetzen sind **gestrichen** | Einrichtungsprotokoll Abschnitt 18 |
 | Konten anlegen | Geschieht heute über die Technik (Skript, Supabase), nicht in der App durch die Leitung | Einrichtungsprotokoll Abschnitt 16 |
 
-Im gesprochenen Text sind nur die wichtigsten Punkte genannt (Träger-Zustimmung, Free-Tarif, Schließzeiten). Der Rest gehört in die Kurzdoku. CSV-Export und Passwort zurücksetzen sind gestrichen und gehören nicht in den Text.
+Im gesprochenen Text sind nur die wichtigsten Punkte genannt (Träger-Zustimmung, Free-Tarif). Der Rest gehört in die Kurzdoku. CSV-Export und Passwort zurücksetzen sind gestrichen und gehören nicht in den Text.
 
 ## 4 Aufwand und nächste Schritte (Szene 13)
 
@@ -289,7 +289,7 @@ Damit nicht ständig neu angemeldet werden muss, wird nicht in der Reihenfolge d
 
 Szene 1, 2, 12, 13, 14: keine App, Folien oder Grafiken, getrennt gestaltet.
 
-Wiederholung (Retake) von Block A: Der Tag wird wieder geleert (Art „Gearbeitet“, Blöcke löschen, speichern). Die Änderungshistorie behält die Zwischenstände; in der Aufnahme die Historie nicht zeigen.
+Wiederholung (Retake) von Block A: Der Tag wird wieder geleert (Art „Gearbeitet“, Blöcke löschen, speichern). Die Änderungshistorie behält die Zwischenstände. Sie erscheint jetzt für Mitarbeitende als Karte unten im Reiter „Monat“ (F-20); auf dem Bild nicht ins Bild scrollen.
 
 ### 6.3 Geräte
 
@@ -325,8 +325,8 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 ## 8 Gesamtzeit und Wortzahl
 
 - **Gesamtdauer:** 3:29 (Vorgabe 3:45, Obergrenze der Aufgabe 4:00).
-- **Wörter im Sprechertext:** 373 (Szenen 1 bis 13).
-- **Reine Sprechzeit** bei 130 Wörtern je Minute: 373 ÷ 130 = 2.87 Minuten (rund 2:50). Dazu kommen Pausen zum Ansehen der Bilder (zusammen etwa 30 Sekunden) und der Abspann (8 Sekunden).
+- **Wörter im Sprechertext:** 367 (Szenen 1 bis 13).
+- **Reine Sprechzeit** bei 130 Wörtern je Minute: 367 ÷ 130 = 2,82 Minuten (rund 2:50). Dazu kommen Pausen zum Ansehen der Bilder (zusammen etwa 30 Sekunden) und der Abspann (8 Sekunden).
 - **Puffer** zur Vorgabe 3:45: 16 Sekunden, zur Obergrenze 4:00: 31 Sekunden. Nach dem Schnitt neu messen.
 
 ## 9 Offene Entscheidungen für Carsten
@@ -336,7 +336,7 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 3. **Eintragsart in der Oberfläche:** Die Datenbank kennt Kernzeit, Verfügungszeit, Vertretung, Fortbildung, Sonstiges (F-01). Die Oberfläche lässt aber nur „Gearbeitet“ oder „Fortbildung“ wählen; neue Blöcke werden als Kernzeit gespeichert. „Vertretung“ und „Verfügungszeit“ sind in der App also nicht als Art sichtbar, die Rechnung ist davon unabhängig (A8). Der Sprechertext sagt deshalb nur „als Vertretung“ und beschriftet nichts auf dem Bild. Entscheiden: so lassen, oder die Auswahl noch bauen, oder in der Abgrenzung nennen.
 4. **Handprüfung der Testfälle:** Laut Testfaelle.md steht die Handrechnung durch Carsten und die Prüfung durch Ayleen noch aus. Szene 12 sagt „54 Testrechnungen laufen fehlerfrei“, das stimmt für den automatischen Lauf. Ob „stimmen nachgerechnet“ gesagt werden darf, hängt von der Handprüfung ab.
 5. **„Alle Muss erfüllt“ in Szene 12:** Live-Prüfung AP 11 ist durch (10.12.2026). Sagen darf man es, sobald **F-27 live ist** (kommt am 10.12.2026); bis dahin Bedingung. Offen bleiben Druck als PDF und die Datenbank-Eingabeprüfung (F-03), beide bei Carsten.
-6. **Cron-Job gegen das Pausieren des Free-Tarifs:** im Protokoll als Schritt geplant; bitte Stand prüfen. Ist er nicht eingerichtet, die Aussage in Szene 12 so lassen („pausiert ohne Nutzung“).
+6. **Gegen das Pausieren des Free-Tarifs:** Keepalive-Workflow ist da (main 40a1b47, alle 3 Tage). Die Szene-12-Aussage „pausiert ohne Nutzung“ bleibt als Grenze stehen.
 7. **Aufwandszahlen: entschieden.** Die Schätzungen in Abschnitt 4 passen (Carsten, 10.12.2026).
 8. **Namen im Abspann: entschieden.** Volle Namen: Ayleen Müller und Carsten Nanninga.
 9. **Testfall T-52** für die Wochensumme 32:18: erledigt, angelegt in `docs/analyse/Testfaelle.md` (zusammen mit T-53 Freizeitausgleich und T-54 offene Tage).

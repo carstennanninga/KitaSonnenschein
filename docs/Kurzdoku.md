@@ -38,11 +38,11 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 | F-11 bis F-13 Woche, Monat, Übertrag | Soll bis heute, Übertrag immer neu gerechnet (A14, A19, A23) | ja: T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
 | F-14 Anzeige h:mm | nie Dezimalzahlen | ja: T-15, Sichtprüfung |
 | F-15, F-16, F-19 Anmeldung, Rollen, Personenliste | Konten, RLS, Träger nur lesen | ja: SQL-Tests in `docs/technik/rls-test` und Live-Prüfung AP 11 (10.12.2026), alle drei Rollen angemeldet |
-| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | Leitung ja (Live, AP 11); F-20 Anzeige für Mitarbeitende gebaut (nur lesen, nur eigene), Automatiktests grün; live [Stand prüfen] |
+| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | Leitung ja (Live, AP 11); F-20 Anzeige für Mitarbeitende gebaut (nur lesen, nur eigene), Automatiktests grün; live seit 10.12.2026 14:05 (main 40a1b47) |
 | F-18 Monatsbogen | Druckansicht, PDF über den Browser | Vorschau ja (Live); Druckdialog/PDF [Carsten prüft] |
-| F-21 Schließzeiten für alle | Leitung trägt Von, Bis, Urlaub oder Freizeitausgleich für alle aktiven Beschäftigten ein, zweistufig bestätigt | Automatiktests grün; live [Stand prüfen]. Grenze: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag) |
+| F-21 Schließzeiten für alle | Leitung trägt Von, Bis, Urlaub oder Freizeitausgleich für alle aktiven Beschäftigten ein, zweistufig bestätigt | Automatiktests grün; live seit 10.12.2026 14:05. Grenze: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag) |
 | F-23, F-24 Resturlaub, Hinweis ab 40 Plusstunden | Monatsansicht, Hinweisgrenze einstellbar | ja: T-38 bis T-40, T-44, T-45 |
-| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Dienstzeiten je Arbeitstag in den Stammdaten; ohne Dienstzeiten keine Vorbelegung | Automatiktests grün; P-11 live [Stand prüfen] (braucht eine Datenbank-Migration, Stand [Stand prüfen]) |
+| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Dienstzeiten je Arbeitstag in den Stammdaten; ohne Dienstzeiten keine Vorbelegung | Automatiktests grün; live seit 10.12.2026 14:05, Migration `20261210160000_dienstplan_zeiten_optional` am 10.12.2026 um 14:04 eingespielt; manueller Test P-11 steht noch aus |
 | F-25 CSV-Export, Passwort zurücksetzen | **gestrichen**, Ersatz ist der Monatsbogen | – |
 | NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Handy-Breite ja; Safari auf dem iPhone ja (Layoutfunde behoben); Firefox und Tablet nicht geprüft |
 | NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
@@ -57,7 +57,7 @@ Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Test
 - Annahme A12 geändert: Supabase und Cloudflare statt lokaler Lösung. Neue Annahmen A16 bis A23.
 - Kein `supabase-js`, die Oberfläche spricht die Schnittstelle direkt an (nur `api.js`).
 - Offene Tage zählen als Minus (A23), anders als im UI-Entwurf. Anforderungen F-26 und F-27 sind hinzugekommen, F-25 wurde gestrichen.
-- Der Cron-Job gegen das Pausieren des Free-Tarifs ist geplant, Stand [Carsten prüft].
+- Gegen das Pausieren des Free-Tarifs läuft ein Keepalive-Workflow (alle 3 Tage, nur mit dem öffentlichen Schlüssel; die Antwort 401/42501 zählt als Erfolg). Die Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
 - Live-Prüfung AP 11 am 10.12.2026 mit allen drei Rollen: Rechenwerte stimmen, keine Konsolenfehler; Funde wurden behoben (Protokoll: Einrichtungsprotokoll Abschnitt 17).
 
 ## 4 Risiken und Grenzen
