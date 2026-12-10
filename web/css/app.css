@@ -273,3 +273,6 @@ button.wkbtn:active{background:var(--surface-2)}
 .dienst .extra{grid-column:2/-1}
 .hinweis{margin:var(--s2) 0 0}
 #histWurzel{margin-top:var(--s3)}
+
+.sub-h{margin:var(--s4) 0 var(--s2);font-size:1rem}
+.hol li span.act{display:flex;gap:var(--s2);flex:none}

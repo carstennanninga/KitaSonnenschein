@@ -3,10 +3,10 @@
 // The Traeger sees everything but every input is disabled (RLS enforces this in the database too).
 import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
 import {
-  WOCHENTAGE, parseMinuten, parseTage, minutenText, minutenSaldoText, tageText, addMonate, datumDe, beschreibeAenderung,
+  WOCHENTAGE, parseMinuten, parseTage, minutenText, minutenSaldoText, tageText, addMonate, datumDe, beschreibeAenderung, gruppiereSchliesszeiten,
 } from './logik.js';
 import { saldoHeute, hatHinweis, stammdatenAktuell, tagessollTick } from './modelle.js';
-import { ladeAlle, ladeHistorie, speichereStammdaten, speichereGrenze, speichereFeiertag, loescheFeiertag, speichereSchliesszeit } from './daten.js';
+import { ladeAlle, ladeHistorie, speichereStammdaten, speichereGrenze, speichereFeiertag, loescheFeiertag, speichereSchliesszeit, loescheSchliesszeit } from './daten.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
@@ -72,6 +72,8 @@ function zeigeListe(el, ctx, L, nurLesen) {
         <div class="wide"><label class="lbl" for="szArt">Als</label><select id="szArt"${dis}><option value="urlaub">Urlaub</option><option value="freizeitausgleich">Freizeitausgleich</option></select></div></div>
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="szBtn"${dis}>Für alle eintragen</button></div>
       <div class="msgline" id="szMsg" role="status"></div>
+      <h4 class="sub-h">Gebuchte Schließzeiten</h4>
+      <ul class="hol" id="szListe"></ul>
     </section>`;
   const zeichneListe = () => {
     const zeilen = personen(ctx).map((p) => ({ p, ...stand(ctx, p) })).filter((z) => L.filter === 'alle' || z.hinweis);
@@ -85,7 +87,13 @@ function zeigeListe(el, ctx, L, nurLesen) {
     const f = [...ctx.alle.feiertage].sort((a, b) => b.datum.localeCompare(a.datum));
     $('#fhListe', el).innerHTML = f.length ? f.map((x) => `<li><span>${datumDe(x.datum)} · ${esc(x.bezeichnung)}</span><button class="icon" data-fh="${x.datum}" aria-label="Feiertag ${datumDe(x.datum)} löschen"${dis}>×</button></li>`).join('') : '<li class="muted">Keine Feiertage eingetragen.</li>';
   };
-  zeichneListe(); zeichneFeiertage();
+  const schliesszeiten = () => gruppiereSchliesszeiten([...ctx.alle.daten.values()].flatMap((d) => d.abwesenheiten));
+  const zeichneSchliesszeiten = () => {
+    const g = schliesszeiten();
+    $('#szListe', el).innerHTML = g.length ? g.map((x, i) => `<li><span>${datumDe(x.von)}–${datumDe(x.bis)} · ${x.art === 'urlaub' ? 'Urlaub' : 'Freizeitausgleich'} · ${x.personen} ${x.personen === 1 ? 'Person' : 'Personen'}</span>
+      <span class="act"><button class="icon wide" data-szedit="${i}" aria-label="Schließzeit ${datumDe(x.von)} ändern"${dis}>Ändern</button><button class="icon" data-szdel="${i}" aria-label="Schließzeit ${datumDe(x.von)} löschen"${dis}>×</button></span></li>`).join('') : '<li class="muted">Noch keine Schließzeit gebucht.</li>';
+  };
+  zeichneListe(); zeichneFeiertage(); zeichneSchliesszeiten();
   const meldung = (id, text, art) => status($(id, el), text, art);
   el.onclick = async (e) => {
     const b = e.target.closest('button');
@@ -103,6 +111,24 @@ function zeigeListe(el, ctx, L, nurLesen) {
       if (!(min > 0)) return meldung('#msg', 'Bitte als h:mm eingeben, z. B. 40:00.', 'bad');
       try { await speichereGrenze(ctx.api, min); ctx.grenzeMin = min; zeigeListe(el, ctx, L, nurLesen); meldung('#msg', `✓ Hinweisgrenze ${minutenText(min)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#msg', err.message, 'bad'); }
+    } else if (b.dataset.szedit !== undefined) {
+      const g = schliesszeiten()[Number(b.dataset.szedit)];
+      $('#szVon', el).value = g.von; $('#szBis', el).value = g.bis; $('#szArt', el).value = g.art;
+      const knopf = $('#szBtn', el); knopf.dataset.aendern = g.ids.join(','); knopf.dataset.bestaetigen = ''; knopf.textContent = 'Änderung für alle übernehmen';
+      meldung('#szMsg', 'Zeitraum oder Art anpassen und übernehmen. Die alte Schließzeit wird dabei ersetzt.', '');
+    } else if (b.dataset.szdel !== undefined) {
+      const g = schliesszeiten()[Number(b.dataset.szdel)];
+      if (b.dataset.sicher !== '1') { // ask first: this removes the booking for everybody
+        b.dataset.sicher = '1'; b.textContent = 'Löschen?';
+        return meldung('#szMsg', `${datumDe(g.von)}–${datumDe(g.bis)} für ${g.personen} Personen löschen? Zum Bestätigen noch einmal tippen.`, '');
+      }
+      b.disabled = true;
+      try {
+        const r = await loescheSchliesszeit(ctx.api, g.ids);
+        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        status($('#szMsg'), r.fehler.length ? `${r.geloescht} gelöscht, ${r.fehler.length} nicht. Bitte erneut tippen.` : `✓ Schließzeit gelöscht (${r.geloescht} Einträge).`, r.fehler.length ? 'bad' : 'ok');
+        await ctx.neuLaden();
+      } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'szBtn') {
       const von = $('#szVon', el).value, bis = $('#szBis', el).value, art = $('#szArt', el).value;
       if (!von || !bis || bis < von) return meldung('#szMsg', 'Bitte einen Zeitraum angeben (Bis nicht vor Von).', 'bad');
@@ -115,7 +141,8 @@ function zeigeListe(el, ctx, L, nurLesen) {
       }
       b.disabled = true; meldung('#szMsg', 'Trage ein …', '');
       try {
-        const r = await speichereSchliesszeit(ctx.api, ziel, von, bis, art);
+        if (b.dataset.aendern) await loescheSchliesszeit(ctx.api, b.dataset.aendern.split(',')); // replace the old period of this closing
+        const r = await speichereSchliesszeit(ctx.api, ctx.alle.profile.filter((p) => p.rolle !== 'traeger' && p.aktiv !== false).map((p) => ({ id: p.id, name: `${p.vorname} ${p.nachname}`, abwesenheiten: (ctx.alle.daten.get(p.id)?.abwesenheiten ?? []).filter((x) => !(b.dataset.aendern ?? '').split(',').includes(x.id)) })), von, bis, art);
         ctx.alle = null; await renderLeitung(wurzel(), ctx);
         status($('#szMsg'), r.fehler.length ? `${r.geaendert} eingetragen, nicht geklappt bei: ${r.fehler.join(', ')}. Bitte erneut tippen.` : `✓ ${r.geaendert} Person(en) eingetragen.`, r.fehler.length ? 'bad' : 'ok');
         await ctx.neuLaden();

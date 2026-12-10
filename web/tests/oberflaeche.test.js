@@ -4,13 +4,13 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
-  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten,
 } from '../js/logik.js';
 import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
-import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie, speichereSchliesszeit, ladeAlle } from '../js/daten.js';
+import { ladeDaten, speichereTag, speichereStammdaten, ladeHistorie, speichereSchliesszeit, ladeAlle, loescheSchliesszeit } from '../js/daten.js';
 
 const MIN = 60 * 420;
 // Person: 21 h + 2 h VZ, Mon-Thu -> 5:45 per day. 2026-12-07 is a Monday.
@@ -359,12 +359,12 @@ describe('Eigene Änderungshistorie (F-20)', () => {
 describe('Schließzeiten für alle (F-21)', () => {
   const alt = [{ id: 'a1', von: '2026-12-21', bis: '2026-12-31', art: 'krank' }];
   test('neuer Zeitraum ohne Überschneidung wird einfach angelegt', () => {
-    assert.deepEqual(planeSchliesszeit([], '2026-07-06', '2026-07-24', 'urlaub'), { einfuegen: [{ von: '2026-07-06', bis: '2026-07-24', art: 'urlaub' }], aendern: [], loeschen: [] });
+    assert.deepEqual(planeSchliesszeit([], '2026-07-06', '2026-07-24', 'urlaub'), { einfuegen: [{ von: '2026-07-06', bis: '2026-07-24', art: 'urlaub', notiz: 'Schließzeit' }], aendern: [], loeschen: [] });
   });
   test('überschneidende Abwesenheiten werden gekürzt, geteilt oder ersetzt', () => {
     const p = planeSchliesszeit(alt, '2026-12-24', '2026-12-26', 'urlaub');
     assert.deepEqual(p.aendern, [{ id: 'a1', werte: { bis: '2026-12-23' } }]);
-    assert.deepEqual(p.einfuegen, [{ von: '2026-12-27', bis: '2026-12-31', art: 'krank', notiz: null }, { von: '2026-12-24', bis: '2026-12-26', art: 'urlaub' }]);
+    assert.deepEqual(p.einfuegen, [{ von: '2026-12-27', bis: '2026-12-31', art: 'krank', notiz: null }, { von: '2026-12-24', bis: '2026-12-26', art: 'urlaub', notiz: 'Schließzeit' }]);
     assert.deepEqual(planeSchliesszeit(alt, '2026-12-20', '2027-01-02', 'urlaub').loeschen, ['a1']);
   });
   test('schon gleich gebuchter Zeitraum ändert nichts (zweites Eintragen ist harmlos)', () => {
@@ -384,5 +384,42 @@ describe('Schließzeiten für alle (F-21)', () => {
     }
     const nochmal = await speichereSchliesszeit(api, profile.filter((x) => x.rolle !== 'traeger').map((p) => ({ id: p.id, name: p.vorname, abwesenheiten: nach.daten.get(p.id).abwesenheiten })), '2027-02-01', '2027-02-05', 'freizeitausgleich');
     assert.equal(nochmal.geaendert, 0);
+  });
+});
+
+describe('Schließzeit ändern und löschen (F-28)', () => {
+  const alle = () => ladeAlle(erzeugeDemoApi('leitung', '2026-12-10'));
+  const zeilen = (a) => [...a.daten.values()].flatMap((d) => d.abwesenheiten);
+  const ziel = (a) => a.profile.filter((p) => p.rolle !== 'traeger').map((p) => ({ id: p.id, name: p.vorname, abwesenheiten: a.daten.get(p.id).abwesenheiten }));
+
+  test('gebuchte Schließzeit erscheint als eine Gruppe mit Personenzahl', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const a = await ladeAlle(api);
+    await speichereSchliesszeit(api, ziel(a), '2027-02-01', '2027-02-05', 'urlaub');
+    const g = gruppiereSchliesszeiten(zeilen(await ladeAlle(api)));
+    assert.equal(g.length, 1);
+    assert.deepEqual([g[0].von, g[0].bis, g[0].art, g[0].personen], ['2027-02-01', '2027-02-05', 'urlaub', ziel(a).length]);
+  });
+  test('Löschen entfernt nur die Zeilen dieser Schließzeit, persönliche Abwesenheiten bleiben', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const a = await ladeAlle(api);
+    const vorher = zeilen(a).length;
+    await speichereSchliesszeit(api, ziel(a), '2027-02-01', '2027-02-05', 'urlaub');
+    const g = gruppiereSchliesszeiten(zeilen(await ladeAlle(api)))[0];
+    const r = await loescheSchliesszeit(api, g.ids);
+    assert.deepEqual(r, { geloescht: ziel(a).length, fehler: [] });
+    const nach = await ladeAlle(api);
+    assert.equal(gruppiereSchliesszeiten(zeilen(nach)).length, 0);
+    assert.equal(zeilen(nach).length, vorher);
+  });
+  test('Ändern = alte Gruppe löschen und neu buchen: Zeitraum und Art wechseln', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const a = await ladeAlle(api);
+    await speichereSchliesszeit(api, ziel(a), '2027-02-01', '2027-02-05', 'urlaub');
+    const g = gruppiereSchliesszeiten(zeilen(await ladeAlle(api)))[0];
+    await loescheSchliesszeit(api, g.ids);
+    await speichereSchliesszeit(api, ziel(await ladeAlle(api)), '2027-02-08', '2027-02-12', 'freizeitausgleich');
+    const neu = gruppiereSchliesszeiten(zeilen(await ladeAlle(api)));
+    assert.deepEqual(neu.map((x) => [x.von, x.bis, x.art]), [['2027-02-08', '2027-02-12', 'freizeitausgleich']]);
   });
 });

@@ -128,6 +128,15 @@ export async function speichereSchliesszeit(api, personen, von, bis, art) {
   return { geaendert, fehler };
 }
 
+/** F-28: delete the rows of one closing period (only those ids, nothing else). Returns the names/ids that failed. */
+export async function loescheSchliesszeit(api, ids) {
+  const fehler = [];
+  for (const id of ids) {
+    try { await api.loeschen('abwesenheiten', id); } catch { fehler.push(id); }
+  }
+  return { geloescht: ids.length - fehler.length, fehler };
+}
+
 export async function speichereGrenze(api, grenzeMin) {
   await api.aendern('einstellungen', 'true', { hinweisgrenze_min: grenzeMin });
 }

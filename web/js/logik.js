@@ -177,8 +177,27 @@ export function planeSchliesszeit(zeilen, von, bis, art) {
       if (danach) plan.einfuegen.push({ von: addTage(bis, 1), bis: z.bis, art: z.art, notiz: z.notiz ?? null });
     } else plan.aendern.push({ id: z.id, werte: { von: addTage(bis, 1) } });
   }
-  plan.einfuegen.push({ von, bis, art });
+  plan.einfuegen.push({ von, bis, art, notiz: SCHLIESSZEIT });
   return plan;
+}
+
+/** Marker in abwesenheiten.notiz: tells the rows of a closing period apart from personal absences (no extra column needed). */
+export const SCHLIESSZEIT = 'Schließzeit';
+
+/**
+ * Closing periods = marked absences grouped by von/bis/art, over all persons.
+ * Returns [{ von, bis, art, ids: [row ids], personen: count }] newest first.
+ */
+export function gruppiereSchliesszeiten(zeilen) {
+  const m = new Map();
+  for (const z of zeilen.filter((r) => r.notiz === SCHLIESSZEIT)) {
+    const k = `${z.von}|${z.bis}|${z.art}`;
+    if (!m.has(k)) m.set(k, { von: z.von, bis: z.bis, art: z.art, ids: [], personenIds: new Set() });
+    const g = m.get(k);
+    g.ids.push(z.id);
+    g.personenIds.add(z.mitarbeiter_id);
+  }
+  return [...m.values()].map(({ personenIds, ...g }) => ({ ...g, personen: personenIds.size })).sort((a, b) => b.von.localeCompare(a.von));
 }
 
 // ---------------------------------------------------------------------------
