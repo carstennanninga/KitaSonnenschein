@@ -142,9 +142,9 @@ input::placeholder{color:var(--muted);opacity:.8}
 .block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:var(--s2);align-items:end;margin-bottom:var(--s2);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-m)}
 .block label{display:block;font-weight:600;color:var(--muted);margin-bottom:var(--s1)}
 .block>div{min-width:0}
-.block input{display:block;width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
-.block input[type=time]{height:48px;padding-top:0;padding-bottom:0;display:flex;align-items:center;line-height:1.2}
-.block input::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left;line-height:1.2}
+.block input,.dienst input{display:block;width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.block input[type=time],.dienst input[type=time]{height:48px;padding-top:0;padding-bottom:0;display:flex;align-items:center;line-height:1.2}
+.block input::-webkit-date-and-time-value,.dienst input::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left;line-height:1.2}
 .block .icon{width:48px;height:48px;min-height:48px}
 .res{background:var(--accent-soft);border-color:transparent}
 .res .big{display:flex;justify-content:space-between;align-items:baseline;height:3.4rem}
@@ -252,4 +252,11 @@ button.wkbtn:active{background:var(--surface-2)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-@media (max-width:360px){.block input[type=time]{padding:0 6px}}
+@media (max-width:360px){.block input[type=time],.dienst input[type=time]{padding:0 6px}}
+
+/* duty times per weekday (Stammdaten): label + von + bis, same field look as the time blocks */
+.dienste{display:grid;gap:var(--s2)}
+.dienst{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:var(--s2);align-items:center}
+.dienst .tag{font-weight:700}
+.dienst .extra{grid-column:2/-1}
+.hinweis{margin:var(--s2) 0 0}

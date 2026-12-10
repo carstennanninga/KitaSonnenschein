@@ -89,7 +89,7 @@ export const tageWort = (n) => (Number(n) === 1 ? 'Tag' : 'Tage');
 export function planBloecke(dienstplanZeilen, datum) {
   const wt = wochentagIso(datum);
   return dienstplanAm(dienstplanZeilen, datum)
-    .filter((d) => d.wochentag === wt)
+    .filter((d) => d.wochentag === wt && d.beginn && d.ende) // a duty day without times has no prefill
     .map((d) => ({ beginn: zeitKurz(d.beginn), ende: zeitKurz(d.ende) }))
     .sort((a, b) => a.beginn.localeCompare(b.beginn));
 }
@@ -167,6 +167,30 @@ const AKTION = { INSERT: 'angelegt', UPDATE: 'geändert', DELETE: 'gelöscht' };
 const dauerMin = (m) => minutenText(Number(m));
 
 /** One history row -> { gruppe: 'stamm' | 'eintraege', text } in German. */
+/**
+ * Roster rows wanted by the Stammdaten form.
+ * `bisher`: roster rows valid on the date, `tageAn`: bool[7] (Mon..Sun), `zeiten`: [{beginn, ende}] x7 ('' = none).
+ * One time range per active weekday comes from the form; further rows of the same weekday that
+ * exist already (split duty) are kept. Returns { zeilen: [{wochentag, beginn, ende}], gleich, fehler }.
+ */
+export function planeDienstplan(bisher, tageAn, zeiten) {
+  const hm = (t) => (t ? zeitKurz(t) : null);
+  const zeilen = [];
+  for (let i = 0; i < 7; i++) {
+    if (!tageAn[i]) continue;
+    const b = zeiten[i]?.beginn || '', e = zeiten[i]?.ende || '';
+    if (!!b !== !!e) return { zeilen: [], gleich: false, fehler: `${WOCHENTAGE[i]}: bitte „von“ und „bis“ ausfüllen oder beides leer lassen.` };
+    if (b && e <= b) return { zeilen: [], gleich: false, fehler: `${WOCHENTAGE[i]}: Dienstende muss nach dem Beginn liegen.` };
+    zeilen.push({ wochentag: i + 1, beginn: b || null, ende: e || null });
+    const eigene = bisher.filter((d) => d.wochentag === i + 1);
+    for (const extra of eigene.slice(1)) zeilen.push({ wochentag: i + 1, beginn: hm(extra.beginn), ende: hm(extra.ende) });
+  }
+  const key = (d) => `${d.wochentag}|${hm(d.beginn) ?? ''}|${hm(d.ende) ?? ''}`;
+  const alt = bisher.map(key).sort().join(';');
+  const neu = zeilen.map(key).sort().join(';');
+  return { zeilen, gleich: alt === neu, fehler: '' };
+}
+
 export function beschreibeAenderung(h) {
   const d = h.neu ?? h.alt ?? {};
   const alt = h.alt ?? {};
@@ -186,7 +210,7 @@ export function beschreibeAenderung(h) {
       return { gruppe: 'stamm', text: `Vertrag ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
     case 'dienstplan':
-      return { gruppe: 'stamm', text: `Dienstplan ${WOCHENTAGE[d.wochentag - 1]} ${zeitKurz(d.beginn)}–${zeitKurz(d.ende)} ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}` };
+      return { gruppe: 'stamm', text: `Dienstplan ${WOCHENTAGE[d.wochentag - 1]} ${d.beginn && d.ende ? `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}` : 'ohne Dienstzeit'} ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}` };
     case 'mitarbeitende': {
       if (h.aktion !== 'UPDATE') return { gruppe: 'stamm', text: `Profil ${aktion}` };
       const felder = [];

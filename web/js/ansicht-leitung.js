@@ -133,7 +133,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
 
 function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
   const { profil: p, daten } = subj;
-  const { vertrag, tage } = stammdatenAktuell(daten, ctx.heute);
+  const { vertrag, tage, zeiten, mehrfach } = stammdatenAktuell(daten, ctx.heute);
   const dis = nurLesen ? ' disabled' : '';
   const v = (x, f) => (vertrag ? f(x) : '');
   el.innerHTML = `
@@ -143,6 +143,9 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
       <div><label class="lbl" for="fVz">Verfügungszeit${tip('VZ: Zeit für Vorbereitung und Besprechung, zählt zum Soll. Format h:mm.', 'Verfügungszeit')}</label><input type="text" inputmode="numeric" id="fVz" placeholder="h:mm" value="${v(vertrag?.vz_min, minutenText)}"${dis}></div>
       <div class="wide"><span class="lbl" id="lblTage">Arbeitstage${tip('Arbeitstage laut Dienstplan, auch Samstag und Sonntag. Daraus wird das Tagessoll berechnet.', 'Arbeitstage')}</span>
         <div class="chips days7" id="fDays" role="group" aria-labelledby="lblTage">${WOCHENTAGE.map((d, i) => `<button class="chip" aria-pressed="${tage[i]}" data-d="${i}"${dis}>${d}</button>`).join('')}</div></div>
+      <div class="wide"><span class="lbl">Dienstzeiten${tip('Dienst von–bis je Arbeitstag. Daraus wird der Tag im Eintragen vorbelegt („Wie geplant bestätigen“). Ohne Zeiten bleibt der Tag ein Arbeitstag, aber ohne Vorbelegung.', 'Dienstzeiten')}</span>
+        <div class="dienste" id="fDienste">${WOCHENTAGE.map((d, i) => `<div class="dienst" data-w="${i}"${tage[i] ? '' : ' hidden'}><span class="tag">${d}</span><input type="time" id="fDv${i}" aria-label="${d} Dienst von" value="${zeiten[i].beginn}"${dis}><input type="time" id="fDb${i}" aria-label="${d} Dienst bis" value="${zeiten[i].ende}"${dis}>${mehrfach[i] ? '<small class="muted extra">weitere Dienstzeiten bleiben erhalten</small>' : ''}</div>`).join('')}</div>
+        <p class="muted hinweis">Leer lassen, wenn der Tag keine feste Dienstzeit hat.</p></div>
     </div>
     <div class="tsoll"><span>Tagessoll<span id="tsTip"></span></span><strong id="fTagessoll" aria-live="polite"></strong></div>
     <div class="fields" style="margin-top:12px">
@@ -162,7 +165,8 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
 
   const lies = () => {
     const tageAn = [...el.querySelectorAll('#fDays .chip')].map((b) => b.getAttribute('aria-pressed') === 'true');
-    return { grundMin: parseMinuten($('#fGrund', el).value), vzMin: parseMinuten($('#fVz', el).value), tage: tageAn, n: tageAn.filter(Boolean).length };
+    const zeitenForm = WOCHENTAGE.map((_, i) => ({ beginn: $(`#fDv${i}`, el).value, ende: $(`#fDb${i}`, el).value }));
+    return { grundMin: parseMinuten($('#fGrund', el).value), vzMin: parseMinuten($('#fVz', el).value), tage: tageAn, zeiten: zeitenForm, n: tageAn.filter(Boolean).length };
   };
   const aktualisiereSoll = () => {
     const f = lies();
@@ -188,7 +192,12 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const msg = (t, a) => status($('#fMsg', el), t, a);
-    if (b.dataset.d !== undefined) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); aktualisiereSoll(); }
+    if (b.dataset.d !== undefined) {
+      const an = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', an);
+      el.querySelector(`.dienst[data-w="${b.dataset.d}"]`).hidden = !an;
+      aktualisiereSoll();
+    }
     else if (b.dataset.g) { L.histGruppe = b.dataset.g; el.querySelectorAll('[data-g]').forEach((x) => x.setAttribute('aria-pressed', x === b)); zeichneHist(); }
     else if (b.id === 'fPrint') oeffneBogen(ctx, subj, `${ctx.heute.slice(0, 7)}-01`);
     else if (b.id === 'fSave') {
@@ -199,7 +208,7 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
       if ([f.grundMin, f.vzMin, urlaub, start].some(Number.isNaN) || f.n === 0 || !ab || !startdatum) return msg('Bitte Werte prüfen, z. B. 25:00, 2:00, +1:30 und mindestens einen Arbeitstag.', 'bad');
       b.disabled = true; msg('Speichere …', '');
       try {
-        await speichereStammdaten(ctx.api, p.id, { grundMin: f.grundMin, vzMin: f.vzMin, urlaub, tage: f.tage, gueltigAb: ab, startsaldoMin: start, startdatum }, daten, p);
+        await speichereStammdaten(ctx.api, p.id, { grundMin: f.grundMin, vzMin: f.vzMin, urlaub, tage: f.tage, zeiten: f.zeiten, gueltigAb: ab, startsaldoMin: start, startdatum }, daten, p);
         ctx.alle = null;
         await renderLeitung(wurzel(), ctx);
         status($('#fMsg'), '✓ Gespeichert, in der Historie vermerkt.', 'ok');

@@ -4,9 +4,9 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
-  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText,
+  planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke,
 } from '../js/logik.js';
-import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten } from '../js/modelle.js';
+import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
@@ -289,5 +289,59 @@ describe('Einzahl und Mehrzahl bei Tagen', () => {
     assert.equal(t(0.5), '0,5 Tage');
     assert.equal(t(30), '30 Tage');
     assert.equal(t('1.0'), '1,0 Tag');
+  });
+});
+
+describe('Dienstzeiten je Arbeitstag (Stammdaten)', () => {
+  const bisher = [1, 2].map((w) => ({ gueltig_ab: '2026-11-02', wochentag: w, beginn: '08:00:00', ende: '13:00:00' }));
+  const leer = () => Array.from({ length: 7 }, () => ({ beginn: '', ende: '' }));
+  const mit = (i, beginn, ende) => { const z = leer(); z[i] = { beginn, ende }; return z; };
+
+  test('unveränderte Zeiten ergeben „gleich“, geänderte nicht', () => {
+    const z = leer(); z[0] = { beginn: '08:00', ende: '13:00' }; z[1] = { beginn: '08:00', ende: '13:00' };
+    assert.equal(planeDienstplan(bisher, [true, true, false, false, false, false, false], z).gleich, true);
+    z[1].ende = '12:00';
+    const p = planeDienstplan(bisher, [true, true, false, false, false, false, false], z);
+    assert.equal(p.gleich, false);
+    assert.deepEqual(p.zeilen.find((x) => x.wochentag === 2), { wochentag: 2, beginn: '08:00', ende: '12:00' });
+  });
+  test('Arbeitstag ohne Zeiten wird gespeichert (beginn/ende leer), neuer Tag ohne Vorlage', () => {
+    const p = planeDienstplan(bisher, [true, true, true, false, false, false, false], leer());
+    assert.deepEqual(p.zeilen.find((x) => x.wochentag === 3), { wochentag: 3, beginn: null, ende: null });
+  });
+  test('nur ein Feld oder Ende vor Beginn ist ein Fehler', () => {
+    assert.match(planeDienstplan([], [true, false, false, false, false, false, false], mit(0, '08:00', '')).fehler, /Mo: bitte/);
+    assert.match(planeDienstplan([], [true, false, false, false, false, false, false], mit(0, '13:00', '08:00')).fehler, /nach dem Beginn/);
+  });
+  test('geteilter Dienst: weitere Zeilen desselben Tages bleiben erhalten', () => {
+    const geteilt = [...bisher, { gueltig_ab: '2026-11-02', wochentag: 1, beginn: '14:00:00', ende: '17:00:00' }];
+    const z = leer(); z[0] = { beginn: '08:00', ende: '13:00' }; z[1] = { beginn: '08:00', ende: '13:00' };
+    const p = planeDienstplan(geteilt, [true, true, false, false, false, false, false], z);
+    assert.equal(p.gleich, true);
+    assert.equal(p.zeilen.filter((x) => x.wochentag === 1).length, 2);
+  });
+  test('Tag ohne Dienstzeit: keine Vorbelegung, aber Arbeitstag (Soll bleibt)', () => {
+    const d = { ...daten(), dienstplan: [{ gueltig_ab: '2026-11-02', wochentag: 1, beginn: null, ende: null }, ...daten().dienstplan.filter((x) => x.wochentag !== 1)] };
+    assert.deepEqual(planBloecke(d.dienstplan, '2026-12-07'), []);
+    assert.equal(formatDauer(tagVorschau(d, '2026-12-07', { art: 'arbeit', bloecke: [] }).bil.sollTick), '5:45');
+    assert.equal(stammdatenAktuell(d, '2026-12-10').tage[0], true);
+  });
+  test('Speichern mit Zeiten über die Schnittstelle, zweites Speichern ändert nichts', async () => {
+    const api = erzeugeDemoApi('leitung', '2026-12-10');
+    const p = (await api.liste('mitarbeitende', { filter: { id: 'u-svenja' } }))[0];
+    const tage = [true, true, true, true, true, false, false];
+    const z = leer(); for (const i of [0, 1, 2, 3, 4]) z[i] = { beginn: '08:00', ende: '13:00' };
+    const werte = { grundMin: 1500, vzMin: 120, urlaub: 30, tage, zeiten: z, gueltigAb: '2026-12-14', startsaldoMin: p.startsaldo_min, startdatum: p.startdatum };
+    await speichereStammdaten(api, 'u-svenja', werte, await ladeDaten(api, 'u-svenja'), p);
+    const nach1 = (await ladeDaten(api, 'u-svenja')).dienstplan.filter((x) => x.gueltig_ab === '2026-12-14');
+    assert.equal(nach1.length, 5);
+    assert.ok(nach1.every((x) => x.beginn === '08:00' && x.ende === '13:00'));
+    await speichereStammdaten(api, 'u-svenja', werte, await ladeDaten(api, 'u-svenja'), p);
+    const nach2 = (await ladeDaten(api, 'u-svenja')).dienstplan.filter((x) => x.gueltig_ab === '2026-12-14');
+    assert.deepEqual(nach2.map((x) => x.id).sort(), nach1.map((x) => x.id).sort());
+  });
+  test('Historie nennt die Dienstzeit, auch ohne Zeiten', () => {
+    assert.match(beschreibeAenderung({ tabelle: 'dienstplan', aktion: 'INSERT', alt: null, neu: { wochentag: 1, beginn: '08:00:00', ende: '13:00:00', gueltig_ab: '2026-12-14' } }).text, /Dienstplan Mo 08:00–13:00/);
+    assert.match(beschreibeAenderung({ tabelle: 'dienstplan', aktion: 'INSERT', alt: null, neu: { wochentag: 3, beginn: null, ende: null, gueltig_ab: '2026-12-14' } }).text, /ohne Dienstzeit/);
   });
 });

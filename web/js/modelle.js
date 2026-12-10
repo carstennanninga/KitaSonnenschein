@@ -150,9 +150,17 @@ export function stammdatenAktuell(daten, heute) {
   const sortiert = [...daten.vertraege].sort((a, b) => a.gueltig_ab.localeCompare(b.gueltig_ab));
   const v = vertragAm(daten.vertraege, heute) ?? sortiert[0] ?? null;
   const tage = [false, false, false, false, false, false, false];
+  const zeiten = tage.map(() => ({ beginn: '', ende: '' }));
+  const mehrfach = [...tage];
   const planDatum = v ? (v.gueltig_ab > heute ? v.gueltig_ab : heute) : heute;
-  for (const d of dienstplanAm(daten.dienstplan, planDatum)) tage[d.wochentag - 1] = true;
-  return { vertrag: v, tage };
+  const zeilen = [...dienstplanAm(daten.dienstplan, planDatum)].sort((a, b) => String(a.beginn ?? '').localeCompare(String(b.beginn ?? '')));
+  for (const d of zeilen) {
+    const i = d.wochentag - 1;
+    if (tage[i]) { mehrfach[i] = true; continue; } // split duty: the first range is editable, the rest is kept
+    tage[i] = true;
+    zeiten[i] = { beginn: d.beginn ? zeitKurz(d.beginn) : '', ende: d.ende ? zeitKurz(d.ende) : '' };
+  }
+  return { vertrag: v, tage, zeiten, mehrfach };
 }
 
 export const tagessollTick = (grundMin, vzMin, n) => tagessoll(grundMin, vzMin, n);
