@@ -1,0 +1,49 @@
+# Keeps the Supabase Free project from being paused for inactivity (NF-10).
+# Supabase pauses free projects after about 7 days without activity; a real database
+# query through the REST API every 3 days counts as activity.
+#
+# Caveats:
+# - GitHub disables scheduled workflows after 60 days without repository activity.
+#   If the repo stays quiet, push a commit now and then or re-enable the workflow in the
+#   Actions tab (a failed run also sends a mail to the repo owner).
+# - Uses only the PUBLIC publishable key from web/js/config.js (it is shipped to every browser
+#   anyway). Never put the service_role key here.
+# - The table einstellungen is granted to the role authenticated only, so an anonymous request is
+#   answered by the DATABASE with "permission denied" (HTTP 401/403, SQLSTATE 42501). That is a real
+#   round trip to Postgres and counts as success here. Everything else >= 400 fails the job:
+#   5xx, a wrong key (PGRST301), a missing table (PGRST205), no answer at all.
+name: supabase-keepalive
+
+on:
+  schedule:
+    - cron: '17 5 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: web/js/config.js
+          sparse-checkout-cone-mode: false
+      - name: Query the database through PostgREST
+        run: |
+          set -eu
+          url=$(sed -n "s/^export const SUPABASE_URL = '\(.*\)';.*/\1/p" web/js/config.js)
+          key=$(sed -n "s/^export const SUPABASE_ANON_KEY = '\(.*\)';.*/\1/p" web/js/config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then echo "URL or key not found in web/js/config.js"; exit 1; fi
+          status=$(curl -sS -o response.json -w '%{http_code}' --max-time 30 \
+            -H "apikey: $key" -H "Authorization: Bearer $key" \
+            "$url/rest/v1/einstellungen?select=id&limit=1")
+          echo "HTTP $status"
+          if [ "$status" -lt 400 ]; then exit 0; fi
+          # 401/403 with SQLSTATE 42501 = the database itself refused the anonymous read
+          if { [ "$status" = 401 ] || [ "$status" = 403 ]; } && grep -q '"code":"42501"' response.json; then
+            echo "Database answered (permission denied for anon, expected)."; exit 0
+          fi
+          echo "Keepalive query failed"; head -c 300 response.json; echo; exit 1
