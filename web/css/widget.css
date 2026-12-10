@@ -1,0 +1,79 @@
+/* Opening hours / closures block (public widget + sign-in landing page).
+   Uses the tokens of app.css. Text >= 16 px, no layout jumps: the block reserves its height while loading. */
+
+/* the embedded widget always uses the light sun palette, whatever the visitor's system says */
+html.hell{
+  color-scheme: light;
+  --bg:#fffaf0; --surface:#ffffff; --surface-2:#f6f1e2; --text:#1d2420; --muted:#58625c;
+  --line:#e8e0c8; --border:#8a8f84; --accent:#1c6b59; --on-accent:#ffffff; --accent-soft:#e1f0ea;
+  --warn-bg:#fff0c4; --warn-text:#5a3f00; --minus:#a8381c; --plus:#17663a;
+}
+body.widget{background:var(--bg);margin:0}
+.widget main{max-width:640px;margin:0 auto;padding:var(--s4) var(--s4) var(--s5)}
+.widget-kopf{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s3)}
+.widget-kopf svg{width:40px;height:40px;flex:none}
+.widget-kopf strong{font-size:var(--fs-2);line-height:1.25;min-width:0}
+.kompakt main{padding:var(--s3) var(--s3) var(--s4)}
+.kompakt .widget-kopf{display:none}
+
+.ow-box{min-height:30em}                      /* reserved while loading: no jump when the data arrives */
+.kompakt .ow-box{min-height:26em}
+.ow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4);margin:0 0 var(--s3);box-shadow:var(--shadow-1)}
+.ow h2{font-size:var(--fs-2);margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s2)}
+.ow h2::before{content:"";width:12px;height:12px;border-radius:50%;background:#f4b93c;flex:none}
+.ow ul{list-style:none;margin:0;padding:0}
+.ow-woche li{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:44px;padding:var(--s1) var(--s3);border-radius:var(--r-m)}
+.ow-woche li+li{margin-top:2px}
+.ow-woche .wt{font-weight:600}
+.ow-woche .zt{font-variant-numeric:tabular-nums;text-align:right}
+.ow-woche .zt.zu{color:var(--muted)}
+.ow-woche li.heute{background:#fde9a8;color:#3d2c00;box-shadow:inset 4px 0 0 #e0a21c}
+.ow-woche li.heute .zt.zu{color:#3d2c00}
+.ow-af li{padding:var(--s3);border-radius:var(--r-m);background:var(--surface-2);border-left:6px solid var(--accent)}
+.ow-af li+li{margin-top:var(--s2)}
+.ow-af li.geschlossen{border-left-color:var(--minus)}
+.ow-af li.eingeschraenkt{border-left-color:#e0a21c}
+.ow-af li.hinweis{border-left-color:var(--accent)}
+.ow-af li.jetzt{background:#fde9a8;color:#3d2c00}
+.af-kopf{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);align-items:baseline;font-weight:700}
+.af-zeit{font-weight:600;font-variant-numeric:tabular-nums}
+.af-art{font-weight:700}
+.af-jetzt{font-size:1rem;font-weight:700;padding:0 var(--s2);border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.af-text{display:block;margin-top:2px;overflow-wrap:anywhere}
+.ow-af li.af-leer{background:none;border-left:0;padding:var(--s2) var(--s3);color:var(--muted)}
+.ow-fehler{padding:var(--s4);color:var(--minus);font-weight:600}
+.widget-fuss{margin:var(--s3) 0 0;color:var(--muted);text-align:center}
+@media (max-width:360px){
+  .ow{padding:var(--s3)}
+  .ow-woche li{padding:var(--s1) var(--s2)}
+}
+
+/* ---- sign-in landing page (index.html before login) ---- */
+.start-kopf{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0 var(--s2)}
+.start-kopf svg{width:56px;height:56px;flex:none;border-radius:14px}
+.start-kopf h1{font-size:var(--fs-3);margin:0}
+.start-zeile{margin:0 0 var(--s4);color:var(--muted)}
+.start .login{margin:0 0 var(--s4);max-width:none}
+.start .login h2{font-size:var(--fs-3);margin:0 0 var(--s3)}
+.start .login-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4);box-shadow:var(--shadow-1)}
+.vergessen{margin:var(--s3) 0 0;min-height:48px}
+.vergessen button{min-height:48px;background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;padding:0}
+.vergessen-hinweis{margin:var(--s2) 0 0;padding:var(--s3);border-radius:var(--r-m);background:var(--accent-soft)}
+.start-fuss{margin:var(--s5) 0 0;color:var(--muted);text-align:center}
+.start-fuss a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600}
+
+/* ---- Leitung editor for the public block ---- */
+.oeffzeile{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);gap:var(--s2);align-items:center;min-height:52px}
+.oeffwt{font-weight:600}
+.oeffzeile input[type=time]{width:100%;min-width:0;padding:0 6px}
+.oeffzu{white-space:nowrap}
+@media (max-width:420px){
+  .oeffzeile{grid-template-columns:1fr 1fr;grid-template-areas:"wt zu" "von bis";padding:var(--s1) 0}
+  .oeffwt{grid-area:wt}.oeffzu{grid-area:zu}.oeffzeile [data-von]{grid-area:von}.oeffzeile [data-bis]{grid-area:bis}
+}
+.vorlogin .appbar{display:none}
+.vorlogin main{padding-top:calc(var(--s4) + env(safe-area-inset-top))}
+.vorlogin main.narrow{max-width:560px}
+.vergessen-hinweis{min-height:3.3em}
+.vergessen-hinweis.zu{visibility:hidden}
+.oeffpflege .hol{height:16em}
