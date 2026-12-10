@@ -36,6 +36,8 @@ function zeigeAnsicht(view, ctx, L) {
   if (view === 'person' && p) ctx.setzeTitel(`${p.vorname} ${p.nachname}`);
 }
 
+// Last chosen state for the holiday suggestion (browser only, no database field).
+const letztesLand = () => { try { return localStorage.getItem('kita.feiertageLand') ?? ''; } catch { return ''; } };
 const personen = (ctx) => ctx.alle.profile.filter((p) => p.rolle !== 'traeger' && p.aktiv !== false);
 const stand = (ctx, p) => {
   const daten = ctx.alle.daten.get(p.id);
@@ -67,7 +69,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <ul class="hol" id="fhListe"></ul>
       <h4 class="sub-h">Feiertage vorschlagen${tip('Die App berechnet die gesetzlichen Feiertage des Bundeslands für das Jahr. Regionale Feiertage einzelner Gemeinden sind nicht dabei. Bitte prüfen, dann die gewünschten übernehmen. Schon eingetragene Tage werden nicht doppelt angelegt.', 'Feiertage vorschlagen')}</h4>
       <div class="fields"><div><label class="lbl" for="fvJahr">Jahr</label><input type="text" inputmode="numeric" id="fvJahr" maxlength="4" value="${Number(ctx.heute.slice(0, 4)) + 1}"${dis}></div>
-        <div><label class="lbl" for="fvLand">Bundesland</label><select id="fvLand"${dis}>${LAENDER.map((l) => `<option value="${l.kuerzel}"${l.kuerzel === 'SN' ? ' selected' : ''}>${l.name}</option>`).join('')}</select></div></div>
+        <div><label class="lbl" for="fvLand">Bundesland</label><select id="fvLand"${dis}><option value="">Bitte wählen</option>${LAENDER.map((l) => `<option value="${l.kuerzel}"${l.kuerzel === letztesLand() ? ' selected' : ''}>${l.name}</option>`).join('')}</select></div></div>
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="fvBtn"${dis}>Vorschlagen</button></div>
       <ul class="hol vorschlag" id="fvListe" hidden></ul>
       <div style="margin:12px 0 4px"><button class="btn full" id="fvUebernehmen" hidden${dis}>Ausgewählte übernehmen</button></div>
@@ -122,9 +124,12 @@ function zeigeListe(el, ctx, L, nurLesen) {
     } else if (b.id === 'fvBtn') {
       const jahr = Number($('#fvJahr', el).value);
       if (!Number.isInteger(jahr) || jahr < 2000 || jahr > 2100) return meldung('#fvMsg', 'Bitte ein Jahr zwischen 2000 und 2100 angeben.', 'bad');
+      const land = $('#fvLand', el).value;
+      if (!land) return meldung('#fvMsg', 'Bitte zuerst ein Bundesland wählen.', 'bad');
+      try { localStorage.setItem('kita.feiertageLand', land); } catch { /* storage may be blocked; the choice is just not remembered */ }
       const vorhanden = new Set(ctx.alle.feiertage.map((x) => x.datum));
-      $('#fvListe', el).innerHTML = feiertageFuer(jahr, $('#fvLand', el).value).map((x, i) => `<li><label class="chk"><input type="checkbox" data-fv="${i}" value="${x.datum}"${vorhanden.has(x.datum) ? ' disabled' : ' checked'}><span>${datumDe(x.datum)} · ${esc(x.bezeichnung)}${vorhanden.has(x.datum) ? ' <small class="muted">(schon eingetragen)</small>' : ''}</span></label></li>`).join('');
-      $('#fvListe', el).dataset.namen = JSON.stringify(Object.fromEntries(feiertageFuer(jahr, $('#fvLand', el).value).map((x) => [x.datum, x.bezeichnung])));
+      $('#fvListe', el).innerHTML = feiertageFuer(jahr, land).map((x, i) => `<li><label class="chk"><input type="checkbox" data-fv="${i}" value="${x.datum}"${vorhanden.has(x.datum) ? ' disabled' : ' checked'}><span>${datumDe(x.datum)} · ${esc(x.bezeichnung)}${vorhanden.has(x.datum) ? ' <small class="muted">(schon eingetragen)</small>' : ''}</span></label></li>`).join('');
+      $('#fvListe', el).dataset.namen = JSON.stringify(Object.fromEntries(feiertageFuer(jahr, land).map((x) => [x.datum, x.bezeichnung])));
       $('#fvListe', el).hidden = false; $('#fvUebernehmen', el).hidden = false;
       meldung('#fvMsg', 'Bitte prüfen, dann übernehmen.', '');
     } else if (b.id === 'fvUebernehmen') {
