@@ -241,7 +241,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
   if (L.neu && !nurLesen) {
     // account creation lives in ansicht-konten.js; afterwards the new person opens at the Stammdaten
     const zurListe = () => { L.neu = false; zeigeAnsicht('liste', ctx, L); scrollTo({ top: 0, left: 0, behavior: 'instant' }); };
-    renderKontoNeu(el, ctx, { zurueck: zurListe, fertig: async (id) => { L.neu = false; L.id = id; L.sub = 'stamm'; ctx.alle = null; await renderLeitung(wurzel(), ctx); zeigeAnsicht('person', ctx, L); } });
+    renderKontoNeu(el, ctx, { zurueck: zurListe, fertig: async (id) => { L.neu = false; L.id = id; L.sub = 'stamm'; await neuRendern(ctx); zeigeAnsicht('person', ctx, L); } });
     return;
   }
   const p = ctx.alle.profile.find((x) => x.id === L.id);
