@@ -35,8 +35,8 @@
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;font-size:16px}
-body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-1)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%;font-size:16px;scroll-padding-bottom:132px}
+body{overflow-x:clip;margin:0;background:var(--bg);color:var(--text);font:var(--fs-1)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.25;margin:0 0 var(--s2)}
 h3{font-size:var(--fs-2)}
 button,input,select{font:inherit;font-size:1rem;color:inherit}
@@ -57,7 +57,7 @@ button{cursor:pointer}
 .appbar strong{font-size:var(--fs-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .appbar .avatar{margin-left:auto;width:40px;height:40px;font-size:1rem}
 .appbar .who{display:none;min-width:0;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{flex:1;width:100%;margin:0 auto;padding:var(--s4) max(var(--s4),env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left))}
+main{flex:1;width:100%;margin:0 auto;padding:var(--s4) max(var(--s4),env(safe-area-inset-right)) calc(128px + env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left))}
 main:focus{outline:none}
 main.narrow{max-width:560px}
 main.wide{max-width:1080px}
@@ -115,8 +115,8 @@ input::placeholder{color:var(--muted);opacity:.8}
 .days7 .chip{padding:0;min-width:0}
 
 /* info tooltip: small circle, 44 px hit area, no effect on line height */
-.tip{position:relative;width:24px;height:24px;margin:-6px 0 -6px var(--s1);padding:0;border-radius:50%;border:1.5px solid var(--muted);background:none;color:var(--muted);font-size:1rem;font-weight:700;line-height:1;vertical-align:middle}
-.tip::after{content:"";position:absolute;inset:-10px}
+.tip{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;margin:-10px -10px -10px calc(var(--s1) - 10px);padding:0;border:0;background:none;color:var(--muted);font-size:1rem;font-weight:700;line-height:1;vertical-align:middle}
+.tip::before{content:"";position:absolute;left:10px;top:10px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px solid currentColor}
 #tipbox{display:none;position:fixed;z-index:200;max-width:280px;background:var(--text);color:var(--bg);padding:var(--s3);border-radius:var(--r-m);font-size:1rem;line-height:1.4;box-shadow:var(--shadow-2)}
 
 /* ---- reserved areas ---- */
@@ -165,7 +165,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .hintrow{height:56px;display:flex;align-items:center;gap:var(--s2);border-radius:var(--r-l);padding:0 var(--s4);margin-bottom:var(--s3);font-weight:600}
 .hintrow.on{background:var(--warn-bg);color:var(--warn-text)}
 .hintrow.off{color:var(--muted);border:1px dashed var(--line);font-weight:400}
-.hintrow .tip{border-color:currentColor;color:inherit}
+.hintrow .tip{color:inherit}
 .res .big.solo{height:3.6rem;align-items:center}
 
 /* ---- management ---- */
@@ -215,13 +215,13 @@ button.wkbtn:active{background:var(--surface-2)}
   .col-list{position:sticky;top:calc(76px + env(safe-area-inset-top));max-height:calc(100dvh - 180px);overflow:auto;padding:2px}
   .leer{display:block}
   .zurueck{display:none}
-  main.wide{padding-bottom:104px}
+  main.wide{padding-bottom:128px}
 }
 
 /* ---- print sheet (Monatsbogen), always light ---- */
 #printOverlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);overflow:auto;padding:var(--s4)}
 #printOverlay.open{display:block}
-.sheet{background:#fff;color:#111;max-width:820px;margin:0 auto;padding:24px;border-radius:var(--r-m);font-size:15px}
+.sheet{overflow-x:auto;background:#fff;color:#111;max-width:820px;margin:0 auto;padding:24px;border-radius:var(--r-m);font-size:15px}
 .sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
 .sheet th,.sheet td{border:1px solid #777;padding:4px 7px;text-align:left}
 .sheet .num{text-align:right}
@@ -233,6 +233,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .sheet .mute{color:#555}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
+@media (max-width:480px){.sheet{padding:12px}.sheet th,.sheet td{padding:4px}}
 @media print{
   body>*:not(#printOverlay){display:none!important}
   #printOverlay{display:block!important;position:static;background:#fff;padding:0}
