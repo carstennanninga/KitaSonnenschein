@@ -7,6 +7,7 @@ import {
 } from './logik.js';
 import { saldoHeute, hatHinweis, stammdatenAktuell, tagessollTick } from './modelle.js';
 import { ladeAlle, ladeHistorie, speichereStammdaten, speichereGrenze, speichereFeiertag, loescheFeiertag, speichereSchliesszeit, loescheSchliesszeit } from './daten.js';
+import { feiertageFuer, LAENDER } from './feiertage.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { oeffneBogen } from './druck.js';
@@ -64,6 +65,13 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="fhAdd"${dis}>Feiertag speichern</button></div>
       <div class="msgline" id="fhMsg" role="status"></div>
       <ul class="hol" id="fhListe"></ul>
+      <h4 class="sub-h">Feiertage vorschlagen${tip('Die App berechnet die gesetzlichen Feiertage des Bundeslands für das Jahr. Regionale Feiertage einzelner Gemeinden sind nicht dabei. Bitte prüfen, dann die gewünschten übernehmen. Schon eingetragene Tage werden nicht doppelt angelegt.', 'Feiertage vorschlagen')}</h4>
+      <div class="fields"><div><label class="lbl" for="fvJahr">Jahr</label><input type="text" inputmode="numeric" id="fvJahr" maxlength="4" value="${Number(ctx.heute.slice(0, 4)) + 1}"${dis}></div>
+        <div><label class="lbl" for="fvLand">Bundesland</label><select id="fvLand"${dis}>${LAENDER.map((l) => `<option value="${l.kuerzel}"${l.kuerzel === 'SN' ? ' selected' : ''}>${l.name}</option>`).join('')}</select></div></div>
+      <div style="margin:12px 0 4px"><button class="btn ghost full" id="fvBtn"${dis}>Vorschlagen</button></div>
+      <ul class="hol vorschlag" id="fvListe" hidden></ul>
+      <div style="margin:12px 0 4px"><button class="btn full" id="fvUebernehmen" hidden${dis}>Ausgewählte übernehmen</button></div>
+      <div class="msgline" id="fvMsg" role="status"></div>
     </section>
     <section class="card" style="margin-top:16px">
       <h3>Schließzeiten${tip('Z. B. Sommerferien: einmal für alle Beschäftigten als Urlaub oder Freizeitausgleich eintragen. Bereits eingetragene Abwesenheiten in diesem Zeitraum werden ersetzt; Zeiteinträge bleiben unberührt.', 'Schließzeiten')}</h3>
@@ -111,6 +119,25 @@ function zeigeListe(el, ctx, L, nurLesen) {
       if (!(min > 0)) return meldung('#msg', 'Bitte als h:mm eingeben, z. B. 40:00.', 'bad');
       try { await speichereGrenze(ctx.api, min); ctx.grenzeMin = min; zeigeListe(el, ctx, L, nurLesen); meldung('#msg', `✓ Hinweisgrenze ${minutenText(min)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#msg', err.message, 'bad'); }
+    } else if (b.id === 'fvBtn') {
+      const jahr = Number($('#fvJahr', el).value);
+      if (!Number.isInteger(jahr) || jahr < 2000 || jahr > 2100) return meldung('#fvMsg', 'Bitte ein Jahr zwischen 2000 und 2100 angeben.', 'bad');
+      const vorhanden = new Set(ctx.alle.feiertage.map((x) => x.datum));
+      $('#fvListe', el).innerHTML = feiertageFuer(jahr, $('#fvLand', el).value).map((x, i) => `<li><label class="chk"><input type="checkbox" data-fv="${i}" value="${x.datum}"${vorhanden.has(x.datum) ? ' disabled' : ' checked'}><span>${datumDe(x.datum)} · ${esc(x.bezeichnung)}${vorhanden.has(x.datum) ? ' <small class="muted">(schon eingetragen)</small>' : ''}</span></label></li>`).join('');
+      $('#fvListe', el).dataset.namen = JSON.stringify(Object.fromEntries(feiertageFuer(jahr, $('#fvLand', el).value).map((x) => [x.datum, x.bezeichnung])));
+      $('#fvListe', el).hidden = false; $('#fvUebernehmen', el).hidden = false;
+      meldung('#fvMsg', 'Bitte prüfen, dann übernehmen.', '');
+    } else if (b.id === 'fvUebernehmen') {
+      const namen = JSON.parse($('#fvListe', el).dataset.namen ?? '{}');
+      const tage = [...el.querySelectorAll('#fvListe input:checked:not(:disabled)')].map((c) => c.value);
+      if (!tage.length) return meldung('#fvMsg', 'Nichts ausgewählt.', 'bad');
+      b.disabled = true;
+      try {
+        for (const d of tage) await speichereFeiertag(ctx.api, d, namen[d]);
+        ctx.alle = null; await renderLeitung(wurzel(), ctx);
+        status($('#fvMsg'), `✓ ${tage.length} Feiertag(e) übernommen.`, 'ok');
+        await ctx.neuLaden();
+      } catch (err) { b.disabled = false; meldung('#fvMsg', err.message, 'bad'); }
     } else if (b.dataset.szedit !== undefined) {
       const g = schliesszeiten()[Number(b.dataset.szedit)];
       $('#szVon', el).value = g.von; $('#szBis', el).value = g.bis; $('#szArt', el).value = g.art;

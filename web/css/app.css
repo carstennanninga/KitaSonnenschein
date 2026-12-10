@@ -276,3 +276,7 @@ button.wkbtn:active{background:var(--surface-2)}
 
 .sub-h{margin:var(--s4) 0 var(--s2);font-size:1rem}
 .hol li span.act{display:flex;gap:var(--s2);flex:none}
+.hol.vorschlag{height:16em}
+.chk{display:flex;align-items:center;gap:var(--s3);min-height:48px;width:100%}
+.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--accent)}
+.hol[hidden]{display:none}
