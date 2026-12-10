@@ -135,11 +135,13 @@ input::placeholder{color:var(--muted);opacity:.8}
 .sub{margin:var(--s2) 0 0;color:var(--muted);height:1.5em;text-align:center}
 .blocksArea{min-height:232px}
 .blocksArea.dim .block{opacity:.5}
-.block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:var(--s2);align-items:end;margin-bottom:var(--s2);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-m)}
+.block{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:var(--s2);align-items:end;margin-bottom:var(--s2);padding:var(--s3);background:var(--surface-2);border-radius:var(--r-m)}
 .block label{display:block;font-weight:600;color:var(--muted);margin-bottom:var(--s1)}
 .block>div{min-width:0}
 .block input{display:block;width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
-.block input::-webkit-date-and-time-value{min-width:0;text-align:left}
+.block input[type=time]{height:48px;padding-top:0;padding-bottom:0;display:flex;align-items:center;line-height:1.2}
+.block input::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left;line-height:1.2}
+.block .icon{width:48px;height:48px;min-height:48px}
 .res{background:var(--accent-soft);border-color:transparent}
 .res .big{display:flex;justify-content:space-between;align-items:baseline;height:3.4rem}
 .res .big strong{font-size:var(--fs-5);line-height:1.1;font-weight:700;letter-spacing:-.02em}
