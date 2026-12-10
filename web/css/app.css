@@ -42,6 +42,8 @@ h3{font-size:var(--fs-2)}
 button,input,select{font:inherit;font-size:1rem;color:inherit}
 button{cursor:pointer}
 .muted{color:var(--muted)}
+#res dt.anteil,#res dd.anteil{color:var(--muted);font-size:1rem;font-weight:400}
+#res dt.anteil{padding-left:var(--s3)}
 [hidden]{display:none!important}
 .pad{padding:var(--s4)}
 .skip{position:absolute;left:-999px;top:0;background:var(--accent);color:var(--on-accent);padding:10px 14px;z-index:300;border-radius:var(--r-m)}

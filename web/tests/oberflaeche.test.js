@@ -126,6 +126,12 @@ describe('Ansichtsmodelle (Zahlen kommen aus dem Rechenkern)', () => {
     assert.equal(formatDauer(v.bil.sollTick), '5:45');
     assert.equal(formatSaldo(v.bil.saldoTick), '+0:45');
   });
+  test('Tagesvorschau: Verfügungszeit-Anteil des Tagessolls (VZ ÷ Arbeitstage) aus dem Rechenkern', () => {
+    const v = tagVorschau(daten(), '2026-12-07', { art: 'arbeit', bloecke: [{ beginn: '08:00', ende: '13:00' }] });
+    assert.equal(formatDauer(v.vzTick), '0:30');
+    const frei = tagVorschau(daten(), '2026-12-05', { art: 'arbeit', bloecke: [] });
+    assert.equal(frei.vzTick, 0);
+  });
   test('Tagesvorschau: Urlaub schreibt das Tagessoll gut, Freizeitausgleich nicht', () => {
     assert.equal(formatDauer(tagVorschau(daten(), '2026-12-07', { art: 'urlaub', bloecke: [] }).bil.istTick), '5:45');
     assert.equal(formatDauer(tagVorschau(daten(), '2026-12-07', { art: 'freizeitausgleich', bloecke: [] }).bil.istTick), '0:00');

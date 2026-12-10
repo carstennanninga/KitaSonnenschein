@@ -3,7 +3,7 @@
 // formats. There is deliberately no second calculation here.
 import {
   tagesBilanz, istAusEintraegen, wochenSaldo, monatsSaldo, uebertrag, hinweisPlus, resturlaub, vertragAm, dienstplanAm,
-  monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll,
+  monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll, anzahlArbeitstage,
 } from './rechenkern.js';
 import { ABWESENHEIT_ARTEN, ARTEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
 import { wochenstart } from './rechenkern.js';
@@ -42,8 +42,13 @@ export function tagVorschau(daten, datum, form) {
   const einzeln = eintraege.reduce((s, e) => s + istAusEintraegen([e]).bruttoTick, 0);
   const ueberlappt = einzeln > arbeit.bruttoTick;
   const endeVorBeginn = form.bloecke.some((b) => b.beginn && b.ende && b.ende <= b.beginn);
+  // planning-time share of the daily target: same core formula with Grundzeit 0, so the ticks match
+  const vertrag = vertragAm(daten.vertraege, datum);
+  const nTage = anzahlArbeitstage(daten.dienstplan, datum);
+  const vzTick = vertrag && vertrag.vz_min > 0 && nTage > 0 && bil.sollTick > 0 ? tagessoll(0, vertrag.vz_min, nTage) : 0;
   return {
     bil,
+    vzTick,
     bruttoTick: arbeit.bruttoTick,
     pauseTick: bil.pauseAbzugTick,
     festerTag: fix || form.art === 'feiertag',

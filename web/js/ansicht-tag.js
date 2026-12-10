@@ -74,7 +74,8 @@ export function renderTag(el, ctx) {
       <dl>
         <dt>Gearbeitet</dt><dd>${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd>
         <dt>Pause (automatisch)${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd>
-        <dt>Soll${tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Sekunden werden nur bei nicht glatten Werten gezeigt (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
+        <dt>Soll${tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Sekunden werden nur bei nicht glatten Werten gezeigt (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt. Das Tagessoll enthält die Verfügungszeit. Trag sie getrennt ein, wenn du sie machst – dann gleicht sich die Woche aus.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
+        ${v.vzTick ? `<dt class="anteil">davon Verfügungszeit</dt><dd class="anteil">${dauer(v.vzTick)}</dd>` : ''}
         <dt>Plus/Minus</dt><dd class="${klasse(diff)}">${saldo(diff)}</dd>
       </dl>`;
     // fixed-height status line: message > warning > hint
