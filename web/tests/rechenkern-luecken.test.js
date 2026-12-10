@@ -158,3 +158,62 @@ describe('F-34 Resturlaub mit Übertrag', () => {
     assert.equal(neu.genommenTage, alt.genommenTage);
   });
 });
+
+describe('Oberflächenlogik zu F-32/F-33/F-34', async () => {
+  const { parseStichtag, stichtagText, beschreibeAenderung } = await import('../js/logik.js');
+  const { offeneTageInfo, istAusgeschieden, endsaldoPerson, monatsModell, wochenModell, saldoHeute } = await import('../js/modelle.js');
+  const { offenText, offenKurz, offenHinweis } = await import('../js/offene-tage.js');
+  const profil = { startdatum: '2026-12-01', startsaldo_min: 0 };
+
+  test('Stichtag: TT.MM. wird zu MM-TT, Unsinn wird abgelehnt', () => {
+    assert.equal(parseStichtag('31.03.'), '03-31');
+    assert.equal(parseStichtag('1.4'), '04-01');
+    assert.equal(parseStichtag('31.04.'), '');
+    assert.equal(parseStichtag('29.02.'), '');
+    assert.equal(parseStichtag('abc'), '');
+    assert.equal(stichtagText('03-31'), '31.03.');
+  });
+  test('Offene Tage: heute zählt nicht, Zahl und erster Tag kommen aus dem Kern', () => {
+    const i = offeneTageInfo(basis(), profil, '2026-12-09');
+    assert.deepEqual(i.tage, ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-07', '2026-12-08']);
+    assert.equal(i.anzahl, 6);
+    assert.equal(i.erster, '2026-12-01');
+    assert.equal(offeneTageInfo(basis(), { ...profil, austritt: '2026-12-02' }, '2026-12-09').anzahl, 2);
+  });
+  test('Hinweistexte: Einzahl und Mehrzahl, kein Hinweis ohne offene Tage', () => {
+    assert.equal(offenText(1), '1 Tag noch offen');
+    assert.equal(offenText(3), '3 Tage noch offen');
+    assert.equal(offenKurz(1), '1 offener Tag');
+    assert.equal(offenHinweis({ anzahl: 0, erster: null }), '');
+    assert.match(offenHinweis({ anzahl: 2, erster: '2026-12-01' }), /data-offen="2026-12-01"/);
+  });
+  test('Ausgeschieden erst ab dem Tag nach dem Austritt; Endsaldo steht fest', () => {
+    const p = { ...profil, austritt: '2026-12-08', startsaldo_min: 90 };
+    assert.equal(istAusgeschieden(p, '2026-12-08'), false);
+    assert.equal(istAusgeschieden(p, '2026-12-09'), true);
+    assert.equal(istAusgeschieden(profil, '2030-01-01'), false);
+    const d = basis();
+    const end = endsaldoPerson(p, d);
+    assert.equal(end, 90 * MIN - 6 * 324 * MIN); // sechs offene Diensttage, Austritt am 08.12.
+    assert.equal(saldoHeute(p, d, '2027-03-01'), end);
+    assert.equal(endsaldoPerson(profil, d), null);
+  });
+  test('Woche nach dem Austritt: Status ausgeschieden, zählt nicht', () => {
+    const w = wochenModell(basis(), { ...profil, austritt: '2026-12-08' }, '2026-12-09', '2026-12-11');
+    const mi = w.tage.find((t) => t.datum === '2026-12-09');
+    assert.equal(mi.status, 'ausgeschieden');
+    assert.equal(mi.zaehlt, false);
+  });
+  test('Monat: Übertrag aus dem Vorjahr erscheint mit Verfallstag, nur solange er offen ist', () => {
+    const p = { ...profil, startdatum: '2025-01-01' };
+    const m = monatsModell(basis(), p, '2026-02-01', '2026-02-15', 2400, '03-31');
+    assert.deepEqual(m.urlaubUebertrag, { tage: 30, verfallDatum: '2026-03-31' });
+    assert.equal(m.urlaub.rest, 60);
+    assert.equal(monatsModell(basis(), p, '2026-05-01', '2026-05-15', 2400, '03-31').urlaubUebertrag, null);
+    assert.equal(monatsModell(basis(), profil, '2026-12-01', '2026-12-10', 2400).urlaubUebertrag, null); // Startjahr: kein Übertrag
+  });
+  test('Historie: Austritt wird lesbar beschrieben', () => {
+    const h = { tabelle: 'mitarbeitende', aktion: 'UPDATE', alt: { austritt: null }, neu: { austritt: '2026-12-31' } };
+    assert.match(beschreibeAenderung(h).text, /Austritt 31\.12\.2026/);
+  });
+});

@@ -77,6 +77,18 @@ export function parseTage(text) {
   const t = String(text ?? '').trim().replace(',', '.');
   return /^\d{1,3}(\.\d)?$/.test(t) ? Number(t) : NaN;
 }
+
+/** "31.03.", "31.3" -> "03-31" (cut-off day for expiring vacation, F-34) or '' if not a real day (29.02. is not allowed). */
+export function parseStichtag(text) {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.?\s*$/.exec(String(text ?? ''));
+  if (!m) return '';
+  const tagNr = Number(m[1]), monat = Number(m[2]);
+  const letzter = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][monat - 1];
+  if (!letzter || tagNr < 1 || tagNr > letzter) return '';
+  return `${String(monat).padStart(2, '0')}-${String(tagNr).padStart(2, '0')}`;
+}
+/** "03-31" -> "31.03." */
+export const stichtagText = (md) => `${md.slice(3, 5)}.${md.slice(0, 2)}.`;
 export const tageText = (n) => String(n).replace('.', ',');
 /** "Tag" for exactly one day, otherwise "Tage" (also 0 and halves: "0,5 Tage"). */
 export const tageWort = (n) => (Number(n) === 1 ? 'Tag' : 'Tage');
@@ -258,6 +270,7 @@ export function beschreibeAenderung(h) {
       if (alt.startsaldo_min !== neu.startsaldo_min) felder.push(`Startsaldo ${minutenSaldoText(alt.startsaldo_min)} → ${minutenSaldoText(neu.startsaldo_min)}`);
       if (alt.startdatum !== neu.startdatum) felder.push(`Startdatum ${datumDe(alt.startdatum)} → ${datumDe(neu.startdatum)}`);
       if (alt.aktiv !== neu.aktiv) felder.push(neu.aktiv ? 'aktiviert' : 'deaktiviert');
+      if ((alt.austritt ?? null) !== (neu.austritt ?? null)) felder.push(neu.austritt ? `Austritt ${alt.austritt ? `${datumDe(alt.austritt)} → ` : ''}${datumDe(neu.austritt)}` : `Austritt ${datumDe(alt.austritt)} entfernt`);
       if (alt.rolle !== neu.rolle) felder.push(`Rolle ${alt.rolle} → ${neu.rolle}`);
       return { gruppe: 'stamm', text: `Profil geändert${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
