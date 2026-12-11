@@ -109,6 +109,11 @@ export async function zeigeOeffnungPflege(box, ctx, nurLesen) {
       $('#afText', box).focus();
       meldung('#afMsg', 'Bitte ändern und speichern.', '');
     } else if (b.dataset.afdel) {
+      if (b.dataset.sicher !== '1') { // ask first, same two taps as for closing times and absences
+        const z = ausfaelle.find((x) => x.id === b.dataset.afdel);
+        b.dataset.sicher = '1'; b.textContent = 'Löschen?';
+        return meldung('#afMsg', `${z ? zeitraumText(z) : 'Eintrag'} löschen? Zum Bestätigen noch einmal tippen.`, '');
+      }
       b.disabled = true;
       try {
         await ctx.api.loeschen('ausfaelle', b.dataset.afdel);
