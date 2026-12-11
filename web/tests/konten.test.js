@@ -287,3 +287,18 @@ describe('Demo-Modus', () => {
     assert.equal(api.sitzung().mussPasswortAendern, false);
   });
 });
+
+describe('Auth-Fehler auf Deutsch', () => {
+  test('gesperrtes Konto', () => {
+    assert.equal(fehlerText(400, { error_code: 'user_banned', msg: 'User is banned' }), 'Dieses Konto ist gesperrt. Bitte wende dich an die Leitung.');
+    assert.match(fehlerText(400, { msg: 'User is banned' }), /gesperrt/);
+  });
+  test('weitere Codes', () => {
+    assert.match(fehlerText(400, { error_code: 'email_not_confirmed', msg: 'Email not confirmed' }), /nicht bestätigt/);
+    assert.match(fehlerText(429, { error_code: 'over_request_rate_limit', msg: 'Request rate limit reached' }), /Zu viele Versuche/);
+    assert.match(fehlerText(422, { error_code: 'weak_password', msg: 'Password should be at least 6 characters.' }), /zu schwach/);
+    assert.match(fehlerText(422, { error_code: 'same_password' }), /unterscheiden/);
+    assert.match(fehlerText(400, { error_code: 'refresh_token_not_found' }), /abgelaufen/);
+    assert.equal(fehlerText(400, { error_code: 'invalid_credentials', msg: 'Invalid login credentials' }), 'E-Mail oder Passwort stimmt nicht.');
+  });
+});

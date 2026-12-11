@@ -36,9 +36,11 @@ const wurzel = () => $('#inhalt');
  * sub tabs and buttons of the open person without data (TypeError).
  */
 async function neuRendern(ctx) {
+  const y = scrollY; // the "Lade …" placeholder collapses the page; without this the view jumps to the top and the success message is out of sight
   await ctx.neuLaden();
   ctx.alle = null;
   await renderLeitung(wurzel(), ctx);
+  scrollTo({ top: y, left: 0, behavior: 'instant' });
 }
 const initialen = (p) => `${p.vorname?.[0] ?? ''}${p.nachname?.[0] ?? ''}`.toUpperCase();
 /** Switch between list and detail (narrow screens show one of them, wide screens both). */

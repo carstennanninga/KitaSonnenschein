@@ -129,7 +129,8 @@ input::placeholder{color:var(--muted);opacity:.8}
 .status.ok{color:var(--plus);font-weight:600}
 .status.bad{color:var(--minus);font-weight:600}
 .status.warn{color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:0 var(--s3);font-weight:600}
-.msgline{height:1.8em;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.msgline{height:3.1em;line-height:1.5;font-weight:600;overflow:hidden} /* two reserved lines: confirmation texts wrap instead of ending in … */
+@media (max-width:480px){.msgline{height:4.6em}}
 .msgline.ok{color:var(--plus)}.msgline.bad{color:var(--minus)}
 .plus{color:var(--plus)}.minus{color:var(--minus)}.zero{color:var(--text)}
 
@@ -242,7 +243,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .sheet .mute{color:#555}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
-@media (max-width:480px){.sheet{padding:12px}.sheet th,.sheet td{padding:4px}}
+@media (max-width:480px){#printOverlay{padding:var(--s2)}.sheet{padding:8px;font-size:13px}.sheet th,.sheet td{padding:3px}.sheet td:first-child{white-space:nowrap}.sheet .bar .btn{padding:0 var(--s3)}}
 /* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -277,6 +278,8 @@ button.wkbtn:active{background:var(--surface-2)}
 
 .sub-h{margin:var(--s4) 0 var(--s2);font-size:1rem}
 .hol li span.act{display:flex;gap:var(--s2);flex:none}
+.hol li{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)} /* the 'Löschen?' confirmation may wrap below the text instead of overflowing */
+.hol li span.act .icon.wide,.hol li span.act .icon[data-sicher]{padding:0 var(--s3);white-space:nowrap}
 .hol.vorschlag{height:16em}
 .chk{display:flex;align-items:center;gap:var(--s3);min-height:48px;width:100%}
 .chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--accent)}
