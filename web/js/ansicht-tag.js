@@ -1,11 +1,11 @@
 // Screen "Tag": enter or change the times of one day (own data only).
 import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
 import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
-import { tagVorschau, tagAusgangszustand, offeneTageInfo } from './modelle.js';
+import { tagVorschau, tagAusgangszustand, offeneTageInfo, mitAustritt } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
 import { speichereTag } from './daten.js';
 import { zeichneZeitraum } from './abwesenheit-zeitraum.js';
-import { wochentagIso } from './rechenkern.js';
+import { wochentagIso, nachAustritt } from './rechenkern.js';
 
 const TAGNAMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 
@@ -13,11 +13,14 @@ export function renderTag(el, ctx) {
   const { state, profil } = ctx;
   let D = null; // { datum, art, bloecke, gespeichert, plan, msg, msgArt, busy }
   const istFeiertag = (d) => ctx.daten.feiertage.some((f) => f.datum === d);
+  // F-32: the exit date lives on the profile; the core only knows it through the data it is handed
+  const kern = () => mitAustritt(ctx.daten, profil);
+  const ausgeschieden = (d) => nachAustritt(d, kern());
 
   function lade(datum, msg = '', msgArt = '') {
     state.tagDatum = datum;
     const a = tagAusgangszustand(ctx.daten, datum);
-    const plan = planBloecke(ctx.daten.dienstplan, datum);
+    const plan = ausgeschieden(datum) ? [] : planBloecke(ctx.daten.dienstplan, datum); // no pre-fill after the exit
     D = { datum, art: a.art, gespeichert: a.gespeichert, plan, msg, msgArt, busy: false, bloecke: a.bloecke.length ? a.bloecke : a.gespeichert ? [] : plan.map((b) => ({ ...b })) };
     zeichne();
   }
@@ -53,12 +56,13 @@ export function renderTag(el, ctx) {
       neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `✓ ${text}`, 'ok'); }, // redraw the whole day: its type may have changed
     });
     $('#art', el).value = D.art;
-    $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}`;
+    $('#art', el).disabled = ausgeschieden(D.datum);
+    $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}${ausgeschieden(D.datum) ? ' · ausgeschieden' : ''}`;
     zeichneBloecke();
     zeichneErgebnis();
   }
 
-  const fest = () => ABWESENHEIT_ARTEN.has(D.art) || D.art === 'feiertag';
+  const fest = () => ABWESENHEIT_ARTEN.has(D.art) || D.art === 'feiertag' || ausgeschieden(D.datum);
 
   function zeichneBloecke() {
     const dis = fest() || D.busy ? ' disabled' : '';
@@ -74,7 +78,7 @@ export function renderTag(el, ctx) {
   }
 
   function zeichneErgebnis() {
-    const v = tagVorschau(ctx.daten, D.datum, D);
+    const v = tagVorschau(kern(), D.datum, D);
     const { bil } = v;
     const diff = bil.saldoTick;
     $('#res', el).innerHTML = `
@@ -89,13 +93,14 @@ export function renderTag(el, ctx) {
     // fixed-height status line: message > warning > hint
     const st = $('#status', el);
     if (D.msg) status(st, D.msg, D.msgArt || 'ok');
+    else if (ausgeschieden(D.datum)) status(st, `Ausgeschieden seit dem ${datumDe(profil.austritt)}: kein Soll, keine Vorbelegung.`);
     else if (v.warnung) status(st, `⚠ ${v.warnung}`, 'warn');
     else if (!D.gespeichert && D.plan.length && D.art === 'arbeit') status(st, 'Aus dem Dienstplan vorausgefüllt. Bestätigen oder ändern.');
     else if (!D.gespeichert && !bil.sollTick) status(st, 'Dienstfrei laut Dienstplan.');
     else status(st, '');
     const gleichPlan = D.plan.length === D.bloecke.length && D.plan.every((b, i) => b.beginn === D.bloecke[i].beginn && b.ende === D.bloecke[i].ende);
     $('#bestaetigen', el).disabled = D.busy || D.gespeichert || !D.plan.length || D.art !== 'arbeit' || !gleichPlan;
-    $('#speichern', el).disabled = D.busy;
+    $('#speichern', el).disabled = D.busy || ausgeschieden(D.datum);
   }
 
   async function sichern(text) {
