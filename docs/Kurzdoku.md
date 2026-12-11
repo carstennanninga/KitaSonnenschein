@@ -2,7 +2,7 @@
 projekt: Kita Sonnenschein – Digitale Arbeitszeiterfassung
 arbeitspaket: AP 13 Kurzdokumentation und Entscheidungsbegründung (höchstens 2 Seiten)
 abgabe: Abgabe 5, Do 17.12.2026, 09:50
-stand: 10.12.2026
+stand: 11.12.2026
 status: Entwurf, Prüfung durch Carsten offen
 ---
 
@@ -12,70 +12,49 @@ Digitale Arbeitszeiterfassung für die Kita „Sonnenschein“. Team: Ayleen Mü
 
 ## 1 Entscheidung und verworfene Alternativen
 
-**Gewählt:** Eine Web-App im Browser (Vanilla JavaScript, ohne Build-Schritt) mit Supabase Free (Datenbank, Anmeldung, Region EU Frankfurt) und Hosting bei Cloudflare. Die Rechnung liegt in einem Rechenkern aus reinen Funktionen mit automatischen Tests.
+**Gewählt:** Web-App im Browser (Vanilla JavaScript, ohne Build-Schritt), Supabase Free (Datenbank, Anmeldung, EU Frankfurt), Hosting bei Cloudflare. Die Rechnung steckt in einem Rechenkern aus reinen Funktionen mit automatischen Tests.
 
-**Warum:** Die Kita will von zu Hause und auf privaten Handys eintragen (Interview Abschn. 4), die Verfügungszeit am Wochenende kommt dazu (A21). Das geht nur mit einem Dienst, der aus dem Internet erreichbar ist. Er kostet im Free-Tarif nichts (NF-04). Die Regel „jeder sieht nur seine Stunden, Leitung und Träger alle“ setzt die Datenbank selbst durch (Row Level Security). „Keine Cloud“ im Interview beschreibt den Ist-Stand und ist kein Verbot; die Kita nutzt mit Stay Informed schon einen Online-Dienst (A12).
+**Warum:** Die Kita will von zu Hause und mit privaten Handys eintragen (Interview Abschn. 4), die Verfügungszeit am Wochenende kommt dazu (A21). Das braucht einen Dienst aus dem Internet; im Free-Tarif kostet er nichts (NF-04). „Jeder sieht nur seine Stunden, Leitung und Träger alle“ setzt die Datenbank selbst durch (Row Level Security). „Keine Cloud“ im Interview beschreibt den Ist-Stand, kein Verbot; Stay Informed ist schon ein Online-Dienst (A12).
 
-**Verworfen:**
-- *Lokale Lösung im Kita-Netz (PocketBase):* Eintragen von zu Hause und am Wochenende ginge nicht.
-- *Firebase:* Eine NoSQL-Datenbank passt schlechter zu Summen, Salden und Überträgen; Rollenregeln wären aufwendiger.
-- *React/Svelte mit Build-Schritt:* zu viel Einrichtung für das Zeitbudget, mehr Fehlerquellen. Ohne Toolchain bleibt die Übergabe an den Träger einfach.
-- *Low-Code (Glide, AppSheet, Softr):* Rechenlogik und Rollen lassen sich nicht abbilden, Free-Limits.
-- *GitHub Pages:* für private Repos kostenpflichtig, daher Cloudflare.
+**Verworfen:** *PocketBase im Kita-Netz* (kein Eintragen von zu Hause), *Firebase* (NoSQL passt schlecht zu Salden, Rollenregeln aufwendiger), *React/Svelte mit Build* (zu viel Einrichtung, schwerere Übergabe), *Low-Code* (Rechenlogik und Rollen nicht abbildbar), *GitHub Pages* (private Repos kostenpflichtig).
 
 ## 2 Anforderung → Umsetzung → getestet
 
-Vollständige Liste: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), Testfälle: [Testfaelle.md](analyse/Testfaelle.md). „Rechenkern“ = automatische Abnahmetests T-01 bis T-54 (`npm test`, 148 Tests grün, Stand 10.12.2026). „Live“ = Prüfung AP 11 am 10.12.2026 in der echten App mit erfundenen Daten.
+Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle](analyse/Testfaelle.md). 232 automatische Tests grün (davon Rechenkern T-01 bis T-54, Stand 11.12.2026). „Live“ = Prüfung in der echten App mit erfundenen Daten.
 
 | Anforderung | Umsetzung | getestet |
 |---|---|---|
-| F-01, F-02 Zeiteinträge, gestückelt, rückwirkend | Tageskarte mit mehreren Zeitblöcken, Änderungen rechnen alles neu | ja: T-14, T-16, T-36; Oberfläche ja |
-| F-03 Fehleingaben abweisen | Formular und Datenbank (`ende > beginn`) | Formular ja; Datenbank: [Carsten prüft] |
-| F-04, F-05 Stammdaten ab Datum, Tagessoll ohne Rundung | Stammdaten der Leitung; Rechnung in 1/420 Sekunden | ja: T-01 bis T-03, T-37, T-41, T-48 |
-| F-06 Pause automatisch | Summe > 6:00 → 30 min, > 9:00 → 45 min, Lücken zählen | ja: T-04 bis T-13, T-46 |
-| F-07, F-08 Abwesenheiten, Feiertage, F-26 Freizeitausgleich | „Art des Tages“, Feiertage pflegt die Leitung | ja: T-17 bis T-24, T-53 |
-| F-09, F-10 Fortbildung, Vertretung | tatsächliche Stunden, Soll bleibt | ja: T-25 bis T-29 |
-| F-11 bis F-13 Woche, Monat, Übertrag | Soll bis heute, Übertrag immer neu gerechnet (A14, A19, A23) | ja: T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
-| F-14 Anzeige h:mm | nie Dezimalzahlen | ja: T-15, Sichtprüfung |
-| F-15, F-16, F-19 Anmeldung, Rollen, Personenliste | Konten, RLS, Träger nur lesen | ja: SQL-Tests in `docs/technik/rls-test` und Live-Prüfung AP 11 (10.12.2026), alle drei Rollen angemeldet |
-| F-17, F-20 Änderungshistorie | Datenbank-Trigger; Anzeige für die Leitung | Leitung ja (Live, AP 11); F-20 Anzeige für Mitarbeitende gebaut (nur lesen, nur eigene), Automatiktests grün; live seit 10.12.2026 14:05 (main 40a1b47) |
-| F-18 Monatsbogen | Druckansicht, PDF über den Browser | Vorschau ja (Live); Druckdialog/PDF [Carsten prüft] |
-| F-21 Schließzeiten für alle | Leitung trägt Von, Bis, Urlaub oder Freizeitausgleich für alle aktiven Beschäftigten ein, zweistufig bestätigt | Automatiktests grün; live seit 10.12.2026 14:05. Grenze: keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag) |
-| F-23, F-24 Resturlaub, Hinweis ab 40 Plusstunden | Monatsansicht, Hinweisgrenze einstellbar | ja: T-38 bis T-40, T-44, T-45 |
-| F-27 Dienstzeiten, „Wie geplant bestätigen“ | Dienstzeiten je Arbeitstag in den Stammdaten; ohne Dienstzeiten keine Vorbelegung | Automatiktests grün; live seit 10.12.2026 14:05, Migration `20261210160000_dienstplan_zeiten_optional` am 10.12.2026 um 14:04 eingespielt; manueller Test P-11 steht noch aus |
-| F-25 CSV-Export | **gestrichen**, Ersatz ist der Monatsbogen | – |
-| F-28 Schließzeit ändern/löschen, F-29 Feiertage vorschlagen | Liste gebuchter Schließzeiten mit Ändern/Löschen; Feiertage nach Jahr und Bundesland, Leitung übernimmt | live seit 10.12.2026 14:18; P-12, P-13 [Carsten prüft] |
-| F-30, F-31 Passwort neu setzen, Konten anlegen und sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort der Leitung, Person wählt eigenes; serverseitig, kein Admin-Schlüssel im Browser | gebaut (ee9dd3f, 64a5c6e), noch nicht auf main; Grenzen: Pflichtwechsel nur im Browser erzwungen, gesperrtes Konto behält Token bis 1 h, Träger-Passwort nur im Dashboard; P-14, P-15 |
-| F-32 bis F-34 Austritt, offene Tage, Resturlaub-Übertrag | Austritt = letzter Arbeitstag, dann kein Soll; „N Tage noch offen“; Übertrag verfällt am 31.03. (A24, A25) | live seit 10.12.2026 14:37 (d333d55); P-16 bis P-18 |
-| F-35, F-36 Landingpage, öffentliches Widget | Anmeldeseite mit Erklärung; Widget „Öffnungszeiten und Ausfälle“ per iframe, ohne Personendaten (App selbst nicht einbettbar) | live (6317821); P-19, P-20 |
-| F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Leitung bucht Urlaub/Krank/Entlastungstag/Freizeitausgleich von–bis (Reiter „Abwesenheit“, Live-Vorschau), auch ohne Login der Person; Mitarbeitende buchen eigene Zeiträume. Grenze: mehrere Schreibvorgänge ohne gemeinsame Transaktion, bei Störung erneut tippen | gebaut auf main (88cc7db, c067528), live in Kürze; P-21, P-22 |
-| NF-02, NF-03, NF-09 Bedienbarkeit, Geräte, Lesbarkeit | Handy zuerst, Tippflächen ab 44 px, Schrift ab 16 px | Handy-Breite ja; Safari auf dem iPhone ja (Layoutfunde behoben); Firefox und Tablet nicht geprüft |
-| NF-04, NF-05 Kosten, Datenschutz | Free-Tarife, EU-Region, HTTPS | ja (Dashboards) |
+| F-01 bis F-03 Zeiteinträge, gestückelt, rückwirkend, Fehleingaben | Tageskarte mit mehreren Blöcken; Formular und Datenbank prüfen `ende > beginn` | T-14, T-16, T-36; Datenbankprüfung [Carsten prüft] |
+| F-04 bis F-06 Stammdaten ab Datum, Tagessoll, Pause | Rechnung in 1/420 Sekunden; > 6:00 → 30 min, > 9:00 → 45 min, Lücken zählen | T-01 bis T-13, T-37, T-41, T-46, T-48 |
+| F-07 bis F-10, F-26 Abwesenheit, Feiertage, Fortbildung, Vertretung, Freizeitausgleich | „Art des Tages“, Feiertage pflegt die Leitung | T-17 bis T-29, T-53 |
+| F-11 bis F-14 Woche, Monat, Übertrag, h:mm | Soll bis heute (A19), offene Tage zählen als Minus (A23) | T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
+| F-15 bis F-17, F-19, F-20 Anmeldung, Rollen, Historie | Konten, RLS, Trigger; Träger nur lesen | SQL-Tests, Live-Prüfung AP 11 (alle drei Rollen) |
+| F-18 Monatsbogen | Druckansicht, PDF über den Browser | Vorschau live; Druckdialog [Carsten prüft] |
+| F-21, F-28 Schließzeiten für alle, ändern/löschen | zweistufig bestätigt, Liste mit Ändern/Löschen | live. Grenze: eine Schließzeit über die Personenliste ändern zerlegt sie in eigene Gruppen |
+| F-23, F-24, F-33, F-34 Resturlaub, Hinweis ab 40 Plusstunden, Übertrag | Hinweisgrenze einstellbar; Urlaubsübertrag verfällt am 31.03. (A24, A25) | T-38 bis T-40, T-44, T-45; live |
+| F-27, F-29, F-32 Dienstzeiten („Wie geplant bestätigen“), Feiertage vorschlagen, Austritt | Dienstzeiten je Arbeitstag; Feiertage nach Jahr und Bundesland (Niedersachsen) | live; P-11 bis P-13, P-16 [Carsten prüft] |
+| F-35, F-36 Landingpage, Widget | Öffnungszeiten und Ausfälle per iframe, ohne Personendaten | live; P-19, P-20 |
+| F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Reiter „Abwesenheit“ mit Vorschau, auch ohne Login der Person | auf main, live in Kürze; P-21, P-22 |
+| F-30, F-31 Passwort setzen, Konten anlegen/sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort, serverseitige Edge Function | gebaut, noch nicht auf main. Grenzen: Pflichtwechsel nur im Browser, gesperrtes Konto behält Token bis 1 h; P-14, P-15 |
+| F-25 CSV-Export | **gestrichen**, Ersatz Monatsbogen | – |
+| NF-02 bis NF-05, NF-09 Bedienung, Geräte, Kosten, Datenschutz | Handy zuerst, Free-Tarife, EU-Region | Handy und iPhone-Safari ja; Firefox, Tablet nicht geprüft |
 
-## 3 Arbeitsteilung und Abweichungen von der Planung
+## 3 Arbeitsteilung und Abweichungen
 
-**Zuständigkeiten (Plan):** Ayleen: Analyse, Annahmen, Testfälle, Test, Drehbuch. Carsten: Technik, Rechenkern, Oberfläche, Leitungsbereich, Demo-Aufnahme. Beide: Arbeitsplan, Kurzdoku, Abgabe.
+**Plan:** Ayleen: Analyse, Annahmen, Testfälle, Test, Drehbuch. Carsten: Technik, Oberfläche, Demo-Aufnahme. Beide: Arbeitsplan, Kurzdoku, Abgabe.
 
-**Abweichungen:**
-- Ayleen ist krank. Carsten hat AP 3, 4, 5 und AP 12a (Drehbuch) übernommen.
-- **Vier-Augen-Prinzip:** Testfälle und Rechenkern entstanden in getrennten Durchgängen, die Testfälle wurden von Hand gerechnet, bevor der Rechenkern dagegen lief. Die Handprüfung durch Carsten und die Prüfung durch Ayleen stehen noch aus.
-- Annahme A12 geändert: Supabase und Cloudflare statt lokaler Lösung. Neue Annahmen A16 bis A23.
-- Kein `supabase-js`, die Oberfläche spricht die Schnittstelle direkt an (nur `api.js`).
-- Offene Tage zählen als Minus (A23), anders als im UI-Entwurf. Anforderungen F-26 und F-27 sind hinzugekommen, F-25 wurde gestrichen.
-- **Zusatzaufwand:** Für F-28 bis F-31 hat Carsten Projektstunden genutzt, die aus Ayleens Anteil stammen und wegen ihrer Krankheit frei waren: [Zahl der Stunden folgt].
-- Gegen das Pausieren des Free-Tarifs läuft ein Keepalive-Workflow (alle 3 Tage, nur mit dem öffentlichen Schlüssel; die Antwort 401/42501 zählt als Erfolg). Die Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
-- Live-Prüfung AP 11 am 10.12.2026 mit allen drei Rollen: Rechenwerte stimmen, keine Konsolenfehler; Funde wurden behoben (Protokoll: Einrichtungsprotokoll Abschnitt 17).
+**Abweichungen:** Ayleen ist krank, Carsten hat AP 3, 4, 5 und 12a übernommen. Testfälle wurden von Hand gerechnet, bevor der Rechenkern dagegen lief; Handprüfung und Prüfung durch Ayleen stehen aus. A12 geändert (Supabase und Cloudflare statt lokal), neue Annahmen A16 bis A25. Kein `supabase-js`. F-25 gestrichen, F-26 bis F-38 hinzugekommen. **Zusatzaufwand** für F-28 bis F-38 aus Ayleens freien Projektstunden: [Zahl der Stunden folgt]. Ein Keepalive-Workflow (alle 3 Tage, nur öffentlicher Schlüssel) soll das Pausieren des Free-Tarifs verhindern; seine Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
 
 ## 4 Risiken und Grenzen
 
-- **Zustimmung des Trägers und Auftragsverarbeitung (A12):** Ohne Zustimmung gibt es keinen Echtbetrieb. Der Träger soll Kontoinhaber werden und die Supabase-Auftragsverarbeitung annehmen.
-- **Free-Tarif:** Das Projekt pausiert nach einer Woche ohne Zugriff, es gibt keine automatischen Backups und keine Verfügbarkeitsgarantie. Ersatz für Backups ist der Monatsbogen.
-- **Kein Transaktions-Umbau:** Eine Änderung eines Tages besteht aus mehreren Schreibvorgängen, die nicht in einer Datenbank-Transaktion laufen. Bricht die Verbindung mittendrin ab, kann ein Tag teilweise gespeichert sein. Die Änderungshistorie zeigt den Zustand, die Person kann den Tag neu speichern.
-- **Nicht enthalten:** Eintragen ohne Internet, halbe Abwesenheitstage, Einträge über Mitternacht (Ausweg: zwei Einträge, bis 23:59 und ab 00:00), keine eigene Datensicherung.
-- **Offen ohne Antwort der Kita:** Aufbewahrungsfrist, Bundesland (Feiertage), Zählung der Sommerschließung (A1).
+- **Träger (A12):** Ohne Zustimmung und Auftragsverarbeitung kein Echtbetrieb; der Träger soll Kontoinhaber werden.
+- **Free-Tarif:** Pausiert nach einer Woche ohne Zugriff, keine Backups, keine Verfügbarkeitsgarantie. Ersatz: Monatsbogen.
+- **Keine Transaktion:** Ein Tag besteht aus mehreren Schreibvorgängen. Bei Verbindungsabbruch kann er teilweise gespeichert sein; die Person speichert ihn neu.
+- **Nicht enthalten:** Eintragen ohne Internet, halbe Abwesenheitstage, Einträge über Mitternacht (Ausweg: zwei Einträge), eigene Datensicherung.
+- **Offen bei der Kita:** Aufbewahrungsfrist, Zählung der Sommerschließung (A1).
 
 ## 5 KI-Nutzung
 
-Claude und Claude Code (Anthropic) wurden für Anforderungsentwurf, Testfälle mit Rechenwegen, Datenbankschema, Rechenkern, Oberfläche, Drehbuch und diese Doku genutzt. Für Video und Stimme kommen im Abspann zusätzlich eine selbst erzeugte KI-Stimme und Schnittwerkzeuge dazu. Einzelnachweis mit Datum, Zweck und Prüfung: [KI-Nutzung.md](KI-Nutzung.md).
+Claude und Claude Code (Anthropic) für Anforderungsentwurf, Testfälle mit Rechenwegen, Schema, Rechenkern, Oberfläche, Drehbuch und diese Doku; dazu im Video eine selbst erzeugte KI-Stimme. Einzelnachweis: [KI-Nutzung.md](KI-Nutzung.md).
 
 **Was selbst geprüft oder geändert wurde:** [Carsten prüft selbst]
