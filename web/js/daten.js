@@ -1,8 +1,8 @@
 // Data layer: loads the rows the core needs and writes changes. It knows the tables and
 // columns, nothing else does. All access goes through the api object (api.js or demo-api.js).
-import { planeEintraege, planeAbwesenheit } from './logik.js';
+import { planeEintraege, planeAbwesenheit, planeDienstplan, planeSchliesszeit } from './logik.js';
 import { leereDaten } from './modelle.js';
-import { dienstplanAm } from './rechenkern.js';
+import { dienstplanAm, STANDARD_VERFALL } from './rechenkern.js';
 
 export const STANDARD_GRENZE_MIN = 40 * 60;
 
@@ -23,6 +23,12 @@ export async function ladeProfil(api, userId) {
 export async function ladeGrenzeMin(api) {
   const z = await api.liste('einstellungen').catch(() => []); // table may not exist yet
   return z[0]?.hinweisgrenze_min ?? STANDARD_GRENZE_MIN;
+}
+
+/** F-34: cut-off day for expiring carried-over vacation, "MM-TT" (default 03-31). */
+export async function ladeVerfall(api) {
+  const z = await api.liste('einstellungen').catch(() => []); // column may not exist yet
+  return z[0]?.urlaub_verfall_stichtag ?? STANDARD_VERFALL;
 }
 
 /** Rows of one person in the shape of the core ({vertraege, dienstplan, ...}). */
@@ -92,31 +98,73 @@ export async function speichereTag(api, { personId, datum, art, bloecke }, daten
 /**
  * Save Stammdaten (Leitung). Contract values and roster are versioned by "gueltig ab",
  * start balance and start date live on the profile.
- * `werte` = { grundMin, vzMin, urlaub, tage: bool[7], gueltigAb, startsaldoMin, startdatum }.
+ * `werte` = { grundMin, vzMin, urlaub, tage: bool[7], zeiten: [{beginn, ende}] x7, gueltigAb, startsaldoMin, startdatum, austritt }
+ * (austritt = last working day or '' / null for none; undefined leaves it untouched).
  */
 export async function speichereStammdaten(api, personId, werte, daten, profil) {
   await api.upsert('arbeitsvertrag', [{ mitarbeiter_id: personId, gueltig_ab: werte.gueltigAb, grundzeit_min: werte.grundMin, vz_min: werte.vzMin, urlaubstage_jahr: werte.urlaub }], 'mitarbeiter_id,gueltig_ab');
 
-  // Roster: only rewritten when the weekdays changed. New weekdays get the core times of
-  // the first existing duty day (the form has no time fields; times are not part of AP 10).
+  // Roster: rewritten only when weekdays or duty times changed. Rows of the same valid-from date
+  // are replaced, so the form always describes the complete roster from that date on.
   const bisher = dienstplanAm(daten.dienstplan, werte.gueltigAb);
-  const bisherTage = new Set(bisher.map((d) => d.wochentag));
-  const gewollt = werte.tage.map((an, i) => (an ? i + 1 : 0)).filter(Boolean);
-  const gleich = gewollt.length === bisherTage.size && gewollt.every((w) => bisherTage.has(w));
-  if (!gleich) {
-    const vorlage = bisher.length ? bisher.filter((d) => d.wochentag === bisher[0].wochentag) : [{ beginn: '08:00', ende: '12:00' }];
-    const zeilen = gewollt.flatMap((w) => {
-      const eigene = bisher.filter((d) => d.wochentag === w);
-      return (eigene.length ? eigene : vorlage).map((d) => ({ mitarbeiter_id: personId, gueltig_ab: werte.gueltigAb, wochentag: w, beginn: d.beginn, ende: d.ende }));
-    });
-    const gleichesDatum = daten.dienstplan.filter((d) => d.gueltig_ab === werte.gueltigAb);
-    for (const d of gleichesDatum) await api.loeschen('dienstplan', d.id);
-    await api.einfuegen('dienstplan', zeilen);
+  const plan = planeDienstplan(bisher, werte.tage, werte.zeiten ?? []);
+  if (plan.fehler) throw new Error(plan.fehler);
+  if (!plan.gleich) {
+    for (const d of daten.dienstplan.filter((x) => x.gueltig_ab === werte.gueltigAb)) await api.loeschen('dienstplan', d.id);
+    await api.einfuegen('dienstplan', plan.zeilen.map((z) => ({ mitarbeiter_id: personId, gueltig_ab: werte.gueltigAb, ...z })));
   }
   if (profil.startsaldo_min !== werte.startsaldoMin || profil.startdatum !== werte.startdatum) {
     await api.aendern('mitarbeitende', personId, { startsaldo_min: werte.startsaldoMin, startdatum: werte.startdatum });
   }
+  if (werte.austritt !== undefined && (profil.austritt ?? null) !== (werte.austritt || null)) {
+    await api.aendern('mitarbeitende', personId, { austritt: werte.austritt || null }); // F-32
+  }
 }
+
+/**
+ * F-21: the Leitung books a closing period for everybody at once. `personen` = [{ id, name,
+ * abwesenheiten }]. Every person is handled on its own (no transaction); the result lists
+ * the names that failed so the Leitung can run it again (idempotent: booked rows stay).
+ */
+export async function speichereSchliesszeit(api, personen, von, bis, art) {
+  const fehler = [];
+  let geaendert = 0;
+  for (const p of personen) {
+    const plan = planeSchliesszeit(p.abwesenheiten, von, bis, art);
+    if (!plan.einfuegen.length && !plan.aendern.length && !plan.loeschen.length) continue;
+    plan.einfuegen = plan.einfuegen.map((a) => ({ ...a, mitarbeiter_id: p.id }));
+    try { await fuehreAus(api, 'abwesenheiten', plan); geaendert += 1; } catch { fehler.push(p.name); }
+  }
+  return { geaendert, fehler };
+}
+
+/** F-28: delete the rows of one closing period (only those ids, nothing else). Returns the names/ids that failed. */
+export async function loescheSchliesszeit(api, ids) {
+  const fehler = [];
+  for (const id of ids) {
+    try { await api.loeschen('abwesenheiten', id); } catch { fehler.push(id); }
+  }
+  return { geloescht: ids.length - fehler.length, fehler };
+}
+
+export async function speichereVerfall(api, stichtagMD) {
+  await api.aendern('einstellungen', 'true', { urlaub_verfall_stichtag: stichtagMD });
+}
+
+/**
+ * F-37/F-38: book one absence period for one person (self, or by the Leitung). Existing
+ * absences inside the period are replaced/shortened, time entries stay. `ersetzeIds` = rows of
+ * an absence that is being changed: they are removed after the new period is written, so a
+ * failed write never loses the old booking.
+ */
+export async function speichereZeitraum(api, personId, von, bis, art, zeilen, ersetzeIds = []) {
+  const plan = planeSchliesszeit(zeilen.filter((z) => !ersetzeIds.includes(z.id)), von, bis, art, null);
+  plan.einfuegen = plan.einfuegen.map((a) => ({ ...a, mitarbeiter_id: personId }));
+  await fuehreAus(api, 'abwesenheiten', plan);
+  for (const id of ersetzeIds) await api.loeschen('abwesenheiten', id);
+}
+
+export const loescheAbwesenheit = (api, id) => api.loeschen('abwesenheiten', id);
 
 export async function speichereGrenze(api, grenzeMin) {
   await api.aendern('einstellungen', 'true', { hinweisgrenze_min: grenzeMin });

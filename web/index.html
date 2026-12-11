@@ -2,10 +2,21 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d2220" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kita Arbeitszeit">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Kita Sonnenschein – Arbeitszeit</title>
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/widget.css">
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -13,9 +24,10 @@
     <header class="appbar">
       <strong id="titel">Arbeitszeit</strong>
       <span class="who" id="who"></span>
+      <span class="avatar" id="avatar" hidden></span>
       <button class="icon wide" id="logout" hidden>Abmelden</button>
     </header>
-    <main id="inhalt" tabindex="-1"><p class="muted pad">Lade …</p></main>
+    <main id="inhalt" class="narrow" tabindex="-1"><p class="muted pad">Lade …</p></main>
     <nav class="tabbar" id="tabs" aria-label="Bereiche" hidden></nav>
   </div>
   <div id="tipbox" role="tooltip"></div>

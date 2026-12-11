@@ -4,7 +4,7 @@ import { bogenModell } from './modelle.js';
 import { monatsName, datumDe, heuteIso } from './logik.js';
 
 export function oeffneBogen(ctx, subj, datum) {
-  const { zeilen, monat: m } = bogenModell(subj.daten, subj.profil, datum, ctx.heute, ctx.grenzeMin);
+  const { zeilen, monat: m } = bogenModell(subj.daten, subj.profil, datum, ctx.heute, ctx.grenzeMin, ctx.verfall);
   const p = subj.profil;
   const zeile = (z) => `<tr><td>${z.label}</td><td>${esc(z.zeiten)}</td>
     <td class="num">${z.zaehlt && z.bil.pauseAbzugTick ? dauer(z.bil.pauseAbzugTick) : '–'}</td>

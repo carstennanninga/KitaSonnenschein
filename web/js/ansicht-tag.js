@@ -1,8 +1,10 @@
 // Screen "Tag": enter or change the times of one day (own data only).
 import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
 import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
-import { tagVorschau, tagAusgangszustand } from './modelle.js';
+import { tagVorschau, tagAusgangszustand, offeneTageInfo } from './modelle.js';
+import { offenHinweis } from './offene-tage.js';
 import { speichereTag } from './daten.js';
+import { zeichneZeitraum } from './abwesenheit-zeitraum.js';
 import { wochentagIso } from './rechenkern.js';
 
 const TAGNAMEN = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
@@ -23,23 +25,33 @@ export function renderTag(el, ctx) {
   function zeichne() {
     hideTip();
     el.innerHTML = `
-      <div class="navrow">
-        <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
-        <input type="date" id="datum" aria-label="Datum" value="${D.datum}">
-        <button class="icon" id="next" aria-label="Nächster Tag">›</button>
-      </div>
-      <div class="sub" id="sub" aria-live="polite"></div>
+      ${offenHinweis(offeneTageInfo(ctx.daten, ctx.profil, ctx.heute))}
+      <section class="card">
+        <div class="navrow">
+          <button class="icon" id="prev" aria-label="Vorheriger Tag">‹</button>
+          <input type="date" id="datum" aria-label="Datum" value="${D.datum}">
+          <button class="icon" id="next" aria-label="Nächster Tag">›</button>
+        </div>
+        <div class="sub" id="sub" aria-live="polite"></div>
+      </section>
+      <section class="card">
       <div class="fld">
         <label class="lbl" for="art">Art des Tages${tip('Urlaub, Krank, Entlastungstag und Feiertag zählen mit dem Tagessoll. Freizeitausgleich zählt nichts gut und baut Plusstunden ab. Fortbildung zählt mit den tatsächlichen Stunden.', 'Art des Tages')}</label>
         <select id="art" class="full">${Object.entries(ARTEN).map(([k, v]) => `<option value="${k}"${k === 'feiertag' && !istFeiertag(D.datum) ? ' disabled' : ''}>${v}</option>`).join('')}</select>
       </div>
       <div class="blocksArea" id="blocks"></div>
-      <div class="res" id="res" aria-live="polite"></div>
+      </section>
+      <section class="card res" id="res" aria-live="polite"></section>
       <div class="two">
         <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
         <button class="btn" id="speichern">Speichern</button>
       </div>
-      <div class="status" id="status" role="status"></div>`;
+      <div class="status" id="status" role="status"></div>
+      <section class="card" id="zrWurzel" style="margin-top:16px"></section>`;
+    zeichneZeitraum($('#zrWurzel', el), {
+      api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', vonVorgabe: D.datum, holeDaten: () => ctx.daten,
+      neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `✓ ${text}`, 'ok'); }, // redraw the whole day: its type may have changed
+    });
     $('#art', el).value = D.art;
     $('#sub', el).textContent = `${TAGNAMEN[wochentagIso(D.datum) - 1]} · KW ${isoKw(D.datum)}${D.datum === ctx.heute ? ' · heute' : ''}${istFeiertag(D.datum) ? ' · Feiertag' : ''}`;
     zeichneBloecke();
@@ -70,7 +82,8 @@ export function renderTag(el, ctx) {
       <dl>
         <dt>Gearbeitet</dt><dd>${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd>
         <dt>Pause (automatisch)${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd>
-        <dt>Soll${tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Sekunden werden nur bei nicht glatten Werten gezeigt (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
+        <dt>Soll${tip('Tagessoll laut Dienstplan: (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet. Sekunden werden nur bei nicht glatten Werten gezeigt (z. B. 3:55:43 bei sieben Arbeitstagen). Summen bleiben exakt. Das Tagessoll enthält die Verfügungszeit. Trag sie getrennt ein, wenn du sie machst – dann gleicht sich die Woche aus.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
+        ${v.vzTick ? `<dt class="anteil">davon Verfügungszeit</dt><dd class="anteil">${dauer(v.vzTick)}</dd>` : ''}
         <dt>Plus/Minus</dt><dd class="${klasse(diff)}">${saldo(diff)}</dd>
       </dl>`;
     // fixed-height status line: message > warning > hint
@@ -115,7 +128,8 @@ export function renderTag(el, ctx) {
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    if (b.id === 'prev') lade(addTage(D.datum, -1));
+    if (b.dataset.offen) lade(b.dataset.offen); // F-33: jump to the first open day
+    else if (b.id === 'prev') lade(addTage(D.datum, -1));
     else if (b.id === 'next') lade(addTage(D.datum, 1));
     else if (b.id === 'add') { D.bloecke.push({ beginn: D.bloecke.at(-1)?.ende ?? '', ende: '' }); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
     else if (b.dataset.del !== undefined) { D.bloecke.splice(Number(b.dataset.del), 1); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }

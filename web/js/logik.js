@@ -1,7 +1,7 @@
 // Pure helpers of the user interface: dates, input parsing, validation, change planning,
 // history texts. No DOM, no database and NO time arithmetic of the business logic: all
 // target/actual/balance values come from rechenkern.js (see modelle.js).
-import { parseDauer, formatDauer, formatSaldo, TICKS_PRO_SEKUNDE, wochentagIso, wochenstart, dienstplanAm } from './rechenkern.js';
+import { parseDauer, formatDauer, formatSaldo, TICKS_PRO_SEKUNDE, wochentagIso, wochenstart, dienstplanAm, tageZwischen } from './rechenkern.js';
 
 export const TICKS_PRO_MIN = 60 * TICKS_PRO_SEKUNDE;
 export const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -77,7 +77,21 @@ export function parseTage(text) {
   const t = String(text ?? '').trim().replace(',', '.');
   return /^\d{1,3}(\.\d)?$/.test(t) ? Number(t) : NaN;
 }
+
+/** "31.03.", "31.3" -> "03-31" (cut-off day for expiring vacation, F-34) or '' if not a real day (29.02. is not allowed). */
+export function parseStichtag(text) {
+  const m = /^\s*(\d{1,2})\.(\d{1,2})\.?\s*$/.exec(String(text ?? ''));
+  if (!m) return '';
+  const tagNr = Number(m[1]), monat = Number(m[2]);
+  const letzter = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][monat - 1];
+  if (!letzter || tagNr < 1 || tagNr > letzter) return '';
+  return `${String(monat).padStart(2, '0')}-${String(tagNr).padStart(2, '0')}`;
+}
+/** "03-31" -> "31.03." */
+export const stichtagText = (md) => `${md.slice(3, 5)}.${md.slice(0, 2)}.`;
 export const tageText = (n) => String(n).replace('.', ',');
+/** "Tag" for exactly one day, otherwise "Tage" (also 0 and halves: "0,5 Tage"). */
+export const tageWort = (n) => (Number(n) === 1 ? 'Tag' : 'Tage');
 
 // ---------------------------------------------------------------------------
 // Day entry: blocks, validation, change plan
@@ -87,7 +101,7 @@ export const tageText = (n) => String(n).replace('.', ',');
 export function planBloecke(dienstplanZeilen, datum) {
   const wt = wochentagIso(datum);
   return dienstplanAm(dienstplanZeilen, datum)
-    .filter((d) => d.wochentag === wt)
+    .filter((d) => d.wochentag === wt && d.beginn && d.ende) // a duty day without times has no prefill
     .map((d) => ({ beginn: zeitKurz(d.beginn), ende: zeitKurz(d.ende) }))
     .sort((a, b) => a.beginn.localeCompare(b.beginn));
 }
@@ -157,6 +171,80 @@ export function planeAbwesenheit(zeilen, datum, art) {
   return plan;
 }
 
+/**
+ * Plan to book the closing period von..bis (inclusive) as absence `art` for one person (F-21).
+ * Existing absences inside the period are replaced, ones that reach beyond it are shortened or
+ * split, so only the closing days change. A row of the same type that already covers the whole
+ * period is left alone. Returns { einfuegen: [row], aendern: [{id, werte}], loeschen: [id] }.
+ */
+export function planeSchliesszeit(zeilen, von, bis, art, notiz = SCHLIESSZEIT) {
+  const plan = { einfuegen: [], aendern: [], loeschen: [] };
+  if (zeilen.some((z) => z.art === art && z.von <= von && z.bis >= bis)) return plan;
+  for (const z of zeilen.filter((r) => r.von <= bis && r.bis >= von)) {
+    const davor = z.von < von;
+    const danach = z.bis > bis;
+    if (!davor && !danach) plan.loeschen.push(z.id);
+    else if (davor) {
+      plan.aendern.push({ id: z.id, werte: { bis: addTage(von, -1) } });
+      if (danach) plan.einfuegen.push({ von: addTage(bis, 1), bis: z.bis, art: z.art, notiz: z.notiz ?? null });
+    } else plan.aendern.push({ id: z.id, werte: { von: addTage(bis, 1) } });
+  }
+  plan.einfuegen.push({ von, bis, art, notiz });
+  return plan;
+}
+
+/**
+ * F-38: what a booked period means for one person. Counts the calendar days, the duty days
+ * (roster valid on each day, so a changed roster is respected) and the days that are really
+ * credited: public holidays are credited by themselves and never twice, days off duty give
+ * nothing (same rules as the core: A9, F-07). Returns { kalender, diensttage, feiertageAnDienst,
+ * gutschriftTage, ohneDienst, text }. A period longer than 366 days is refused ({ fehler }).
+ */
+export function zeitraumVorschau(von, bis, dienstplan, feiertage, art) {
+  if (!von || !bis || bis < von) return { fehler: 'Bitte einen Zeitraum angeben (Bis nicht vor Von).' };
+  const tage = tageZwischen(von, bis);
+  if (tage.length > 366) return { fehler: 'Der Zeitraum darf höchstens 366 Tage lang sein.' };
+  const frei = new Set((feiertage ?? []).map((f) => (typeof f === 'string' ? f : f.datum)));
+  let diensttage = 0, feiertageAnDienst = 0;
+  for (const t of tage) {
+    if (!dienstplanAm(dienstplan, t).some((d) => d.wochentag === wochentagIso(t))) continue;
+    diensttage += 1;
+    if (frei.has(t)) feiertageAnDienst += 1;
+  }
+  const gutschriftTage = art === 'freizeitausgleich' ? 0 : diensttage - feiertageAnDienst;
+  const w = (n, ein, mehr) => `${n} ${n === 1 ? ein : mehr}`;
+  const NAMEN = { urlaub: ['Urlaubstag', 'Urlaubstage'], krank: ['Krankheitstag', 'Krankheitstage'], entlastungstag: ['Entlastungstag', 'Entlastungstage'], fortbildung: ['Fortbildungstag', 'Fortbildungstage'] };
+  const dienst = w(diensttage, 'Diensttag', 'Diensttage');
+  const text = art === 'freizeitausgleich'
+    ? `${dienst}, ohne Gutschrift (baut Plusstunden ab)`
+    : `${dienst}, ${w(gutschriftTage, ...(NAMEN[art] ?? ['Tag', 'Tage']))}${feiertageAnDienst ? ` (${feiertageAnDienst} ${feiertageAnDienst === 1 ? 'Feiertag zählt' : 'Feiertage zählen'} nicht doppelt)` : ''}`;
+  return { kalender: tage.length, diensttage, feiertageAnDienst, gutschriftTage, ohneDienst: tage.length - diensttage, text };
+}
+
+/** How many existing absence rows a booking of von..bis (type art) would replace or shorten; an identical booking is not counted. */
+export function ueberschneidungen(zeilen, von, bis, art) {
+  return zeilen.filter((z) => z.von <= bis && z.bis >= von && !(z.art === art && z.von <= von && z.bis >= bis)).length;
+}
+
+/** Marker in abwesenheiten.notiz: tells the rows of a closing period apart from personal absences (no extra column needed). */
+export const SCHLIESSZEIT = 'Schließzeit';
+
+/**
+ * Closing periods = marked absences grouped by von/bis/art, over all persons.
+ * Returns [{ von, bis, art, ids: [row ids], personen: count }] newest first.
+ */
+export function gruppiereSchliesszeiten(zeilen) {
+  const m = new Map();
+  for (const z of zeilen.filter((r) => r.notiz === SCHLIESSZEIT)) {
+    const k = `${z.von}|${z.bis}|${z.art}`;
+    if (!m.has(k)) m.set(k, { von: z.von, bis: z.bis, art: z.art, ids: [], personenIds: new Set() });
+    const g = m.get(k);
+    g.ids.push(z.id);
+    g.personenIds.add(z.mitarbeiter_id);
+  }
+  return [...m.values()].map(({ personenIds, ...g }) => ({ ...g, personen: personenIds.size })).sort((a, b) => b.von.localeCompare(a.von));
+}
+
 // ---------------------------------------------------------------------------
 // Change history texts (F-17, F-20)
 // ---------------------------------------------------------------------------
@@ -165,6 +253,30 @@ const AKTION = { INSERT: 'angelegt', UPDATE: 'geändert', DELETE: 'gelöscht' };
 const dauerMin = (m) => minutenText(Number(m));
 
 /** One history row -> { gruppe: 'stamm' | 'eintraege', text } in German. */
+/**
+ * Roster rows wanted by the Stammdaten form.
+ * `bisher`: roster rows valid on the date, `tageAn`: bool[7] (Mon..Sun), `zeiten`: [{beginn, ende}] x7 ('' = none).
+ * One time range per active weekday comes from the form; further rows of the same weekday that
+ * exist already (split duty) are kept. Returns { zeilen: [{wochentag, beginn, ende}], gleich, fehler }.
+ */
+export function planeDienstplan(bisher, tageAn, zeiten) {
+  const hm = (t) => (t ? zeitKurz(t) : null);
+  const zeilen = [];
+  for (let i = 0; i < 7; i++) {
+    if (!tageAn[i]) continue;
+    const b = zeiten[i]?.beginn || '', e = zeiten[i]?.ende || '';
+    if (!!b !== !!e) return { zeilen: [], gleich: false, fehler: `${WOCHENTAGE[i]}: bitte „von“ und „bis“ ausfüllen oder beides leer lassen.` };
+    if (b && e <= b) return { zeilen: [], gleich: false, fehler: `${WOCHENTAGE[i]}: Dienstende muss nach dem Beginn liegen.` };
+    zeilen.push({ wochentag: i + 1, beginn: b || null, ende: e || null });
+    const eigene = bisher.filter((d) => d.wochentag === i + 1);
+    for (const extra of eigene.slice(1)) zeilen.push({ wochentag: i + 1, beginn: hm(extra.beginn), ende: hm(extra.ende) });
+  }
+  const key = (d) => `${d.wochentag}|${hm(d.beginn) ?? ''}|${hm(d.ende) ?? ''}`;
+  const alt = bisher.map(key).sort().join(';');
+  const neu = zeilen.map(key).sort().join(';');
+  return { zeilen, gleich: alt === neu, fehler: '' };
+}
+
 export function beschreibeAenderung(h) {
   const d = h.neu ?? h.alt ?? {};
   const alt = h.alt ?? {};
@@ -179,18 +291,19 @@ export function beschreibeAenderung(h) {
       };
       f('Grundzeit', 'grundzeit_min', dauerMin);
       f('VZ', 'vz_min', dauerMin);
-      f('Urlaub', 'urlaubstage_jahr', (v) => `${tageText(Number(v))} Tage`);
+      f('Urlaub', 'urlaubstage_jahr', (v) => `${tageText(Number(v))} ${tageWort(v)}`);
       if (h.aktion === 'UPDATE' && alt.gueltig_ab !== neu.gueltig_ab) felder.push(`gültig ab ${datumDe(alt.gueltig_ab)} → ${datumDe(neu.gueltig_ab)}`);
       return { gruppe: 'stamm', text: `Vertrag ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
     case 'dienstplan':
-      return { gruppe: 'stamm', text: `Dienstplan ${WOCHENTAGE[d.wochentag - 1]} ${zeitKurz(d.beginn)}–${zeitKurz(d.ende)} ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}` };
+      return { gruppe: 'stamm', text: `Dienstplan ${WOCHENTAGE[d.wochentag - 1]} ${d.beginn && d.ende ? `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}` : 'ohne Dienstzeit'} ${aktion}, gültig ab ${datumDe(d.gueltig_ab)}` };
     case 'mitarbeitende': {
       if (h.aktion !== 'UPDATE') return { gruppe: 'stamm', text: `Profil ${aktion}` };
       const felder = [];
       if (alt.startsaldo_min !== neu.startsaldo_min) felder.push(`Startsaldo ${minutenSaldoText(alt.startsaldo_min)} → ${minutenSaldoText(neu.startsaldo_min)}`);
       if (alt.startdatum !== neu.startdatum) felder.push(`Startdatum ${datumDe(alt.startdatum)} → ${datumDe(neu.startdatum)}`);
       if (alt.aktiv !== neu.aktiv) felder.push(neu.aktiv ? 'aktiviert' : 'deaktiviert');
+      if ((alt.austritt ?? null) !== (neu.austritt ?? null)) felder.push(neu.austritt ? `Austritt ${alt.austritt ? `${datumDe(alt.austritt)} → ` : ''}${datumDe(neu.austritt)}` : `Austritt ${datumDe(alt.austritt)} entfernt`);
       if (alt.rolle !== neu.rolle) felder.push(`Rolle ${alt.rolle} → ${neu.rolle}`);
       return { gruppe: 'stamm', text: `Profil geändert${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
