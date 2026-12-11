@@ -1,6 +1,6 @@
 // In-memory fake of Supabase Auth admin + PostgREST (with RLS rules of the migrations) for testing scripts/demo-daten-anlegen.mjs without a network.
 import { randomUUID } from 'node:crypto';
-const db = { mitarbeitende: [], arbeitsvertrag: [], dienstplan: [], zeiteintraege: [], abwesenheiten: [], feiertage: [], einstellungen: [{ id: true, hinweisgrenze_min: 1800 }] };
+const db = { mitarbeitende: [], arbeitsvertrag: [], dienstplan: [], zeiteintraege: [], abwesenheiten: [], feiertage: [], oeffnungszeiten: [], ausfaelle: [], einstellungen: [{ id: true, hinweisgrenze_min: 1800 }] };
 const users = [];
 const mk = (email, rolle, vorname) => { const id = randomUUID(); users.push({ id, email, pw: 'pw-' + rolle }); db.mitarbeitende.push({ id, vorname, nachname: 'Test', rolle, aktiv: true, startdatum: '2026-11-30', startsaldo_min: 0 }); return id; };
 const L = mk('l@x.test', 'leitung', 'Test'), M = mk('m@x.test', 'mitarbeitende', 'Test'); mk('t@x.test', 'traeger', 'Test');
@@ -21,7 +21,7 @@ globalThis.fetch = async (u, o = {}) => {
   const rolle = db.mitarbeitende.find((x) => x.id === uid)?.rolle;
   const f = [...url.searchParams].filter(([k]) => !['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)).map(([k, v]) => [k, v.replace(/^eq\./, '')]);
   const match = (r) => f.every(([k, v]) => String(r[k]) === v);
-  const darfSchreiben = (r) => rolle === 'leitung' && ['mitarbeitende', 'arbeitsvertrag', 'dienstplan', 'einstellungen'].includes(t) || (['zeiteintraege', 'abwesenheiten'].includes(t) && r.mitarbeiter_id === uid);
+  const darfSchreiben = (r) => rolle === 'leitung' && ['mitarbeitende', 'arbeitsvertrag', 'dienstplan', 'einstellungen', 'oeffnungszeiten', 'ausfaelle'].includes(t) || (['zeiteintraege', 'abwesenheiten'].includes(t) && r.mitarbeiter_id === uid);
   if (!uid) return json(401, { message: 'JWT' });
   if (o.method === 'GET' || !o.method) return json(200, tab.filter(match).slice(Number(url.searchParams.get('offset')), Number(url.searchParams.get('offset')) + 1000));
   if (o.method === 'POST') {

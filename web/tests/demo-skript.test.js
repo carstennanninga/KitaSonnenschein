@@ -12,6 +12,9 @@ test('Demo-Skript gegen Nachbau von Supabase: erster Lauf schreibt, zweiter meld
   const [erster, zweiter] = r.stdout.split('=====ZWEITER LAUF');
   assert.match(erster, /Aktion\(en\) ausgeführt/);
   assert.match(erster, /Svenja Roth: Woche Soll 27:00 \/ Ist 25:18 \/ −1:42, Übertrag \+10:48/);
+  assert.match(erster, /Öffnungszeiten setzen: Mo 07:00–16:30/);
+  assert.match(erster, /Ausfall anlegen: 2026-12-14 \(geschlossen\)/);
+  assert.match(erster, /Lena Ott: Woche Soll [\d:]+ \/ Ist 5:00 \/ −11:12, Übertrag −11:12/);
   assert.match(zweiter, /Gesamt: 0 anlegen\/ändern, 0 löschen\./);
   assert.match(zweiter, /Nichts zu tun/);
   assert.doesNotMatch(r.stdout, /pw-|@x\.test|fake/); // no secrets or addresses in the output

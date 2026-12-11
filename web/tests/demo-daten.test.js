@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { PERSONEN, ERWARTET, gegenprobe, kerndaten } from '../../scripts/demo-daten.mjs';
+import { PERSONEN, ERWARTET, gegenprobe, kerndaten, LENA_VORHER, OEFFNUNGSZEITEN, AUSFAELLE } from '../../scripts/demo-daten.mjs';
 import { tagesBilanz, formatDauer } from '../js/rechenkern.js';
 
 describe('Demo-Daten fürs Video: Gegenprobe mit dem Rechenkern', () => {
@@ -22,5 +22,20 @@ describe('Demo-Daten fürs Video: Gegenprobe mit dem Rechenkern', () => {
     const d = kerndaten(PERSONEN.find((p) => p.schluessel === 'svenja'), false);
     assert.equal(formatDauer(tagesBilanz('2026-12-07', d).istTick), '8:00');
     assert.equal(formatDauer(tagesBilanz('2026-12-08', d).istTick), '6:30');
+  });
+  test('Lena (Szene 10): vor der Krankbuchung -11:12 und 2 offene Tage, danach -0:24', () => {
+    const lena = PERSONEN.find((p) => p.schluessel === 'lena');
+    assert.equal(gegenprobe(lena, false).uebertrag, LENA_VORHER.uebertrag);
+    const d = kerndaten(lena, false);
+    assert.equal(d.zeiteintraege.length, 1);
+    assert.equal(d.abwesenheiten.length, 0);
+    assert.equal(formatDauer(tagesBilanz('2026-12-09', d).istTick), '5:00');
+    assert.equal(gegenprobe(lena, true).uebertrag, '−0:24');
+  });
+  test('Widget: Mo–Fr 07:00–16:30, Sa/So zu, ein Ausfall am Mo 14.12.', () => {
+    assert.equal(OEFFNUNGSZEITEN.length, 7);
+    assert.ok(OEFFNUNGSZEITEN.slice(0, 5).every((z) => z.von === '07:00' && z.bis === '16:30' && !z.geschlossen));
+    assert.ok(OEFFNUNGSZEITEN.slice(5).every((z) => z.geschlossen && z.von === null));
+    assert.equal(AUSFAELLE[0].von, '2026-12-14');
   });
 });

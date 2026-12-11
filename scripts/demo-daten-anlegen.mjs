@@ -20,7 +20,7 @@
 import { randomBytes } from 'node:crypto';
 import { erzeugeApi } from '../web/js/api.js';
 import { SUPABASE_URL as CONFIG_URL, SUPABASE_ANON_KEY } from '../web/js/config.js';
-import { PERSONEN, HINWEISGRENZE_MIN, WOCHE_VON, WOCHE_BIS, STICHTAG, gegenprobe, ERWARTET } from './demo-daten.mjs';
+import { PERSONEN, HINWEISGRENZE_MIN, WOCHE_VON, WOCHE_BIS, STICHTAG, gegenprobe, ERWARTET, LENA_VORHER, OEFFNUNGSZEITEN, AUSFAELLE } from './demo-daten.mjs';
 
 const ausfuehren = process.argv.includes('--ausfuehren');
 const url = process.env.SUPABASE_URL ?? CONFIG_URL;
@@ -73,6 +73,8 @@ const alle = {
   abwesenheiten: await leitung.liste('abwesenheiten'),
   feiertage: await leitung.liste('feiertage'),
   einstellungen: await leitung.liste('einstellungen').catch(() => []),
+  oeffnungszeiten: await leitung.liste('oeffnungszeiten').catch(() => null), // null = table missing (migration not applied)
+  ausfaelle: await leitung.liste('ausfaelle').catch(() => null),
 };
 
 // --- Plan: list of actions {gruppe, text, loeschen, run(apis)} ------------------------------
@@ -138,6 +140,21 @@ for (const p of PERSONEN) {
 // notice limit
 const grenze = alle.einstellungen[0]?.hinweisgrenze_min;
 if (grenze !== HINWEISGRENZE_MIN) add(null, 'einstellung', `Hinweisgrenze setzen: ${grenze ?? '(Tabelle fehlt?)'} → ${HINWEISGRENZE_MIN} min`, async () => leitung.aendern('einstellungen', 'true', { hinweisgrenze_min: HINWEISGRENZE_MIN }));
+// public widget content: opening hours are set per weekday, closures from the demo list are added,
+// other closures are left alone (the dry run only warns about them)
+if (alle.oeffnungszeiten === null || alle.ausfaelle === null) {
+  warnungen.push('Tabellen oeffnungszeiten/ausfaelle nicht lesbar (Migration 20261210173000 eingespielt?). Das Widget wird nicht befüllt.');
+} else {
+  const oz = (z) => `${z.geschlossen ? 'zu' : `${hm(z.von)}–${hm(z.bis)}`}`;
+  const WT = ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const abweichend = OEFFNUNGSZEITEN.filter((s) => { const i = alle.oeffnungszeiten.find((z) => z.wochentag === s.wochentag); return !i || oz(i) !== oz(s); });
+  if (abweichend.length) add(null, 'widget', `Öffnungszeiten setzen: ${abweichend.map((s) => `${WT[s.wochentag]} ${oz(s)}`).join(', ')}`, async () => leitung.upsert('oeffnungszeiten', abweichend, 'wochentag'));
+  for (const s of AUSFAELLE) {
+    if (!alle.ausfaelle.some((x) => x.von === s.von && x.bis === s.bis && x.art === s.art && x.text === s.text)) add(null, 'widget', `Ausfall anlegen: ${s.von}${s.bis !== s.von ? `–${s.bis}` : ''} (${s.art}) „${s.text}“`, async () => leitung.einfuegen('ausfaelle', [s]));
+  }
+  const fremdeAusfaelle = alle.ausfaelle.filter((x) => !AUSFAELLE.some((s) => x.von === s.von && x.bis === s.bis && x.art === s.art && x.text === s.text));
+  if (fremdeAusfaelle.length) warnungen.push(`${fremdeAusfaelle.length} weitere(r) Ausfall/Ausfälle im Widget vorhanden, werden nicht angefasst.`);
+}
 // notes: not touched, but relevant for the numbers
 const fremdProfile = alle.profile.filter((x) => !PERSONEN.some((p) => p.id === x.id));
 if (fremdProfile.length) warnungen.push(`${fremdProfile.length} weitere Profile in der Datenbank werden nicht angefasst (erscheinen in der Leitungsliste).`);
@@ -186,7 +203,7 @@ if (!ausfuehren) {
     sitzungen.set(p.id, api);
     return api;
   };
-  const reihenfolge = ['profil', 'vertrag', 'dienstplan', 'einstellung', 'eintrag', 'abwesenheit'];
+  const reihenfolge = ['profil', 'vertrag', 'dienstplan', 'einstellung', 'widget', 'eintrag', 'abwesenheit'];
   let nr = 0;
   for (const art of reihenfolge) {
     for (const a of aktionen.filter((x) => x.art === art)) {
@@ -209,7 +226,7 @@ if (!ausfuehren) {
     const pr = neu.profile.find((x) => x.id === p.id);
     const w = wochenSaldo(STICHTAG, daten, { ab: pr.startdatum, bis: STICHTAG });
     const u = uebertrag(STICHTAG, { startsaldoMin: pr.startsaldo_min, startdatum: pr.startdatum }, daten);
-    console.log(`  ${nameVon(p)}: Woche Soll ${formatDauer(w.sollTick)} / Ist ${formatDauer(w.istTick)} / ${formatSaldo(w.saldoTick)}, Übertrag ${formatSaldo(u)}, Resturlaub ${resturlaub(2026, Number(p.urlaub), daten).resturlaubTage}${hinweisPlus(u, HINWEISGRENZE_MIN) ? ', Hinweis' : ''}${p.live ? '  (Fr/Sa noch leer, Live-Tage fehlen)' : ''}`);
+    console.log(`  ${nameVon(p)}: Woche Soll ${formatDauer(w.sollTick)} / Ist ${formatDauer(w.istTick)} / ${formatSaldo(w.saldoTick)}, Übertrag ${formatSaldo(u)}, Resturlaub ${resturlaub(2026, Number(p.urlaub), daten).resturlaubTage}${hinweisPlus(u, HINWEISGRENZE_MIN) ? ', Hinweis' : ''}${p.live ? `  (${p.live.eintraege ? 'Fr/Sa noch leer, Live-Tage fehlen' : 'Krankbuchung fehlt noch, Live-Aufnahme'})` : ''}`);
   }
 }
 
@@ -221,3 +238,5 @@ for (const p of PERSONEN.filter((p) => ERWARTET[p.schluessel])) {
   const ok = Object.entries(e).every(([k, v]) => g[k] === v);
   console.log(`  ${nameVon(p)}: Woche ${g.soll} / ${g.ist} / ${g.saldo}, Übertrag ${g.uebertrag}, Resturlaub ${g.resturlaub}${g.hinweis ? ', Hinweis' : ''} → ${ok ? 'stimmt' : 'ABWEICHUNG'}`);
 }
+console.log(`  Lena Ott vor der Krankbuchung (Szene 10): Übertrag ${gegenprobe(PERSONEN.find((p) => p.schluessel === 'lena'), false).uebertrag} (erwartet ${LENA_VORHER.uebertrag}), ${LENA_VORHER.offeneTage} Tage offen.`);
+console.log(`  Widget: Öffnungszeiten Mo–Fr 07:00–16:30, Ausfall ${AUSFAELLE.map((s) => s.von).join(', ')}.`);
