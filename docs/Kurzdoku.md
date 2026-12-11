@@ -34,7 +34,7 @@ Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle
 | F-23, F-24, F-33, F-34 Resturlaub, Hinweis ab 40 Plusstunden, Übertrag | Hinweisgrenze einstellbar; Urlaubsübertrag verfällt am 31.03. (A24, A25) | T-38 bis T-40, T-44, T-45; live |
 | F-27, F-29, F-32 Dienstzeiten („Wie geplant bestätigen“), Feiertage vorschlagen, Austritt | Dienstzeiten je Arbeitstag; Feiertage nach Jahr und Bundesland (Niedersachsen) | live; P-11 bis P-13, P-16 [Carsten prüft] |
 | F-35, F-36 Landingpage, Widget | Öffnungszeiten und Ausfälle per iframe, ohne Personendaten | live; P-19, P-20 |
-| F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Reiter „Abwesenheit“ mit Vorschau, auch ohne Login der Person | auf main, live in Kürze; P-21, P-22 |
+| F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Reiter „Abwesenheit“ mit Vorschau, auch ohne Login der Person | live (88cc7db, c067528); P-21, P-22 |
 | F-30, F-31 Passwort setzen, Konten anlegen/sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort, serverseitige Edge Function | gebaut, noch nicht auf main. Grenzen: Pflichtwechsel nur im Browser, gesperrtes Konto behält Token bis 1 h; P-14, P-15 |
 | F-25 CSV-Export | **gestrichen**, Ersatz Monatsbogen | – |
 | NF-02 bis NF-05, NF-09 Bedienung, Geräte, Kosten, Datenschutz | Handy zuerst, Free-Tarife, EU-Region | Handy und iPhone-Safari ja; Firefox, Tablet nicht geprüft |
