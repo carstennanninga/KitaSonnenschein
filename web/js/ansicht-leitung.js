@@ -256,6 +256,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
       ${[['stamm', 'Stammdaten'], ['abw', 'Abwesenheit'], ['woche', 'Woche'], ['monat', 'Monat'], ...(nurLesen ? [] : [['konto', 'Konto']])].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
     </div>
     <div id="sub"></div>`;
+  $('.seg [aria-pressed=true]', el)?.scrollIntoView({ inline: 'center', block: 'nearest' }); // keep the chosen tab visible in the scrolling row
   el.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;

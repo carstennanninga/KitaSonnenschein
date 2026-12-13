@@ -129,6 +129,16 @@ export function renderTag(el, ctx) {
       zeichneBloecke(); zeichneErgebnis();
     } else if (e.target.id === 'datum' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) lade(e.target.value);
   };
+  // An empty reason of a Kernzeit block disappears when the field is left (not while typing). Not when the
+  // focus moves to something further down: the layout would shift under the tap and swallow the click.
+  el.addEventListener('focusout', (e) => {
+    const i = e.target.dataset?.i;
+    if (e.target.dataset?.k !== 'notiz' || D.bloecke[i]?.art !== 'kernzeit' || (D.bloecke[i].notiz ?? '').trim()) return;
+    const ziel = e.relatedTarget;
+    if (ziel && ziel.closest('.block') !== e.target.closest('.block')) return;
+    D.bloecke[i].notiz = '';
+    zeichneBloecke();
+  });
   el.oninput = (e) => {
     const i = e.target.dataset?.i;
     if (i === undefined) return;

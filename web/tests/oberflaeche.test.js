@@ -6,7 +6,7 @@ import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
   planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten, zeitraumVorschau, ueberschneidungen,
 } from '../js/logik.js';
-import { vzWoche, tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
+import { vzWoche, wochenDetail, tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
@@ -610,5 +610,14 @@ describe('Verfügungszeit als Wochenwert (F-05, A21)', () => {
     const ohneArt = wochenModell({ ...daten, zeiteintraege: daten.zeiteintraege.map((e) => ({ ...e, art: 'kernzeit' })) }, profil, '2026-12-10', '2026-12-13');
     assert.equal(formatDauer(m.summe.istTick), formatDauer(ohneArt.summe.istTick));
     assert.equal(formatSaldo(m.summe.saldoTick), formatSaldo(ohneArt.summe.saldoTick));
+  });
+});
+
+describe('Wochenzeile: zweite Zeile ohne Doppelung', () => {
+  test('„Gearbeitet“ entfällt, wo Zeiten stehen; andere Stati bleiben', () => {
+    assert.equal(wochenDetail({ status: 'Gearbeitet', zeiten: '10:00–12:00 (Verfügungszeit)' }), '10:00–12:00 (Verfügungszeit)');
+    assert.equal(wochenDetail({ status: 'Urlaub', zeiten: '' }), 'Urlaub');
+    assert.equal(wochenDetail({ status: 'Fortbildung', zeiten: '09:00–12:00' }), 'Fortbildung · 09:00–12:00');
+    assert.equal(wochenDetail({ status: 'offen', zeiten: '' }), 'offen');
   });
 });

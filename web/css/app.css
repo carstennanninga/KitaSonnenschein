@@ -169,9 +169,10 @@ input::placeholder{color:var(--muted);opacity:1} /* full opacity: at .8 the ligh
 button.wkbtn{transition:background-color .15s}
 button.wkbtn:active{background:var(--surface-2)}
 .wkbtn span:first-child{text-align:left;font-weight:700;line-height:1.25;min-width:0}
-.wkbtn small{display:block;font-size:1rem;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkbtn .wkdetail{grid-column:1/-1;text-align:left;font-weight:400;font-size:1rem;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.wkbtn .wkdetail small{display:block;font-size:1rem;font-weight:400}
 .wkbtn.heute span:first-child{color:var(--accent)}
-.wkbtn.offen small{color:var(--minus)}
+.wkbtn.offen .wkdetail{color:var(--minus)}
 .wkrow{align-items:center;height:56px;margin:var(--s2) calc(-1*var(--s3)) calc(-1*var(--s2));padding:0 var(--s3);background:var(--accent-soft);border-radius:0 0 var(--r-l) var(--r-l);font-weight:700;text-align:right}
 
 /* ---- month ---- */
@@ -328,7 +329,8 @@ button.wkbtn:active{background:var(--surface-2)}
 /* four tabs in the person view of the Leitung must fit on a 360 px phone */
 .seg.vier button{padding:0 var(--s2)}
 .seg.vier{grid-auto-flow:row;grid-template-columns:1fr 1fr} /* 2x2 at 16 px: four tabs do not fit in one row on a phone */
-/* Leitung sees 5 sub views (incl. Konto): two rows, font stays 16px */
-.seg.fuenf{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
-.wkbtn small.notiz{white-space:normal;color:var(--muted)}
 .vzwoche{display:flex;flex-direction:column;gap:var(--s1);margin-top:var(--s3)}
+/* five tabs (Leitung, person view) do not fit in a row on a phone: one row that scrolls sideways, selected tab kept in view */
+.seg.fuenf{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg.fuenf::-webkit-scrollbar{display:none}
+.seg.fuenf button{flex:1 0 auto;padding:0 var(--s4);white-space:nowrap}

@@ -1,7 +1,7 @@
 // Screen "Woche" (Mon-Sun) for one person: per day target, actual, balance and the week total.
 import { $, tip, dauer, saldo, klasse, hideTip, esc } from './ui.js';
 import { addTage, datumDe, datumKurz, minutenText } from './logik.js';
-import { wochenModell, offeneTageInfo } from './modelle.js';
+import { wochenModell, wochenDetail, offeneTageInfo } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
 
 /** subj = { profil, daten }, st = { datum } (state of this view), opt = { onTag(datum) | null } */
@@ -24,13 +24,15 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
       <div class="wkhead"><span>Tag</span><span>Soll bis heute${tip(tiptext, 'Soll bis heute')}</span><span>Ist</span><span>+/−</span></div>
       <div>${m.tage.map((t) => {
         const mk = `${t.datum === ctx.heute ? ' heute' : ''}${t.offen ? ' offen' : ''}`;
-        const kopf = `<span>${t.label}<small>${esc(t.status)}${t.zeiten ? ` · ${esc(t.zeiten)}` : ''}</small>${t.notizen.map((n) => `<small class="notiz">${esc(n)}</small>`).join('')}</span>`;
+        // second line over the full width, wrapping: "Gearbeitet" is dropped where times are shown (the times say it)
+        const kopf = `<span>${t.label}</span>`;
+        const detail = `<span class="wkdetail">${esc(wochenDetail(t))}${t.notizen.map((n) => `<small class="notiz">${esc(n)}</small>`).join('')}</span>`;
         const zahlen = t.zaehlt
           ? `<span>${dauer(t.bil.sollTick)}</span><span>${dauer(t.bil.istTick)}</span><span class="${klasse(t.bil.saldoTick)}">${saldo(t.bil.saldoTick)}</span>`
           : '<span>–</span><span>–</span><span>–</span>';
         return opt.onTag
-          ? `<button class="wkbtn${mk}" data-tag="${t.datum}">${kopf}${zahlen}</button>`
-          : `<div class="wkbtn${mk}">${kopf}${zahlen}</div>`;
+          ? `<button class="wkbtn${mk}" data-tag="${t.datum}">${kopf}${zahlen}${detail}</button>`
+          : `<div class="wkbtn${mk}">${kopf}${zahlen}${detail}</div>`;
       }).join('')}</div>
       <div class="wkrow"><span>Woche</span><span>${dauer(m.summe.sollTick)}</span><span>${dauer(m.summe.istTick)}</span><span class="${klasse(m.summe.saldoTick)}">${saldo(m.summe.saldoTick)}</span></div>
       </section>${m.vz.vorgesehenMin || m.vz.eingetragenMin ? `<section class="card vzwoche"><strong>Verfügungszeit diese Woche</strong><span>vorgesehen ${minutenText(m.vz.vorgesehenMin)} · eingetragen ${minutenText(m.vz.eingetragenMin)}</span></section>` : ''}`;

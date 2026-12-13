@@ -113,6 +113,9 @@ export function tagAusgangszustand(daten, datum) {
 /** Suffix for a block that is not plain Kernzeit, e.g. " (Verfügungszeit)". */
 const zeitArtZusatz = (e) => (e.art && e.art !== 'kernzeit' && e.art !== 'fortbildung' ? ` (${ZEIT_ART_NAMEN[e.art] ?? e.art})` : '');
 
+/** Second line of a week row: status and times; "Gearbeitet" is left out where times are shown (they say it). */
+export const wochenDetail = (t) => (t.status === 'Gearbeitet' && t.zeiten ? t.zeiten : `${t.status}${t.zeiten ? ` · ${t.zeiten}` : ''}`);
+
 const minutenZwischen = (von, bis) => { const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); return Math.max(0, m(bis) - m(von)); };
 
 /**
