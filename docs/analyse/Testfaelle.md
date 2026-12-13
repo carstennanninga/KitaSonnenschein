@@ -227,7 +227,7 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 | P-16 | F-32 | Leitung (Mo–Fr, 25:00 + 2:00), Startsaldo 0:00 ab 07.12.2026, Austrittsdatum Mi 09.12.2026, Mo–Mi je Urlaub. Frage: Woche 07.–13.12. und Saldo am 31.12.2026 | Soll 16:12 (3 × 5:24), Ist 16:12, Saldo 0:00. Do und Fr zählen nicht als offen und nicht als Minus. Der Saldo am 31.12.2026 ist unverändert 0:00. Die Leitung sieht „Endsaldo zum 09.12.2026“ und die Person unter „Ausgeschieden (1)“. Austritt = letzter Arbeitstag (A25) |
 | P-17 | F-33 | Svenja (Mo–Fr) hat nur am Mo 07.12. einen Eintrag, heute ist Sa 12.12.2026. Mira (Mo–Do) hat alle Diensttage eingetragen | Svenja sieht „4 Tage noch offen“ (Di bis Fr; heute zählt nicht) mit Knopf „Zum ersten offenen Tag“, die Leitung sieht in der Liste „· 4 offene Tage“ bei Svenja, bei Mira 0. Trägt Svenja den Di nach, steht dort 3 |
 | P-18 | F-34 | Anspruch 30 Tage. 2026 sind 3 Urlaubstage genommen (Rest 27, T-40). Ansicht Januar 2027, dann 05.01. bis 07.01.2027 Urlaub (3 Tage), danach Ansicht am 01.04.2027 | Ende 2026: 27 Tage Übertrag. Anfang 2027: 27 Übertrag + 30 Anspruch. Nach den 3 Urlaubstagen: Übertrag 24, Anspruch 30 (Übertrag wird zuerst verbraucht, A24). Ab 01.04.2027 ist der Übertrag verfallen (Stichtag 31.03. einschließlich), es bleiben 30. Anspruch eines Vorjahres ist der Vertrag zum 31.12. Stellt die Leitung den Stichtag auf 30.06., bleibt er bis dahin gültig |
-| P-20 | F-01, F-05 | Svenja trägt für Sa 12.12.2026 den Block 10:00–12:00 mit Art „Verfügungszeit“ und Begründung „Elterngespräche vorbereitet“ ein; danach Woche 07.–13.12. ansehen (als Svenja und als Leitung bei Svenja). Zum Vergleich ein Block mit Art „Kernzeit“ und ohne Begründung | Das Begründungsfeld erscheint nur bei Art ≠ Kernzeit. Ist 2:00, Soll 0:00, Saldo +2:00 wie bei T-47 (die Art ändert keine Zahl). Die Wochenzeile zeigt „10:00–12:00 (Verfügungszeit)“ mit der Begründung darunter und „Verfügungszeit diese Woche: vorgesehen 2:00 · eingetragen 2:00“. Die Historie nennt Art und Begründung. „Wie geplant bestätigen“ legt weiter Kernzeit an |
+| P-23 | F-01, F-05 | Svenja trägt für Sa 12.12.2026 den Block 10:00–12:00 mit Art „Verfügungszeit“ und Begründung „Elterngespräche vorbereitet“ ein; danach Woche 07.–13.12. ansehen (als Svenja und als Leitung bei Svenja). Zum Vergleich ein Block mit Art „Kernzeit“ und ohne Begründung | Das Begründungsfeld erscheint nur bei Art ≠ Kernzeit. Ist 2:00, Soll 0:00, Saldo +2:00 wie bei T-47 (die Art ändert keine Zahl). Die Wochenzeile zeigt „10:00–12:00 (Verfügungszeit)“ mit der Begründung darunter und „Verfügungszeit diese Woche: vorgesehen 2:00 · eingetragen 2:00“. Die Historie nennt Art und Begründung. „Wie geplant bestätigen“ legt weiter Kernzeit an |
 | P-19 | F-35 | Anmeldeseite ohne Anmeldung öffnen (Handy, PC) | Kurze Erklärung der App und Anmeldefeld sind sichtbar, keine Personendaten, keine Seitenfehler |
 | P-20 | F-36 | Widget-Adresse ohne Anmeldung aufrufen und in eine Testseite einbetten (iframe). Danach trägt die Leitung eine Öffnungszeit und einen Ausfall ein; eine Mitarbeitende versucht dasselbe | Das Widget zeigt Öffnungszeiten und Ausfälle, ohne Namen oder Salden. Eine Änderung der Leitung erscheint nach dem Neuladen. Mitarbeitende und Träger können nichts ändern. Anonyme Abfragen der Personentabellen werden abgewiesen |
 | P-21 | F-37 | Leitung bucht für Svenja, die nicht angemeldet ist, einen Tag als Krank | Der Tag zeigt bei Svenja Krank mit Ist 5:24 (T-18). Die Historie vermerkt die Leitung als Urheber. Eine Mitarbeitende kann das für andere nicht, der Träger auch nicht |
@@ -238,11 +238,11 @@ Für Muss-Anforderungen ohne Zahlenbeispiel. Sie laufen im Testdurchgang (AP 11)
 
 | Anforderung | Testfälle |
 |---|---|
-| F-01 Zeiteintrag, gestückelt | T-14, T-16 |
+| F-01 Zeiteintrag, gestückelt, Art je Block | T-14, T-16, P-23 |
 | F-02 Nachträge, Neuberechnung | T-36 |
 | F-03 Eingabeprüfung | P-03 |
 | F-04 Stammdaten ab Datum | T-34, T-37 |
-| F-05 Tagessoll | T-01, T-02, T-03, T-18, T-41, T-48 |
+| F-05 Tagessoll | T-01, T-02, T-03, T-18, T-41, T-48, P-23 (VZ-Wochenzeile) |
 | F-06 Pause | T-04 bis T-13, T-26, T-46 |
 | F-07 Abwesenheiten | T-17 bis T-20 |
 | F-08 Feiertag | T-21 bis T-24 |

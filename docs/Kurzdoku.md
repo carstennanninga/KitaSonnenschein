@@ -24,7 +24,7 @@ Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle
 
 | Anforderung | Umsetzung | getestet |
 |---|---|---|
-| F-01 bis F-03 Zeiteinträge, gestückelt, rückwirkend, Fehleingaben | Tageskarte mit mehreren Blöcken, je Block Art (z. B. Verfügungszeit) und optionale Begründung; Formular und Datenbank prüfen `ende > beginn` | T-14, T-16, T-36, P-20; Datenbankprüfung [Carsten prüft] |
+| F-01 bis F-03 Zeiteinträge, gestückelt, rückwirkend, Fehleingaben | Tageskarte mit mehreren Blöcken, je Block Art (z. B. Verfügungszeit) und optionale Begründung; Formular und Datenbank prüfen `ende > beginn` | T-14, T-16, T-36, P-23; Datenbankprüfung [Carsten prüft] |
 | F-04 bis F-06 Stammdaten ab Datum, Tagessoll, Pause | Rechnung in 1/420 Sekunden; > 6:00 → 30 min, > 9:00 → 45 min, Lücken zählen | T-01 bis T-13, T-37, T-41, T-46, T-48 |
 | F-07 bis F-10, F-26 Abwesenheit, Feiertage, Fortbildung, Vertretung, Freizeitausgleich | „Art des Tages“, Feiertage pflegt die Leitung | T-17 bis T-29, T-53 |
 | F-11 bis F-14 Woche, Monat, Übertrag, h:mm | Soll bis heute (A19), offene Tage zählen als Minus (A23) | T-30 bis T-36, T-42, T-43, T-47, T-49 bis T-54 |
