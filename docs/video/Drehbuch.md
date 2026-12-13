@@ -104,7 +104,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 ### Szene 7 · 1:20–1:36 · Verfügungszeit am Wochenende von zu Hause
 - **Bild:** Handy, bewusst im privaten Umfeld gedreht (zum Beispiel Handy auf dem Sofa-Tisch, oder im Bild eine Einblendung „zu Hause“). Svenja, **Samstag 12.12.2026**, Block 10:00–12:00. Ergebnis: Soll 0:00, Ist 2:00, Saldo +2:00. Meldung „Gespeichert. Woche und Monat zeigen den neuen Stand.“
-- **Klicks:** (1) Datum Sa 12.12. (2) Von 10:00, Bis 12:00. (3) „Speichern“.
+- **Klicks:** (1) Datum Sa 12.12. (2) Von 10:00, Bis 12:00. (3) Art „Verfügungszeit“ wählen, Begründung „Elterngespräche vorbereitet“ (das Feld erscheint dabei von selbst). (4) „Speichern“. Danach kurz Woche zeigen: „Verfügungszeit diese Woche: vorgesehen 2:00 · eingetragen 2:00“.
 - **Sprechertext (31 Wörter):**
   > Verfügungszeit am Wochenende, von zu Hause: Samstag, zehn bis zwölf Uhr, auch auf dem privaten Handy. Samstag hat kein Soll, also zwei Stunden Plus. Damit ist die Verfügungszeit der Woche ausgeglichen.
 - **Einblendung:** „Auch am Wochenende, auch von zu Hause“ · „Ist 2:00 · Soll 0:00 · +2:00“ · „5 × -0:24 + 2:00 = 0:00 Verfügungszeit ausgeglichen“.
