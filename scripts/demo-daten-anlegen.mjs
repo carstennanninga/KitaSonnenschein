@@ -120,7 +120,7 @@ for (const p of PERSONEN) {
     for (const d of p.dienstplan) add(p, 'dienstplan', `Dienstplan-Zeile anlegen: Wochentag ${d.wochentag} ${d.beginn}–${d.ende} (ab ${p.startdatum})`, async (c) => leitung.einfuegen('dienstplan', [{ mitarbeiter_id: c.id, gueltig_ab: p.startdatum, ...d }]));
   }
   // entries and absences: replaced completely (any date)
-  const ek = (e) => `${e.datum}|${hm(e.beginn)}|${hm(e.ende)}|${e.art}`;
+  const ek = (e) => `${e.datum}|${hm(e.beginn)}|${hm(e.ende)}|${e.art}|${e.notiz ?? ''}`;
   const eigeneE = p.id ? alle.eintraege.filter((e) => e.mitarbeiter_id === p.id) : [];
   const sollE = new Map(p.eintraege.map((e) => [ek(e), e]));
   for (const e of eigeneE) {

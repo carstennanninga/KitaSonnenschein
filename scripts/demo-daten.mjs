@@ -45,7 +45,8 @@ export const PERSONEN = [
     live: {
       eintraege: [
         { datum: '2026-12-11', beginn: '08:00', ende: '13:00', art: 'kernzeit' },
-        { datum: '2026-12-12', beginn: '10:00', ende: '12:00', art: 'kernzeit' },
+        // Saturday: Verfügungszeit with a reason (F-01), shown in the video; the numbers do not depend on the type
+        { datum: '2026-12-12', beginn: '10:00', ende: '12:00', art: 'verfuegungszeit', notiz: 'Elterngespräche vorbereitet' },
       ],
     },
   },
