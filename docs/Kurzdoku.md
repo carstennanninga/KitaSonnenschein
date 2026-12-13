@@ -2,7 +2,7 @@
 projekt: Kita Sonnenschein – Digitale Arbeitszeiterfassung
 arbeitspaket: AP 13 Kurzdokumentation und Entscheidungsbegründung (höchstens 2 Seiten)
 abgabe: Abgabe 5, Do 17.12.2026, 09:50
-stand: 11.12.2026
+stand: 13.12.2026
 status: Entwurf, Prüfung durch Carsten offen
 ---
 
@@ -20,7 +20,7 @@ Digitale Arbeitszeiterfassung für die Kita „Sonnenschein“. Team: Ayleen Mü
 
 ## 2 Anforderung → Umsetzung → getestet
 
-Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle](analyse/Testfaelle.md). 232 automatische Tests grün (davon Rechenkern T-01 bis T-54, Stand 11.12.2026). „Live“ = Prüfung in der echten App mit erfundenen Daten.
+Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle](analyse/Testfaelle.md). 260 automatische Tests grün (davon Rechenkern T-01 bis T-54, Stand 13.12.2026). „Live“ = Prüfung in der echten App mit erfundenen Daten.
 
 | Anforderung | Umsetzung | getestet |
 |---|---|---|
@@ -35,7 +35,7 @@ Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle
 | F-27, F-29, F-32 Dienstzeiten („Wie geplant bestätigen“), Feiertage vorschlagen, Austritt | Dienstzeiten je Arbeitstag; Feiertage nach Jahr und Bundesland (Niedersachsen) | live; P-11 bis P-13, P-16 [Carsten prüft] |
 | F-35, F-36 Landingpage, Widget | Öffnungszeiten und Ausfälle per iframe, ohne Personendaten | live; P-19, P-20 |
 | F-37, F-38 Abwesenheit für eine Person, als Zeitraum | Reiter „Abwesenheit“ mit Vorschau, auch ohne Login der Person | live (88cc7db, c067528); P-21, P-22 |
-| F-30, F-31 Passwort setzen, Konten anlegen/sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort, serverseitige Edge Function | gebaut, noch nicht auf main. Grenzen: Pflichtwechsel nur im Browser, gesperrtes Konto behält Token bis 1 h; P-14, P-15 |
+| F-30, F-31 Passwort setzen, Konten anlegen/sperren | ohne E-Mail (Supabase Free mailt nur an Projektmitglieder): Startpasswort, serverseitige Edge Function | live; P-14, P-15, gesperrtes Konto erhält deutsche Meldung. Grenzen: Pflichtwechsel nur im Browser, gesperrtes Konto behält Token bis 1 h |
 | F-25 CSV-Export | **gestrichen**, Ersatz Monatsbogen | – |
 | NF-02 bis NF-05, NF-09 Bedienung, Geräte, Kosten, Datenschutz | Handy zuerst, Free-Tarife, EU-Region | Handy und iPhone-Safari ja; Firefox, Tablet nicht geprüft |
 
@@ -43,7 +43,7 @@ Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle
 
 **Plan:** Ayleen: Analyse, Annahmen, Testfälle, Test, Drehbuch. Carsten: Technik, Oberfläche, Demo-Aufnahme. Beide: Arbeitsplan, Kurzdoku, Abgabe.
 
-**Abweichungen:** Ayleen ist krank, Carsten hat AP 3, 4, 5 und 12a übernommen. Testfälle wurden von Hand gerechnet, bevor der Rechenkern dagegen lief; Handprüfung und Prüfung durch Ayleen stehen aus. A12 geändert (Supabase und Cloudflare statt lokal), neue Annahmen A16 bis A25. Kein `supabase-js`. F-25 gestrichen, F-26 bis F-38 hinzugekommen. **Zusatzaufwand** für F-28 bis F-38 aus Ayleens freien Projektstunden: [Zahl der Stunden folgt]. Ein Keepalive-Workflow (alle 3 Tage, nur öffentlicher Schlüssel) soll das Pausieren des Free-Tarifs verhindern; seine Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
+**Abweichungen:** Ayleen ist krank, Carsten hat AP 3, 4, 5 und 12a übernommen. Testfälle wurden von Hand gerechnet, bevor der Rechenkern dagegen lief; Handprüfung und Prüfung durch Ayleen stehen aus. A12 geändert (Supabase und Cloudflare statt lokal), neue Annahmen A16 bis A25. Kein `supabase-js`. F-25 gestrichen, F-26 bis F-38 hinzugekommen. **Aufwand:** Plan 9,5 h je Person (6 × 90 min Unterricht + 0,5 h Hausarbeit), am 17.12. kamen je 1,5 h dazu. Ist Carsten: 03.12. 3 h, 10.12. 3 h, Hausarbeit 0,5 h, 17.12. 1,5 h. Ist Ayleen: 03.12. 3 h; am 10.12. krank. **Zusatzaufwand** für F-28 bis F-38 aus Ayleens freien Projektstunden vom 10.12.: 3 h. Ein Keepalive-Workflow (alle 3 Tage, nur öffentlicher Schlüssel) soll das Pausieren des Free-Tarifs verhindern; seine Wirkung zeigt sich erst nach einer Woche ohne Nutzung.
 
 ## 4 Risiken und Grenzen
 
