@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import { PERSONEN, ERWARTET, gegenprobe, kerndaten, LENA_VORHER, OEFFNUNGSZEITEN, AUSFAELLE } from '../../scripts/demo-daten.mjs';
 import { tagesBilanz, formatDauer } from '../js/rechenkern.js';
 
+describe('Demo-Daten: Verfügungszeit am Samstag (F-01)', () => {
+  test('Svenja: Sa 12.12. ist ein Verfügungszeit-Block mit Begründung, Zahlen wie im Drehbuch', () => {
+    const svenja = PERSONEN.find((p) => p.schluessel === 'svenja');
+    const sa = svenja.live.eintraege.find((e) => e.datum === '2026-12-12');
+    assert.deepEqual([sa.art, sa.notiz], ['verfuegungszeit', 'Elterngespräche vorbereitet']);
+    for (const k of ['soll', 'ist', 'saldo', 'uebertrag']) assert.equal(gegenprobe(svenja, true)[k], ERWARTET.svenja[k], k); // the type does not change the numbers
+  });
+});
+
 describe('Demo-Daten fürs Video: Gegenprobe mit dem Rechenkern', () => {
   for (const p of PERSONEN.filter((x) => ERWARTET[x.schluessel])) {
     test(`${p.vorname} ${p.nachname}: Zahlen wie im Drehbuch 6.1`, () => {

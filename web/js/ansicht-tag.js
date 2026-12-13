@@ -1,6 +1,6 @@
 // Screen "Tag": enter or change the times of one day (own data only).
 import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
-import { ARTEN, ABWESENHEIT_ARTEN, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
+import { ARTEN, ABWESENHEIT_ARTEN, ZEIT_ARTEN, ZEIT_ART_NAMEN, NOTIZ_MAX, addTage, datumDe, isoKw, pruefeBloecke, planBloecke } from './logik.js';
 import { tagVorschau, tagAusgangszustand, offeneTageInfo, mitAustritt } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
 import { speichereTag } from './daten.js';
@@ -64,9 +64,13 @@ export function renderTag(el, ctx) {
 
   const fest = () => ABWESENHEIT_ARTEN.has(D.art) || D.art === 'feiertag' || ausgeschieden(D.datum);
 
+  const leererBlock = () => ({ beginn: '', ende: '', art: 'kernzeit', notiz: '' });
+  /** Per-block type (F-01). "Fortbildung" is only offered where a block already has it (a mixed day); otherwise it is the day type. */
+  const artOptionen = (b) => Object.entries(b.art === 'fortbildung' ? ZEIT_ART_NAMEN : ZEIT_ARTEN).map(([k, v]) => `<option value="${k}"${k === (b.art ?? 'kernzeit') ? ' selected' : ''}>${v}</option>`).join('');
+
   function zeichneBloecke() {
     const dis = fest() || D.busy ? ' disabled' : '';
-    if (!D.bloecke.length) D.bloecke.push({ beginn: '', ende: '' });
+    if (!D.bloecke.length) D.bloecke.push(leererBlock());
     const area = $('#blocks', el);
     area.className = `blocksArea${fest() ? ' dim' : ''}`;
     area.innerHTML = D.bloecke.map((b, i) => `
@@ -74,6 +78,8 @@ export function renderTag(el, ctx) {
         <div><label for="b${i}">Von</label><input type="time" id="b${i}" data-i="${i}" data-k="beginn" value="${esc(b.beginn)}"${dis}></div>
         <div><label for="e${i}">Bis</label><input type="time" id="e${i}" data-i="${i}" data-k="ende" value="${esc(b.ende)}"${dis}></div>
         <button class="icon" data-del="${i}" aria-label="Zeitblock ${i + 1} entfernen"${dis}>×</button>
+        <div class="blockart"><label for="a${i}">Art</label><select id="a${i}" data-i="${i}" data-k="art"${dis || (D.art === 'fortbildung' ? ' disabled' : '')}>${artOptionen(b)}</select></div>
+        ${b.art !== 'kernzeit' && D.art !== 'fortbildung' || b.notiz ? `<div class="blockart"><label for="n${i}">Begründung (optional)</label><input type="text" id="n${i}" data-i="${i}" data-k="notiz" maxlength="${NOTIZ_MAX}" autocomplete="off" value="${esc(b.notiz ?? '')}"${dis}></div>` : ''}
       </div>`).join('') + `<button class="btn ghost full" id="add"${dis}>+ Weiteren Zeitblock</button>`;
   }
 
@@ -86,8 +92,7 @@ export function renderTag(el, ctx) {
       <dl>
         <dt>Gearbeitet</dt><dd>${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd>
         <dt>Pause (automatisch)${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd>
-        <dt>Soll${tip('Tagessoll = (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet (daher z. B. 3:55:43 bei sieben Arbeitstagen). Es enthält die Verfügungszeit: Trag sie getrennt ein, wenn du sie machst.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
-        ${v.vzTick ? `<dt class="anteil">davon Verfügungszeit</dt><dd class="anteil">${dauer(v.vzTick)}</dd>` : ''}
+        <dt>Soll${tip('Tagessoll = (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet (daher z. B. 3:55:43 bei sieben Arbeitstagen). Die Verfügungszeit steckt im Soll, wird aber nicht täglich genommen: Wähle bei dem Zeitblock die Art „Verfügungszeit“. Die Woche zeigt, wie viel vorgesehen und eingetragen ist.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd>
         <dt>Plus/Minus</dt><dd class="${klasse(diff)}">${saldo(diff)}</dd>
       </dl>`;
     // fixed-height status line: message > warning > hint
@@ -98,7 +103,7 @@ export function renderTag(el, ctx) {
     else if (!D.gespeichert && D.plan.length && D.art === 'arbeit') status(st, 'Aus dem Dienstplan vorausgefüllt. Bestätigen oder ändern.');
     else if (!D.gespeichert && !bil.sollTick) status(st, 'Dienstfrei laut Dienstplan.');
     else status(st, '');
-    const gleichPlan = D.plan.length === D.bloecke.length && D.plan.every((b, i) => b.beginn === D.bloecke[i].beginn && b.ende === D.bloecke[i].ende);
+    const gleichPlan = D.plan.length === D.bloecke.length && D.plan.every((b, i) => b.beginn === D.bloecke[i].beginn && b.ende === D.bloecke[i].ende && (D.bloecke[i].art ?? 'kernzeit') === 'kernzeit' && !(D.bloecke[i].notiz ?? '').trim()); // "as planned" always means Kernzeit
     $('#bestaetigen', el).disabled = D.busy || D.gespeichert || !D.plan.length || D.art !== 'arbeit' || !gleichPlan;
     $('#speichern', el).disabled = D.busy || ausgeschieden(D.datum);
   }
@@ -128,6 +133,7 @@ export function renderTag(el, ctx) {
     const i = e.target.dataset?.i;
     if (i === undefined) return;
     D.bloecke[i][e.target.dataset.k] = e.target.value; D.msg = '';
+    if (e.target.dataset.k === 'art') { zeichneBloecke(); $(`#${e.target.id}`, el).focus(); } // the reason field appears for every type but Kernzeit
     zeichneErgebnis();
   };
   el.onclick = (e) => {
@@ -136,7 +142,7 @@ export function renderTag(el, ctx) {
     if (b.dataset.offen) lade(b.dataset.offen); // F-33: jump to the first open day
     else if (b.id === 'prev') lade(addTage(D.datum, -1));
     else if (b.id === 'next') lade(addTage(D.datum, 1));
-    else if (b.id === 'add') { D.bloecke.push({ beginn: D.bloecke.at(-1)?.ende ?? '', ende: '' }); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
+    else if (b.id === 'add') { D.bloecke.push({ ...leererBlock(), beginn: D.bloecke.at(-1)?.ende ?? '' }); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
     else if (b.dataset.del !== undefined) { D.bloecke.splice(Number(b.dataset.del), 1); D.msg = ''; zeichneBloecke(); zeichneErgebnis(); }
     else if (b.id === 'speichern') sichern('Gespeichert. Woche und Monat zeigen den neuen Stand.');
     else if (b.id === 'bestaetigen') sichern('Wie geplant bestätigt.');

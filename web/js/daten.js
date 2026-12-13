@@ -1,6 +1,6 @@
 // Data layer: loads the rows the core needs and writes changes. It knows the tables and
 // columns, nothing else does. All access goes through the api object (api.js or demo-api.js).
-import { planeEintraege, planeAbwesenheit, planeDienstplan, planeSchliesszeit } from './logik.js';
+import { ZEIT_ART_NAMEN, planeEintraege, planeAbwesenheit, planeDienstplan, planeSchliesszeit } from './logik.js';
 import { leereDaten } from './modelle.js';
 import { dienstplanAm, STANDARD_VERFALL } from './rechenkern.js';
 
@@ -79,14 +79,9 @@ async function fuehreAus(api, tabelle, plan) {
 export async function speichereTag(api, { personId, datum, art, bloecke }, daten) {
   const heutigeEintraege = daten.zeiteintraege.filter((e) => e.datum === datum);
   const arbeitsTag = art === 'arbeit' || art === 'fortbildung';
-  const wunsch = arbeitsTag ? bloecke.map((b) => ({ beginn: b.beginn, ende: b.ende, art: art === 'fortbildung' ? 'fortbildung' : 'kernzeit' })) : [];
-  // keep the type of unchanged entries (e.g. "vertretung") when the day type stays "Gearbeitet"
-  if (art === 'arbeit') {
-    for (const w of wunsch) {
-      const alt = heutigeEintraege.find((e) => e.beginn.slice(0, 5) === w.beginn && e.ende.slice(0, 5) === w.ende);
-      if (alt && alt.art !== 'fortbildung') w.art = alt.art;
-    }
-  }
+  // F-01: every block carries its own type and an optional reason (notiz); the day type "Fortbildung" overrides the type of all blocks; an existing "fortbildung" block of a mixed day is kept
+  const blockArt = (b) => (art === 'fortbildung' ? 'fortbildung' : (b.art in ZEIT_ART_NAMEN ? b.art : 'kernzeit'));
+  const wunsch = arbeitsTag ? bloecke.map((b) => ({ beginn: b.beginn, ende: b.ende, art: blockArt(b), notiz: (b.notiz ?? '').trim() || null })) : [];
   const ePlan = planeEintraege(heutigeEintraege, wunsch);
   ePlan.einfuegen = ePlan.einfuegen.map((b) => ({ ...b, datum, mitarbeiter_id: personId }));
   const aPlan = planeAbwesenheit(daten.abwesenheiten, datum, arbeitsTag || art === 'feiertag' ? null : art);

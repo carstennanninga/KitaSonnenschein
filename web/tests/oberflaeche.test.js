@@ -6,7 +6,7 @@ import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
   planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten, zeitraumVorschau, ueberschneidungen,
 } from '../js/logik.js';
-import { tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
+import { vzWoche, tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
 import { erzeugeDemoApi } from '../js/demo-api.js';
@@ -514,3 +514,101 @@ describe('Austritt in Tag und Woche (F-32)', () => {
   });
 });
 const leereDatenMit = () => ({ ...daten(), austritt: undefined });
+
+describe('Art je Zeitblock und Begründung (F-01)', () => {
+  const tag = '2026-12-12'; // Saturday: no duty, nothing stored for Svenja before
+  const lade = (api) => ladeDaten(api, 'u-svenja');
+  const eintraege = async (api) => (await lade(api)).zeiteintraege.filter((e) => e.datum === tag);
+
+  test('Plan: geänderte Art oder Begründung ändert die Zeile, gleiche Zeile bleibt unberührt', () => {
+    const alt = [{ id: 'e1', beginn: '10:00:00', ende: '12:00:00', art: 'kernzeit', notiz: null }];
+    assert.deepEqual(planeEintraege(alt, [{ beginn: '10:00', ende: '12:00', art: 'kernzeit', notiz: null }]), { einfuegen: [], aendern: [], loeschen: [] });
+    const p = planeEintraege(alt, [{ beginn: '10:00', ende: '12:00', art: 'verfuegungszeit', notiz: 'Elterngespräche' }]);
+    assert.deepEqual(p.aendern, [{ id: 'e1', werte: { beginn: '10:00', ende: '12:00', art: 'verfuegungszeit', notiz: 'Elterngespräche' } }]);
+    assert.equal(planeEintraege(alt, [{ beginn: '10:00', ende: '12:00', art: 'kernzeit', notiz: 'nur Grund' }]).aendern.length, 1);
+  });
+  test('Prüfung: Begründung höchstens 200 Zeichen, wird gekürzt um Leerzeichen, Art Vorgabe Kernzeit', () => {
+    assert.match(pruefeBloecke([{ beginn: '10:00', ende: '12:00', notiz: 'x'.repeat(201) }]).fehler, /höchstens 200 Zeichen/);
+    const ok = pruefeBloecke([{ beginn: '10:00', ende: '12:00', notiz: '  Grund  ' }]).bloecke[0];
+    assert.deepEqual([ok.art, ok.notiz], ['kernzeit', 'Grund']);
+  });
+  test('Dienstplan-Vorbelegung („Wie geplant bestätigen“) liefert Kernzeit ohne Begründung', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-10');
+    const d = await lade(api);
+    const plan = planBloecke(d.dienstplan, '2026-12-14');
+    assert.ok(plan.length > 0 && plan.every((b) => b.art === 'kernzeit' && b.notiz === ''));
+    await speichereTag(api, { personId: 'u-svenja', datum: '2026-12-14', art: 'arbeit', bloecke: pruefeBloecke(plan).bloecke }, d);
+    const gespeichert = (await lade(api)).zeiteintraege.filter((e) => e.datum === '2026-12-14');
+    assert.ok(gespeichert.length > 0 && gespeichert.every((e) => e.art === 'kernzeit' && !e.notiz));
+  });
+  test('Verfügungszeit mit Begründung speichern, wieder laden, unverändert erneut speichern, dann ändern und löschen', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-13');
+    let d = await lade(api);
+    await speichereTag(api, { personId: 'u-svenja', datum: tag, art: 'arbeit', bloecke: [{ beginn: '10:00', ende: '12:00', art: 'verfuegungszeit', notiz: ' Elterngespräche vorbereitet ' }] }, d);
+    let e = await eintraege(api);
+    assert.deepEqual([e.length, e[0].art, e[0].notiz], [1, 'verfuegungszeit', 'Elterngespräche vorbereitet']);
+    // the form is filled from what is stored and saved again: nothing changes (same row id)
+    d = await lade(api);
+    const form = tagAusgangszustand(d, tag);
+    assert.deepEqual([form.bloecke[0].art, form.bloecke[0].notiz], ['verfuegungszeit', 'Elterngespräche vorbereitet']);
+    await speichereTag(api, { personId: 'u-svenja', datum: tag, art: 'arbeit', bloecke: form.bloecke }, d);
+    const id = e[0].id;
+    e = await eintraege(api);
+    assert.equal(e[0].id, id);
+    // change the reason and the type
+    await speichereTag(api, { personId: 'u-svenja', datum: tag, art: 'arbeit', bloecke: [{ ...form.bloecke[0], art: 'vertretung', notiz: '' }] }, await lade(api));
+    e = await eintraege(api);
+    assert.deepEqual([e[0].art, e[0].notiz ?? null], ['vertretung', null]);
+  });
+  test('Tagesart „Fortbildung“ überschreibt die Art, ein vorhandener Fortbildungsblock eines gemischten Tages bleibt', async () => {
+    const api = erzeugeDemoApi('mitarbeitende', '2026-12-13');
+    const d = await lade(api);
+    await speichereTag(api, { personId: 'u-svenja', datum: tag, art: 'fortbildung', bloecke: [{ beginn: '09:00', ende: '12:00', art: 'sonstiges' }] }, d);
+    assert.equal((await eintraege(api))[0].art, 'fortbildung');
+    await speichereTag(api, { personId: 'u-svenja', datum: tag, art: 'arbeit', bloecke: [{ beginn: '09:00', ende: '12:00', art: 'fortbildung' }, { beginn: '13:00', ende: '14:00', art: 'kernzeit' }] }, await lade(api));
+    const e = await eintraege(api);
+    assert.deepEqual(e.map((x) => x.art).sort(), ['fortbildung', 'kernzeit']);
+  });
+  test('Die Art ändert Soll, Ist und Saldo nicht (nur Anzeige)', () => {
+    const d = { ...leereDaten(), vertraege: [{ gueltig_ab: '2026-01-01', grundzeit_min: 1500, vz_min: 120, urlaubstage_jahr: '30.0' }], dienstplan: [] };
+    const mit = (art) => tagVorschau(d, tag, { art: 'arbeit', bloecke: [{ beginn: '10:00', ende: '12:00', art, notiz: null }] }).bil.saldoTick;
+    assert.equal(mit('verfuegungszeit'), mit('kernzeit'));
+    assert.equal(mit('vertretung'), mit('sonstiges'));
+  });
+  test('Historie beschreibt Art und Begründung', () => {
+    const neu = { datum: tag, beginn: '10:00:00', ende: '12:00:00', art: 'verfuegungszeit', notiz: 'Elterngespräche vorbereitet' };
+    assert.match(beschreibeAenderung({ tabelle: 'zeiteintraege', aktion: 'INSERT', alt: null, neu }).text, /\(Verfügungszeit\), Begründung „Elterngespräche vorbereitet“ angelegt/);
+    const t = beschreibeAenderung({ tabelle: 'zeiteintraege', aktion: 'UPDATE', alt: { ...neu, art: 'kernzeit', notiz: null }, neu }).text;
+    assert.match(t, /Art Kernzeit → Verfügungszeit, Begründung „Elterngespräche vorbereitet“/);
+  });
+});
+
+describe('Verfügungszeit als Wochenwert (F-05, A21)', () => {
+  const profil = { startdatum: '2026-12-07' };
+  const daten = {
+    ...leereDaten(),
+    vertraege: [{ gueltig_ab: '2026-12-07', grundzeit_min: 1500, vz_min: 120, urlaubstage_jahr: '30.0' }],
+    dienstplan: [1, 2, 3, 4, 5].map((w) => ({ wochentag: w, gueltig_ab: '2026-12-07', beginn: '08:00', ende: '13:00' })),
+    zeiteintraege: [
+      { datum: '2026-12-12', beginn: '10:00:00', ende: '12:00:00', art: 'verfuegungszeit', notiz: 'Elterngespräche vorbereitet' },
+      { datum: '2026-12-08', beginn: '08:00:00', ende: '13:00:00', art: 'kernzeit', notiz: null },
+      { datum: '2026-12-09', beginn: '08:00:00', ende: '09:30:00', art: 'verfuegungszeit', notiz: null },
+    ],
+  };
+  test('vorgesehen = VZ aus dem Vertrag, eingetragen = Summe der Verfügungszeit-Blöcke der Woche', () => {
+    assert.deepEqual(vzWoche(daten, '2026-12-07', '2026-12-13', '2026-12-13'), { vorgesehenMin: 120, eingetragenMin: 210 });
+    assert.deepEqual(vzWoche(daten, '2026-12-14', '2026-12-20', '2026-12-13'), { vorgesehenMin: 120, eingetragenMin: 0 }); // next week: planned only
+    assert.deepEqual(vzWoche({ ...daten, vertraege: [] }, '2026-12-07', '2026-12-13', '2026-12-13'), { vorgesehenMin: 0, eingetragenMin: 210 });
+  });
+  test('Wochenzeilen zeigen die Art und die Begründung, die Summen bleiben gleich', () => {
+    const m = wochenModell(daten, profil, '2026-12-10', '2026-12-13');
+    const sa = m.tage.find((t) => t.datum === '2026-12-12');
+    assert.equal(sa.zeiten, '10:00–12:00 (Verfügungszeit)');
+    assert.deepEqual(sa.notizen, ['Verfügungszeit: Elterngespräche vorbereitet']);
+    assert.equal(m.tage.find((t) => t.datum === '2026-12-08').zeiten, '08:00–13:00'); // Kernzeit gets no suffix
+    assert.deepEqual(m.vz, { vorgesehenMin: 120, eingetragenMin: 210 });
+    const ohneArt = wochenModell({ ...daten, zeiteintraege: daten.zeiteintraege.map((e) => ({ ...e, art: 'kernzeit' })) }, profil, '2026-12-10', '2026-12-13');
+    assert.equal(formatDauer(m.summe.istTick), formatDauer(ohneArt.summe.istTick));
+    assert.equal(formatSaldo(m.summe.saldoTick), formatSaldo(ohneArt.summe.saldoTick));
+  });
+});

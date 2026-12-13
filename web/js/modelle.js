@@ -6,7 +6,7 @@ import {
   monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll, anzahlArbeitstage,
   offeneTage, endsaldo, nachAustritt, resturlaubMitUebertrag, STANDARD_VERFALL,
 } from './rechenkern.js';
-import { ABWESENHEIT_ARTEN, ARTEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
+import { ABWESENHEIT_ARTEN, ARTEN, ZEIT_ART_NAMEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
 import { wochenstart } from './rechenkern.js';
 
 /** Core input of one person: rows of the tables, shaped like the migration. */
@@ -49,7 +49,7 @@ export const hatHinweis = (saldoTick, grenzeMin) => hinweisPlus(saldoTick, grenz
 export function tagVorschau(daten, datum, form) {
   const fix = ABWESENHEIT_ARTEN.has(form.art);
   const gueltig = form.bloecke.filter((b) => b.beginn && b.ende);
-  const eintraege = fix || form.art === 'feiertag' ? [] : gueltig.map((b) => ({ datum, beginn: b.beginn, ende: b.ende, art: form.art === 'fortbildung' ? 'fortbildung' : 'kernzeit' }));
+  const eintraege = fix || form.art === 'feiertag' ? [] : gueltig.map((b) => ({ datum, beginn: b.beginn, ende: b.ende, art: form.art === 'fortbildung' ? 'fortbildung' : (b.art ?? 'kernzeit'), notiz: b.notiz ?? null }));
   const d2 = {
     ...daten,
     zeiteintraege: [...daten.zeiteintraege.filter((e) => e.datum !== datum), ...eintraege],
@@ -101,7 +101,7 @@ export function tagAusgangszustand(daten, datum) {
   if (abw) return { gespeichert: true, art: abw.art, bloecke: [], eintraege };
   if (eintraege.length) {
     const nurFortbildung = eintraege.every((e) => e.art === 'fortbildung');
-    return { gespeichert: true, art: nurFortbildung ? 'fortbildung' : 'arbeit', bloecke: eintraege.map((e) => ({ beginn: zeitKurz(e.beginn), ende: zeitKurz(e.ende) })), eintraege };
+    return { gespeichert: true, art: nurFortbildung ? 'fortbildung' : 'arbeit', bloecke: eintraege.map((e) => ({ beginn: zeitKurz(e.beginn), ende: zeitKurz(e.ende), art: e.art ?? 'kernzeit', notiz: e.notiz ?? '' })), eintraege };
   }
   return { gespeichert: istFeiertag, art: istFeiertag ? 'feiertag' : 'arbeit', bloecke: [], eintraege };
 }
@@ -109,6 +109,25 @@ export function tagAusgangszustand(daten, datum) {
 // ---------------------------------------------------------------------------
 // Week
 // ---------------------------------------------------------------------------
+
+/** Suffix for a block that is not plain Kernzeit, e.g. " (Verfügungszeit)". */
+const zeitArtZusatz = (e) => (e.art && e.art !== 'kernzeit' && e.art !== 'fortbildung' ? ` (${ZEIT_ART_NAMEN[e.art] ?? e.art})` : '');
+
+const minutenZwischen = (von, bis) => { const m = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)); return Math.max(0, m(bis) - m(von)); };
+
+/**
+ * F-05/A21: Verfuegungszeit is a weekly value. "vorgesehen" = VZ per week of the contract valid in
+ * that week, "eingetragen" = sum of the blocks with type Verfügungszeit (Mon-Sun). Display only,
+ * Soll/Ist/Saldo are not touched. Returns { vorgesehenMin, eingetragenMin }.
+ */
+export function vzWoche(daten, von, bis, heute) {
+  const bezug = heute < von ? von : heute < bis ? heute : bis; // contract valid on the last day that already counts
+  const vertrag = vertragAm(daten.vertraege, bezug);
+  const eingetragenMin = daten.zeiteintraege
+    .filter((e) => e.datum >= von && e.datum <= bis && e.art === 'verfuegungszeit')
+    .reduce((s, e) => s + minutenZwischen(zeitKurz(e.beginn), zeitKurz(e.ende)), 0);
+  return { vorgesehenMin: vertrag ? Number(vertrag.vz_min) || 0 : 0, eingetragenMin };
+}
 
 /** Seven day rows plus the week total ("Soll bis heute"). */
 export function wochenModell(daten, profil, datum, heute) {
@@ -131,11 +150,13 @@ export function wochenModell(daten, profil, datum, heute) {
     else status = 'dienstfrei';
     return {
       datum: tag, label: `${wochentagKurz(tag)} ${datumKurz(tag)}`, status, zaehlt: !zukunft && !vorStart && !ausgeschieden,
-      zeiten: eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + '), bil: b, offen: status === 'offen',
+      zeiten: eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}${zeitArtZusatz(e)}`).join(' + '), bil: b, offen: status === 'offen',
+      notizen: eintraege.filter((e) => e.notiz).map((e) => `${ZEIT_ART_NAMEN[e.art] ?? e.art}: ${e.notiz}`),
     };
   });
   const summe = wochenSaldo(datum, daten, { ab: profil.startdatum, bis: heute });
-  return { von, bis: addTage(von, 6), kw: isoKw(datum), tage, summe, laufend: heute >= von && heute <= addTage(von, 6) };
+  const bis = addTage(von, 6);
+  return { von, bis, kw: isoKw(datum), tage, summe, laufend: heute >= von && heute <= bis, vz: vzWoche(daten, von, bis, heute) };
 }
 
 // ---------------------------------------------------------------------------
@@ -200,7 +221,7 @@ export function bogenModell(daten, profil, datum, heute, grenzeMin, verfall = ST
     const zaehlt = tag <= heute && tag >= profil.startdatum && !nachAustritt(tag, daten);
     const eintraege = daten.zeiteintraege.filter((e) => e.datum === tag).sort((x, y) => x.beginn.localeCompare(y.beginn));
     const zeiten = eintraege.length
-      ? eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}`).join(' + ')
+      ? eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}${zeitArtZusatz(e)}`).join(' + ')
       : b.abwesenheit ? ARTEN[b.abwesenheit] : b.feiertag ? 'Feiertag' : '';
     return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten, zaehlt, bil: b };
   });

@@ -19,6 +19,11 @@ export const ARTEN = {
 /** Day types that are saved as a whole-day absence (table abwesenheiten). */
 export const ABWESENHEIT_ARTEN = new Set(['urlaub', 'krank', 'entlastungstag', 'freizeitausgleich']);
 
+/** F-01: type of a single time block. "Fortbildung" is chosen as the day type, not per block. */
+export const ZEIT_ARTEN = { kernzeit: 'Kernzeit', verfuegungszeit: 'Verfügungszeit', vertretung: 'Vertretung', sonstiges: 'Sonstiges' };
+export const ZEIT_ART_NAMEN = { ...ZEIT_ARTEN, fortbildung: 'Fortbildung' };
+export const NOTIZ_MAX = 200;
+
 // ---------------------------------------------------------------------------
 // Dates (strings "YYYY-MM-DD", calendar arithmetic in UTC so daylight saving never matters)
 // ---------------------------------------------------------------------------
@@ -102,7 +107,7 @@ export function planBloecke(dienstplanZeilen, datum) {
   const wt = wochentagIso(datum);
   return dienstplanAm(dienstplanZeilen, datum)
     .filter((d) => d.wochentag === wt && d.beginn && d.ende) // a duty day without times has no prefill
-    .map((d) => ({ beginn: zeitKurz(d.beginn), ende: zeitKurz(d.ende) }))
+    .map((d) => ({ beginn: zeitKurz(d.beginn), ende: zeitKurz(d.ende), art: 'kernzeit', notiz: '' })) // planned blocks are always Kernzeit (F-27)
     .sort((a, b) => a.beginn.localeCompare(b.beginn));
 }
 
@@ -116,14 +121,15 @@ export function pruefeBloecke(bloecke) {
     if (!b.beginn && !b.ende) continue;
     if (!b.beginn || !b.ende) return { bloecke: [], fehler: `Zeitblock ${i + 1}: Bitte Von und Bis angeben oder den Block entfernen.` };
     if (b.ende <= b.beginn) return { bloecke: [], fehler: `Zeitblock ${i + 1}: Bis muss nach Von liegen. Einträge über Mitternacht gibt es nicht.` };
-    gueltig.push(b);
+    if ((b.notiz ?? '').trim().length > NOTIZ_MAX) return { bloecke: [], fehler: `Zeitblock ${i + 1}: Die Begründung darf höchstens ${NOTIZ_MAX} Zeichen haben.` };
+    gueltig.push({ ...b, art: b.art ?? 'kernzeit', notiz: (b.notiz ?? '').trim() });
   }
   return { bloecke: gueltig, fehler: '' };
 }
 
 /**
- * Plan for the time entries of one day. `alt` = stored rows {id, beginn, ende, art},
- * `neu` = wanted blocks {beginn, ende, art}. Unchanged rows stay untouched (so the history
+ * Plan for the time entries of one day. `alt` = stored rows {id, beginn, ende, art, notiz},
+ * `neu` = wanted blocks {beginn, ende, art, notiz (null without reason)}. Unchanged rows stay untouched (so the history
  * records only real changes); changed rows are updated, extra ones inserted/deleted.
  * Returns { einfuegen: [blocks], aendern: [{id, werte}], loeschen: [id] }.
  */
@@ -131,7 +137,7 @@ export function planeEintraege(alt, neu) {
   const a = [...alt].sort((x, y) => zeitKurz(x.beginn).localeCompare(zeitKurz(y.beginn)));
   const n = [...neu].sort((x, y) => x.beginn.localeCompare(y.beginn));
   const plan = { einfuegen: [], aendern: [], loeschen: [] };
-  const gleich = (r, b) => zeitKurz(r.beginn) === b.beginn && zeitKurz(r.ende) === b.ende && r.art === b.art;
+  const gleich = (r, b) => zeitKurz(r.beginn) === b.beginn && zeitKurz(r.ende) === b.ende && r.art === b.art && (r.notiz ?? null) === (b.notiz ?? null);
   const rest = a.filter((r) => {
     const i = n.findIndex((b) => gleich(r, b));
     if (i < 0) return true;
@@ -139,7 +145,7 @@ export function planeEintraege(alt, neu) {
     return false;
   });
   rest.forEach((r, i) => {
-    if (i < n.length) plan.aendern.push({ id: r.id, werte: { beginn: n[i].beginn, ende: n[i].ende, art: n[i].art } });
+    if (i < n.length) plan.aendern.push({ id: r.id, werte: { beginn: n[i].beginn, ende: n[i].ende, art: n[i].art, notiz: n[i].notiz ?? null } });
     else plan.loeschen.push(r.id);
   });
   plan.einfuegen = n.slice(rest.length);
@@ -308,7 +314,16 @@ export function beschreibeAenderung(h) {
       return { gruppe: 'stamm', text: `Profil geändert${felder.length ? `: ${felder.join(', ')}` : ''}` };
     }
     case 'zeiteintraege': {
-      const was = h.aktion === 'UPDATE' ? `${zeitKurz(alt.beginn)}–${zeitKurz(alt.ende)} → ${zeitKurz(neu.beginn)}–${zeitKurz(neu.ende)}` : `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}`;
+      const artText = (a) => (a && a !== 'kernzeit' ? ` (${ZEIT_ART_NAMEN[a] ?? a})` : '');
+      let was;
+      if (h.aktion === 'UPDATE') {
+        const zeit = zeitKurz(alt.beginn) === zeitKurz(neu.beginn) && zeitKurz(alt.ende) === zeitKurz(neu.ende) ? zeitKurz(neu.beginn) + '–' + zeitKurz(neu.ende) : `${zeitKurz(alt.beginn)}–${zeitKurz(alt.ende)} → ${zeitKurz(neu.beginn)}–${zeitKurz(neu.ende)}`;
+        const art = (alt.art ?? 'kernzeit') !== (neu.art ?? 'kernzeit') ? `, Art ${ZEIT_ART_NAMEN[alt.art] ?? alt.art} → ${ZEIT_ART_NAMEN[neu.art] ?? neu.art}` : '';
+        const grund = (alt.notiz ?? '') !== (neu.notiz ?? '') ? (neu.notiz ? `, Begründung „${neu.notiz}“` : ', Begründung entfernt') : '';
+        was = `${zeit}${art}${grund}`;
+      } else {
+        was = `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}${artText(d.art)}${d.notiz ? `, Begründung „${d.notiz}“` : ''}`;
+      }
       return { gruppe: 'eintraege', text: `Zeiteintrag ${datumDe(d.datum)} ${was} ${aktion}` };
     }
     case 'abwesenheiten': {
