@@ -249,18 +249,25 @@ button.wkbtn:active{background:var(--surface-2)}
 .sheet .btn{background:#1c6b59;border-color:#1c6b59;color:#fff}
 .sheet .btn.ghost{color:#1c6b59;background:#fff}
 .sheet .mute{color:#555}
-.sheet .d-voll{display:none}
-.sheet .wischen{display:none;margin:0 0 var(--s2);color:#555}
+.sheet .tageliste{display:none}
+.sheet .tk{border:1px solid #777;border-radius:var(--r-m);padding:var(--s2) var(--s3);margin-bottom:var(--s2)}
+.sheet .tk-kopf{display:flex;gap:var(--s3);justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s1)}
+.sheet .tk-kopf span{color:#333;text-align:right;overflow-wrap:anywhere}
+.sheet .tk-zahlen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin:0}
+.sheet .tk-zahlen div{min-width:0}
+.sheet .tk-zahlen dt{color:#555}
+.sheet .tk-zahlen dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
 @media (max-width:600px){
   #printOverlay{padding:var(--s2)}
-  .sheet{padding:var(--s2)}
-  .sheet .wischen{display:block}
-  .sheet table.tage{width:max-content;min-width:100%}
-  .sheet th,.sheet td{padding:4px 6px}
-  .sheet table.tage th:first-child,.sheet table.tage td:first-child{position:sticky;left:0;background:#fff;white-space:nowrap;box-shadow:1px 0 0 #777}
-  .sheet .bar .btn{padding:0 var(--s3)}
+  .sheet{padding:var(--s3)}
+  .sheet table.tage{display:none}
+  .sheet .tageliste{display:block}
+  .sheet .bar{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+  .sheet .bar #doPrint{order:-1}
+  .sheet .bar .btn{width:100%}
+  .sheet table.summe th,.sheet table.summe td{padding:6px;white-space:normal}
 }
 /* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
 @page{size:A4 portrait;margin:10mm}
@@ -280,11 +287,8 @@ button.wkbtn:active{background:var(--surface-2)}
   .sheet .sig{margin-top:8mm;gap:12mm;break-inside:avoid}
   .sheet .sig div{font-size:9pt}
   .sheet .mute{font-size:8pt}
-  .sheet .wischen{display:none!important}
-  .sheet .d-kurz{display:none!important}
-  .sheet .d-voll{display:inline!important}
-  .sheet table.tage th:first-child,.sheet table.tage td:first-child{position:static;box-shadow:none}
-  .sheet table.tage{width:100%;min-width:0}
+  .sheet .tageliste{display:none!important}
+  .sheet table.tage{display:table!important;width:100%;min-width:0}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -334,3 +338,6 @@ button.wkbtn:active{background:var(--surface-2)}
 .seg.fuenf{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .seg.fuenf::-webkit-scrollbar{display:none}
 .seg.fuenf button{flex:1 0 auto;padding:0 var(--s4);white-space:nowrap}
+/* iOS date fields have an intrinsic minimum width: let them shrink, and stack Von/Bis on narrow phones */
+input[type=date]{min-width:0;max-width:100%}
+@media (max-width:420px){.fields:has(input[type=date]){grid-template-columns:minmax(0,1fr)}}

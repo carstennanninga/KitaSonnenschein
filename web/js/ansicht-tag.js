@@ -64,6 +64,8 @@ export function renderTag(el, ctx) {
 
   const fest = () => ABWESENHEIT_ARTEN.has(D.art) || D.art === 'feiertag' || ausgeschieden(D.datum);
 
+  /** The reason field is shown for every type but Kernzeit, or while a reason exists. */
+  const notizSichtbar = (b) => (b.art !== 'kernzeit' && D.art !== 'fortbildung') || !!(b.notiz ?? '').trim();
   const leererBlock = () => ({ beginn: '', ende: '', art: 'kernzeit', notiz: '' });
   /** Per-block type (F-01). "Fortbildung" is only offered where a block already has it (a mixed day); otherwise it is the day type. */
   const artOptionen = (b) => Object.entries(b.art === 'fortbildung' ? ZEIT_ART_NAMEN : ZEIT_ARTEN).map(([k, v]) => `<option value="${k}"${k === (b.art ?? 'kernzeit') ? ' selected' : ''}>${v}</option>`).join('');
@@ -79,7 +81,7 @@ export function renderTag(el, ctx) {
         <div><label for="e${i}">Bis</label><input type="time" id="e${i}" data-i="${i}" data-k="ende" value="${esc(b.ende)}"${dis}></div>
         <button class="icon" data-del="${i}" aria-label="Zeitblock ${i + 1} entfernen"${dis}>×</button>
         <div class="blockart"><label for="a${i}">Art</label><select id="a${i}" data-i="${i}" data-k="art"${dis || (D.art === 'fortbildung' ? ' disabled' : '')}>${artOptionen(b)}</select></div>
-        ${b.art !== 'kernzeit' && D.art !== 'fortbildung' || b.notiz ? `<div class="blockart"><label for="n${i}">Begründung (optional)</label><input type="text" id="n${i}" data-i="${i}" data-k="notiz" maxlength="${NOTIZ_MAX}" autocomplete="off" value="${esc(b.notiz ?? '')}"${dis}></div>` : ''}
+        <div class="blockart" id="nw${i}"${notizSichtbar(b) ? '' : ' hidden'}><label for="n${i}">Begründung (optional)</label><input type="text" id="n${i}" data-i="${i}" data-k="notiz" maxlength="${NOTIZ_MAX}" autocomplete="off" value="${esc(b.notiz ?? '')}"${dis}></div>
       </div>`).join('') + `<button class="btn ghost full" id="add"${dis}>+ Weiteren Zeitblock</button>`;
   }
 
@@ -137,13 +139,15 @@ export function renderTag(el, ctx) {
     const ziel = e.relatedTarget;
     if (ziel && ziel.closest('.block') !== e.target.closest('.block')) return;
     D.bloecke[i].notiz = '';
-    zeichneBloecke();
+    $(`#nw${i}`, el).hidden = true; // hide only: the block (and its select) is not drawn again
   });
   el.oninput = (e) => {
     const i = e.target.dataset?.i;
     if (i === undefined) return;
     D.bloecke[i][e.target.dataset.k] = e.target.value; D.msg = '';
-    if (e.target.dataset.k === 'art') { zeichneBloecke(); $(`#${e.target.id}`, el).focus(); } // the reason field appears for every type but Kernzeit
+    // Only the reason field is shown/hidden. The select itself must stay the same element: on iOS Safari replacing it
+    // while the native picker is open leaves the picker stuck open.
+    if (e.target.dataset.k === 'art') $(`#nw${i}`, el).hidden = !notizSichtbar(D.bloecke[i]);
     zeichneErgebnis();
   };
   el.onclick = (e) => {

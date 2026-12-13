@@ -138,18 +138,26 @@ export async function renderKontoPerson(el, ctx, p) {
  * Own password. pflicht = true: first sign-in with a start password, nothing else is shown
  * (no tabs); pflicht = false: voluntary change with a way back.
  */
-export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen }) {
+export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto = null }) {
+  // voluntary: the page "Mein Konto" (intro, read-only data, password section); forced: only the password form
+  const kopfteil = pflicht ? `<h1 style="font-size:1.4rem">Eigenes Passwort wählen</h1>
+      <p>Sie haben sich mit einem Startpasswort angemeldet. Bitte wählen Sie jetzt ein eigenes Passwort, bevor es weitergeht.</p>`
+    : `<button class="btn ghost" id="pwZurueck" type="button">‹ Zurück</button>
+      <h1 style="font-size:1.4rem;margin-top:var(--s3)">Mein Konto</h1>
+      <p>Hier siehst du, mit welchem Konto du angemeldet bist, und kannst dein Passwort ändern.</p>
+      <section class="card"><h3>Meine Daten</h3><dl class="kv"><dt>Name</dt><dd>${esc(konto?.name ?? '–')}</dd><dt>Rolle</dt><dd>${esc(konto?.rolle ?? '–')}</dd><dt>E-Mail</dt><dd style="overflow-wrap:anywhere">${esc(konto?.email || '–')}</dd></dl></section>
+      <h3 style="margin-top:var(--s4)">Passwort ändern</h3>
+      <p>Ersetze dein Passwort durch ein eigenes. Es braucht mindestens 10 Zeichen. Danach meldest du dich wie gewohnt mit dem neuen Passwort an.</p>`;
   el.innerHTML = `
     <form class="login" id="pwForm" novalidate>
-      <h1 style="font-size:1.4rem">${pflicht ? 'Eigenes Passwort wählen' : 'Passwort ändern'}</h1>
-      ${pflicht ? '<p>Sie haben sich mit einem Startpasswort angemeldet. Bitte wählen Sie jetzt ein eigenes Passwort, bevor es weitergeht.</p>' : ''}
+      ${kopfteil}
       <div class="fld"><label class="lbl" for="pw1">Neues Passwort (mindestens 10 Zeichen)</label><input type="password" id="pw1" class="full" autocomplete="new-password"></div>
       <div class="fld"><label class="lbl" for="pw2">Neues Passwort wiederholen</label><input type="password" id="pw2" class="full" autocomplete="new-password"></div>
       <button class="btn full" id="pwSend" type="submit">Passwort speichern</button>
-      <button class="btn ghost full" id="pwWeg" type="button" style="margin-top:12px">${pflicht ? 'Abmelden' : 'Abbrechen'}</button>
+      ${pflicht ? '<button class="btn ghost full" id="pwWeg" type="button" style="margin-top:12px">Abmelden</button>' : ''}
       <div class="status" id="pwStatus" role="status"></div>
     </form>`;
-  $('#pwWeg', el).onclick = abbrechen;
+  (pflicht ? $('#pwWeg', el) : $('#pwZurueck', el)).onclick = abbrechen;
   $('#pwForm', el).onsubmit = async (e) => {
     e.preventDefault();
     const st = $('#pwStatus', el);

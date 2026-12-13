@@ -71,7 +71,7 @@ export function erzeugeDemoApi(rolle = 'mitarbeitende', heute = heuteIso(), { mu
   return {
     async anmelden() { return { userId: ID[rolle] }; },
     async abmelden() {},
-    sitzung: () => ({ userId: ID[rolle], mussPasswortAendern: mussEigenes }),
+    sitzung: () => ({ userId: ID[rolle], email: konten.get(ID[rolle])?.email ?? '', mussPasswortAendern: mussEigenes }),
     async passwortAendern(neu) {
       if (String(neu).length < 10) throw new Error('Das Passwort muss mindestens 10 Zeichen lang sein.');
       mussEigenes = false;

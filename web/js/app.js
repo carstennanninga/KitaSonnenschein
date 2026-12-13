@@ -64,7 +64,9 @@ function kopf(titel, who = '') {
   $('#who').textContent = who;
   $('#avatar').hidden = !who;
   $('#avatar').textContent = who ? `${ctx?.profil?.vorname?.[0] ?? ''}${ctx?.profil?.nachname?.[0] ?? ''}`.toUpperCase() : '';
-  $('#avatar').title = who;
+  const initialen = $('#avatar').textContent;
+  $('#avatar').title = who ? 'Mein Konto' : '';
+  $('#avatar').setAttribute('aria-label', `${initialen} – Mein Konto`); // the accessible name contains the visible initials
   $('#logout').hidden = !who;
   $('#tabs').hidden = !who;
   if (!who) $('#tabs').innerHTML = '';
@@ -132,9 +134,10 @@ function zeigeLogin(email = '') {
 
 /** Own password screen. Forced (nothing else visible) after a start password, otherwise voluntary. */
 function zeigePasswortWahl(pflicht) {
-  kopf(null);
+  kopf(pflicht ? null : 'Mein Konto');
   renderPasswortWahl($('#inhalt'), api, {
     pflicht,
+    konto: pflicht || !ctx ? null : { name: `${ctx.profil.vorname} ${ctx.profil.nachname}`, rolle: ROLLEN[ctx.profil.rolle], email: api.sitzung()?.email },
     fertig: () => hochfahren().catch((e) => { zeigeLogin(); $('#loginStatus').className = 'status bad'; $('#loginStatus').textContent = e.message; }),
     abbrechen: pflicht ? async () => { await api.abmelden(); ctx = null; zeigeLogin(); } : () => hochfahren().catch((e) => zeigeMeldung(e.message)),
   });
@@ -162,9 +165,9 @@ async function hochfahren() {
   $('#tabs').innerHTML = `<div class="tabbar-in">${tabs.map((t) => `<button data-tab="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg><span>${TABS[t]}</span></button>`).join('')}</div>`;
   $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); nachOben(); $('#inhalt').focus({ preventScroll: true }); } };
   kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
-  // the avatar doubles as "change password" (own password, any time)
+  // the avatar opens "Mein Konto" (own data, change password), for every role
   const av = $('#avatar');
-  av.setAttribute('role', 'button'); av.tabIndex = 0; av.setAttribute('aria-label', `${av.textContent} – Passwort ändern`); // the accessible name must contain the visible text (initials) av.title = 'Passwort ändern';
+  av.setAttribute('role', 'button'); av.tabIndex = 0;
   av.onclick = () => zeigePasswortWahl(false);
   av.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeigePasswortWahl(false); } };
   zeichne();

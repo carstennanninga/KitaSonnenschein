@@ -3,7 +3,7 @@
 // the rest of the app uses just the functions of the object returned by erzeugeApi().
 //
 // Interface (shared with demo-api.js):
-//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId, mussPasswortAendern } | null
+//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId, email, mussPasswortAendern } | null
 //   funktion(name, body) -> json (Edge Function with the JWT of the signed-in person)
 //   passwortAendern(neu)  own password via the "konten" function, then signs in again with it
 //   liste(tabelle, { filter, order, select }) -> rows (paged, no 1000-row cut-off)
@@ -147,7 +147,7 @@ export function erzeugeApi({ url, anonKey, speicher = globalThis.localStorage, f
       if (t) await senden('/auth/v1/logout', { method: 'POST', token: t }).catch(() => {}); // local sign-out counts even if this fails
     },
     // "must choose an own password" flag: set by the Leitung in app_metadata, cannot be changed by the person
-    sitzung: () => (sitz ? { userId: sitz.userId, mussPasswortAendern: jwtDaten(sitz.access_token).app_metadata?.muss_passwort_aendern === true } : null),
+    sitzung: () => (sitz ? { userId: sitz.userId, email: jwtDaten(sitz.access_token).email ?? '', mussPasswortAendern: jwtDaten(sitz.access_token).app_metadata?.muss_passwort_aendern === true } : null),
 
     async funktion(name, body) {
       return senden(`/functions/v1/${name}`, { method: 'POST', body, token: await token() });
