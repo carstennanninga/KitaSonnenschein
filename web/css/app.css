@@ -106,7 +106,7 @@ input:disabled,select:disabled{opacity:.6}
 input:focus,select:focus{border-color:var(--accent)}
 input:focus:not(:focus-visible),select:focus:not(:focus-visible){outline:none}
 input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-input::placeholder{color:var(--muted);opacity:.8}
+input::placeholder{color:var(--muted);opacity:1} /* full opacity: at .8 the light placeholder fell to 4.0:1 (NF-09 needs 4.5:1) */
 
 /* segmented control and toggle chips */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);padding:var(--s1);background:var(--surface-2);border-radius:var(--r-m);margin-bottom:var(--s3)}
@@ -228,22 +228,36 @@ button.wkbtn:active{background:var(--surface-2)}
   main.wide{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 }
 
-/* ---- print sheet (Monatsbogen), always light ---- */
+/* ---- print sheet (Monatsbogen), always light ----
+   NF-09 (text >= 16 px) applies to the SCREEN preview, so the sheet is 16 px on every screen size.
+   On phones the table is wider than the screen: it scrolls sideways with the date column fixed, the
+   date is short ("Mo 07.", month and year are in the heading) and the column heads are short.
+   Only the printout (@media print below) uses smaller type so that a whole month fits on one page. */
 #printOverlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);overflow:auto;padding:var(--s4)}
 #printOverlay.open{display:block}
-.sheet{overflow-x:auto;background:#fff;color:#111;max-width:820px;margin:0 auto;padding:24px;border-radius:var(--r-m);font-size:15px}
+.sheet{overflow-x:auto;background:#fff;color:#111;max-width:820px;margin:0 auto;padding:24px;border-radius:var(--r-m);font-size:1rem}
 .sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}
 .sheet th,.sheet td{border:1px solid #777;padding:4px 7px;text-align:left}
 .sheet .num{text-align:right}
 .sheet .sig{display:flex;gap:30px;margin-top:36px}
-.sheet .sig div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:13px}
+.sheet .sig div{flex:1;border-top:1px solid #111;padding-top:4px}
 .sheet .bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
 .sheet .btn{background:#1c6b59;border-color:#1c6b59;color:#fff}
 .sheet .btn.ghost{color:#1c6b59;background:#fff}
 .sheet .mute{color:#555}
+.sheet .d-voll{display:none}
+.sheet .wischen{display:none;margin:0 0 var(--s2);color:#555}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
-@media (max-width:480px){#printOverlay{padding:var(--s2)}.sheet{padding:8px;font-size:13px}.sheet th,.sheet td{padding:3px}.sheet td:first-child{white-space:nowrap}.sheet .bar .btn{padding:0 var(--s3)}}
+@media (max-width:600px){
+  #printOverlay{padding:var(--s2)}
+  .sheet{padding:var(--s2)}
+  .sheet .wischen{display:block}
+  .sheet table.tage{width:max-content;min-width:100%}
+  .sheet th,.sheet td{padding:4px 6px}
+  .sheet table.tage th:first-child,.sheet table.tage td:first-child{position:sticky;left:0;background:#fff;white-space:nowrap;box-shadow:1px 0 0 #777}
+  .sheet .bar .btn{padding:0 var(--s3)}
+}
 /* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -262,6 +276,11 @@ button.wkbtn:active{background:var(--surface-2)}
   .sheet .sig{margin-top:8mm;gap:12mm;break-inside:avoid}
   .sheet .sig div{font-size:9pt}
   .sheet .mute{font-size:8pt}
+  .sheet .wischen{display:none!important}
+  .sheet .d-kurz{display:none!important}
+  .sheet .d-voll{display:inline!important}
+  .sheet table.tage th:first-child,.sheet table.tage td:first-child{position:static;box-shadow:none}
+  .sheet table.tage{width:100%;min-width:0}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -304,7 +323,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .ausgeschieden{margin-top:var(--s3)}
 .ausgeschieden>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 /* four tabs in the person view of the Leitung must fit on a 360 px phone */
-.seg.vier button{padding:0 2px;font-size:.84rem;white-space:nowrap}
-.seg.vier{grid-auto-flow:row;grid-template-columns:1.45fr 1.55fr .95fr .95fr}
+.seg.vier button{padding:0 var(--s2)}
+.seg.vier{grid-auto-flow:row;grid-template-columns:1fr 1fr} /* 2x2 at 16 px: four tabs do not fit in one row on a phone */
 /* Leitung sees 5 sub views (incl. Konto): two rows, font stays 16px */
 .seg.fuenf{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
