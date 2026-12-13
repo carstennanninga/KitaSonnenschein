@@ -10,7 +10,7 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
     hideTip();
     const m = wochenModell(subj.daten, subj.profil, st.datum, ctx.heute);
     const tiptext = m.laufend
-      ? `Die laufende Woche zählt das Soll nur bis heute (${datumKurz(ctx.heute)}). Spätere Tage zeigen – und zählen nicht in die Summe. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00, bis etwas eingetragen ist.`
+      ? `Die laufende Woche zählt das Soll nur bis heute (${datumKurz(ctx.heute)}). Spätere Tage zeigen – und zählen nicht in die Summe. Vergangene Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00; heute gilt erst ab morgen als offen.`
       : 'Vergangene Wochen zählen voll, spätere Tage einer laufenden Woche zählen nicht. Tage ohne Eintrag stehen als „offen“ und zählen mit Ist 0:00.';
     const offen = offeneTageInfo(subj.daten, subj.profil, ctx.heute);
     el.innerHTML = `

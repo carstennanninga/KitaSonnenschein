@@ -164,7 +164,7 @@ describe('Ansichtsmodelle (Zahlen kommen aus dem Rechenkern)', () => {
     const m = wochenModell(d, profil, '2026-12-09', '2026-12-08'); // today = Tuesday
     assert.equal(m.tage.length, 7);
     assert.equal(m.tage[2].status, 'später');
-    assert.equal(m.tage[1].status, 'offen');
+    assert.equal(m.tage[1].status, 'heute'); // today is not "offen" yet (banner rule), but it counts in the sum
     assert.equal(formatDauer(m.summe.sollTick), '11:30');
     const zeilenSoll = m.tage.filter((t) => t.zaehlt).reduce((s, t) => s + t.bil.sollTick, 0);
     assert.equal(zeilenSoll, m.summe.sollTick);
@@ -493,3 +493,24 @@ describe('Leitung bucht Abwesenheit für eine Person (F-37)', () => {
     assert.ok((await ladeDaten(api, profil.id)).abwesenheiten.some((x) => x.von === '2027-04-05' && x.bis === '2027-04-09'));
   });
 });
+
+describe('Austritt in Tag und Woche (F-32)', () => {
+  const d = () => ({ ...daten(), austritt: '2026-12-09' });
+  test('Tagesbilanz nach dem Austritt hat kein Soll, der Austrittstag noch', async () => {
+    const { tagesBilanz } = await import('../js/rechenkern.js');
+    assert.equal(tagesBilanz('2026-12-10', d()).sollTick, 0);
+    assert.equal(tagesBilanz('2026-12-10', d()).nachAustritt, true);
+    assert.ok(tagesBilanz('2026-12-09', d()).sollTick > 0);
+  });
+  test('tagVorschau mit mitAustritt zeigt nach dem Austritt kein Soll', async () => {
+    const { mitAustritt } = await import('../js/modelle.js');
+    const v = tagVorschau(mitAustritt(leereDatenMit(), { austritt: '2026-12-09' }), '2026-12-10', { art: 'arbeit', bloecke: [{ beginn: '08:00', ende: '13:00' }] });
+    assert.equal(v.bil.sollTick, 0);
+  });
+  test('heute ohne Eintrag steht in der Woche nicht als „offen“', () => {
+    const w = wochenModell(daten(), profil, '2026-12-09', '2026-12-09');
+    assert.equal(w.tage.find((t) => t.datum === '2026-12-09').status, 'heute');
+    assert.equal(w.tage.find((t) => t.datum === '2026-12-08').status, 'offen');
+  });
+});
+const leereDatenMit = () => ({ ...daten(), austritt: undefined });

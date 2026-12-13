@@ -127,7 +127,7 @@ export function wochenModell(daten, profil, datum, heute) {
     else if (b.abwesenheit) status = ARTEN[b.abwesenheit];
     else if (eintraege.length) status = eintraege.every((e) => e.art === 'fortbildung') ? 'Fortbildung' : 'Gearbeitet';
     else if (b.feiertag) status = 'Feiertag';
-    else if (b.sollTick > 0) status = 'offen';
+    else if (b.sollTick > 0) status = tag === heute ? 'heute' : 'offen'; // same rule as the banner: today is not open yet
     else status = 'dienstfrei';
     return {
       datum: tag, label: `${wochentagKurz(tag)} ${datumKurz(tag)}`, status, zaehlt: !zukunft && !vorStart && !ausgeschieden,

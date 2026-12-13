@@ -55,7 +55,8 @@ button{cursor:pointer}
 .shell{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .appbar{position:-webkit-sticky;position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--s3);min-height:calc(60px + env(safe-area-inset-top));padding:calc(var(--s2) + env(safe-area-inset-top)) max(var(--s4),env(safe-area-inset-right)) var(--s2) max(var(--s4),env(safe-area-inset-left));background:var(--surface);border-bottom:1px solid var(--line)}
 .appbar strong{font-size:var(--fs-2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.appbar .avatar{margin-left:auto;width:40px;height:40px;font-size:1rem}
+.appbar .avatar{margin-left:auto;width:44px;height:44px;font-size:1rem}
+.appbar .avatar[role=button]{cursor:pointer}
 .appbar .who{display:none;min-width:0;color:var(--muted);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{flex:1;width:100%;margin:0 auto;padding:var(--s4) max(var(--s4),env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(var(--s4),env(safe-area-inset-left))}
 main:focus{outline:none}
@@ -128,7 +129,8 @@ input::placeholder{color:var(--muted);opacity:.8}
 .status.ok{color:var(--plus);font-weight:600}
 .status.bad{color:var(--minus);font-weight:600}
 .status.warn{color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:0 var(--s3);font-weight:600}
-.msgline{height:1.8em;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.msgline{height:3.1em;line-height:1.5;font-weight:600;overflow:hidden} /* two reserved lines: confirmation texts wrap instead of ending in … */
+@media (max-width:480px){.msgline{height:4.6em}}
 .msgline.ok{color:var(--plus)}.msgline.bad{color:var(--minus)}
 .plus{color:var(--plus)}.minus{color:var(--minus)}.zero{color:var(--text)}
 
@@ -241,7 +243,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .sheet .mute{color:#555}
 @media (max-width:480px){.two.einspaltig{grid-template-columns:1fr}}
 @media (max-width:420px){main{padding-left:max(var(--s3),env(safe-area-inset-left));padding-right:max(var(--s3),env(safe-area-inset-right))}.card{padding:var(--s3)}}
-@media (max-width:480px){.sheet{padding:12px}.sheet th,.sheet td{padding:4px}}
+@media (max-width:480px){#printOverlay{padding:var(--s2)}.sheet{padding:8px;font-size:13px}.sheet th,.sheet td{padding:3px}.sheet td:first-child{white-space:nowrap}.sheet .bar .btn{padding:0 var(--s3)}}
 /* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -276,10 +278,19 @@ button.wkbtn:active{background:var(--surface-2)}
 
 .sub-h{margin:var(--s4) 0 var(--s2);font-size:1rem}
 .hol li span.act{display:flex;gap:var(--s2);flex:none}
+.hol li{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)} /* the 'Löschen?' confirmation may wrap below the text instead of overflowing */
+.hol li span.act .icon.wide,.hol li span.act .icon[data-sicher]{padding:0 var(--s3);white-space:nowrap}
 .hol.vorschlag{height:16em}
 .chk{display:flex;align-items:center;gap:var(--s3);min-height:48px;width:100%}
 .chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--accent)}
 .hol[hidden]{display:none}
+
+/* ---- accounts: start password box, account rows ---- */
+.pwbox{margin:var(--s3) 0}
+.pw-zeichen{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s4);padding:var(--s4) var(--s3);margin-bottom:var(--s3);background:var(--surface-2);border:2px dashed var(--accent);border-radius:var(--r-l);font:700 var(--fs-4)/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;user-select:all}
+.pw-hinweis{margin:var(--s3) 0 0;font-weight:600;color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:var(--s3)}
+.kto{display:flex;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s2);flex-wrap:wrap}
+.kto strong{overflow-wrap:anywhere}
 
 /* F-33: notice for days still open (Tag and Woche) */
 .offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-l);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
@@ -295,3 +306,5 @@ button.wkbtn:active{background:var(--surface-2)}
 /* four tabs in the person view of the Leitung must fit on a 360 px phone */
 .seg.vier button{padding:0 2px;font-size:.84rem;white-space:nowrap}
 .seg.vier{grid-auto-flow:row;grid-template-columns:1.45fr 1.55fr .95fr .95fr}
+/* Leitung sees 5 sub views (incl. Konto): two rows, font stays 16px */
+.seg.fuenf{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}

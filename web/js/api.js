@@ -3,7 +3,9 @@
 // the rest of the app uses just the functions of the object returned by erzeugeApi().
 //
 // Interface (shared with demo-api.js):
-//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId } | null
+//   anmelden(email, passwort) -> { userId }      abmelden()      sitzung() -> { userId, mussPasswortAendern } | null
+//   funktion(name, body) -> json (Edge Function with the JWT of the signed-in person)
+//   passwortAendern(neu)  own password via the "konten" function, then signs in again with it
 //   liste(tabelle, { filter, order, select }) -> rows (paged, no 1000-row cut-off)
 //   einfuegen(tabelle, zeilen) -> rows           aendern(tabelle, id, werte, spalte = 'id') -> row
 //   loeschen(tabelle, id, spalte = 'id')                        upsert(tabelle, zeilen, onConflict) -> rows
@@ -33,10 +35,30 @@ export function filterZuParametern(filter = {}) {
   return out;
 }
 
+/** Claims of a JWT (payload only, no signature check: the server checks it; the app only reads the flag). */
+export function jwtDaten(token) {
+  try {
+    const b64 = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
+  } catch {
+    return {};
+  }
+}
+
 /** Plain-language German message for an error body of Auth or PostgREST. */
 export function fehlerText(status, body) {
+  if (typeof body?.fehler === 'string') return body.fehler; // Edge Function: already German
   const roh = String(body?.msg ?? body?.message ?? body?.error_description ?? body?.error ?? '');
   if (/invalid login credentials|invalid_credentials/i.test(roh)) return 'E-Mail oder Passwort stimmt nicht.';
+  const code = String(body?.error_code ?? '');
+  // Auth error codes that would otherwise show up in English (the code is checked as well as the text)
+  if (code === 'user_banned' || /user is banned|user_banned/i.test(roh)) return 'Dieses Konto ist gesperrt. Bitte wende dich an die Leitung.';
+  if (code === 'email_not_confirmed' || /email not confirmed/i.test(roh)) return 'Die E-Mail-Adresse ist noch nicht bestätigt. Bitte wende dich an die Leitung.';
+  if (status === 429 || /over_.*rate_limit|rate limit/i.test(code + roh)) return 'Zu viele Versuche. Bitte warte einen Moment und versuche es dann erneut.';
+  if (code === 'weak_password' || /password.*(weak|short)|at least \d+ char/i.test(roh)) return 'Das Passwort ist zu schwach. Bitte ein längeres wählen.';
+  if (code === 'same_password' || /different from the old/i.test(roh)) return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
+  if (code === 'user_not_found' || /user not found/i.test(roh)) return 'Dieses Konto gibt es nicht mehr. Bitte wende dich an die Leitung.';
+  if (/refresh_token|invalid refresh token|session_(expired|not_found)/i.test(code + roh)) return 'Die Anmeldung ist abgelaufen. Bitte neu anmelden.';
   if (status === 401 || status === 403) return 'Dafür fehlt die Berechtigung. Bitte neu anmelden.';
   if (status === 0) return 'Keine Verbindung. Bitte Internet prüfen und erneut versuchen.';
   if (/check constraint|violates/i.test(roh)) return 'Die Eingabe passt nicht zu den Regeln der Datenbank.';
@@ -124,7 +146,18 @@ export function erzeugeApi({ url, anonKey, speicher = globalThis.localStorage, f
       sichern();
       if (t) await senden('/auth/v1/logout', { method: 'POST', token: t }).catch(() => {}); // local sign-out counts even if this fails
     },
-    sitzung: () => (sitz ? { userId: sitz.userId } : null),
+    // "must choose an own password" flag: set by the Leitung in app_metadata, cannot be changed by the person
+    sitzung: () => (sitz ? { userId: sitz.userId, mussPasswortAendern: jwtDaten(sitz.access_token).app_metadata?.muss_passwort_aendern === true } : null),
+
+    async funktion(name, body) {
+      return senden(`/functions/v1/${name}`, { method: 'POST', body, token: await token() });
+    },
+    async passwortAendern(neu) {
+      const email = jwtDaten(await token()).email;
+      await this.funktion('konten', { aktion: 'eigenes_passwort', passwort: neu });
+      // The old token still carries the flag: a fresh sign-in with the new password replaces it.
+      return this.anmelden(email, neu);
+    },
 
     async liste(tabelle, { filter = {}, order = null, select = '*' } = {}) {
       const alle = [];

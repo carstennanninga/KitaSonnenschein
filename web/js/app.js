@@ -10,6 +10,7 @@ import { renderTag } from './ansicht-tag.js';
 import { renderWoche } from './ansicht-woche.js';
 import { renderMonat } from './ansicht-monat.js';
 import { renderLeitung } from './ansicht-leitung.js';
+import { renderPasswortWahl } from './ansicht-konten.js';
 import { ladeOeffnungOeffentlich, oeffnungHtml } from './oeffnung.js';
 
 const ROLLEN = { mitarbeitende: 'Mitarbeitende', leitung: 'Leitung', traeger: 'Träger · nur lesen' };
@@ -38,7 +39,7 @@ async function start() {
   initDruck();
   if (demoRolle) {
     const { erzeugeDemoApi } = await import('./demo-api.js');
-    api = erzeugeDemoApi(demoRolle, heuteFest ?? heuteIso());
+    api = erzeugeDemoApi(demoRolle, heuteFest ?? heuteIso(), { muss: params.get('muss') === '1' });
   } else {
     if (!SUPABASE_ANON_KEY) return zeigeMeldung('Die Seite ist noch nicht eingerichtet: Der öffentliche Schlüssel fehlt in js/config.js.');
     api = erzeugeApi({ url: SUPABASE_URL, anonKey: SUPABASE_ANON_KEY });
@@ -129,7 +130,18 @@ function zeigeLogin(email = '') {
   };
 }
 
+/** Own password screen. Forced (nothing else visible) after a start password, otherwise voluntary. */
+function zeigePasswortWahl(pflicht) {
+  kopf(null);
+  renderPasswortWahl($('#inhalt'), api, {
+    pflicht,
+    fertig: () => hochfahren().catch((e) => { zeigeLogin(); $('#loginStatus').className = 'status bad'; $('#loginStatus').textContent = e.message; }),
+    abbrechen: pflicht ? async () => { await api.abmelden(); ctx = null; zeigeLogin(); } : () => hochfahren().catch((e) => zeigeMeldung(e.message)),
+  });
+}
+
 async function hochfahren() {
+  if (api.sitzung().mussPasswortAendern) return zeigePasswortWahl(true);
   const userId = api.sitzung().userId;
   const profil = await ladeProfil(api, userId);
   if (!profil) throw new Error('Für dieses Konto ist noch kein Profil angelegt. Bitte die Leitung informieren.');
@@ -150,6 +162,11 @@ async function hochfahren() {
   $('#tabs').innerHTML = `<div class="tabbar-in">${tabs.map((t) => `<button data-tab="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg><span>${TABS[t]}</span></button>`).join('')}</div>`;
   $('#tabs').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (b) { ctx.state.tab = b.dataset.tab; zeichne(); nachOben(); $('#inhalt').focus({ preventScroll: true }); } };
   kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
+  // the avatar doubles as "change password" (own password, any time)
+  const av = $('#avatar');
+  av.setAttribute('role', 'button'); av.tabIndex = 0; av.setAttribute('aria-label', 'Passwort ändern'); av.title = 'Passwort ändern';
+  av.onclick = () => zeigePasswortWahl(false);
+  av.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeigePasswortWahl(false); } };
   zeichne();
 }
 
