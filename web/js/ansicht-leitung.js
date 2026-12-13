@@ -69,11 +69,11 @@ function zeigeListe(el, ctx, L, nurLesen) {
   const dis = nurLesen ? ' disabled' : '';
   el.innerHTML = `
     <section class="card">
-      <div class="setrow"><label for="grenze" class="lbl">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis. Vorgabe 40:00, die Leitung kann ihn ändern. Er gilt für alle und erscheint auch in der Monatsansicht der Beschäftigten.', 'Hinweisgrenze')}</label>
+      <div class="setrow"><label for="grenze" class="lbl">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis, auch in der Monatsansicht der Beschäftigten. Gilt für alle.', 'Hinweisgrenze')}</label>
         <input type="text" id="grenze" inputmode="numeric" value="${minutenText(ctx.grenzeMin)}" aria-label="Hinweisgrenze in Stunden und Minuten"${dis}>
         <button class="btn ghost" id="grenzeSpeichern"${dis}>Übernehmen</button></div>
       <div class="msgline" id="msg" role="status"></div>
-      <div class="setrow"><label for="verfall" class="lbl">Resturlaub verfällt am${tip('Urlaub aus dem Vorjahr, der bis zu diesem Tag nicht genommen ist, verfällt. Vorgabe 31.03. Der Tag selbst zählt noch. Format TT.MM.', 'Verfall Resturlaub')}</label>
+      <div class="setrow"><label for="verfall" class="lbl">Resturlaub verfällt am${tip('Urlaub aus dem Vorjahr, der bis zu diesem Tag nicht genommen ist, verfällt. Der Tag selbst zählt noch. Vorgabe 31.03., Format TT.MM.', 'Verfall Resturlaub')}</label>
         <input type="text" id="verfall" inputmode="numeric" value="${stichtagText(ctx.verfall)}" aria-label="Verfallstag des Resturlaubs, Tag und Monat"${dis}>
         <button class="btn ghost" id="verfallSpeichern"${dis}>Übernehmen</button></div>
       <div class="msgline" id="vmsg" role="status"></div>
@@ -86,13 +86,13 @@ function zeigeListe(el, ctx, L, nurLesen) {
     <details class="ausgeschieden" id="ausBereich"${ausgeschiedene(ctx).length ? '' : ' hidden'}${L.ausOffen ? ' open' : ''}><summary>Ausgeschieden (${ausgeschiedene(ctx).length})</summary>
       <ul class="list" id="listeAus"></ul></details>
     <section class="card" style="margin-top:16px">
-      <h3>Feiertage${tip('Ein Feiertag an einem Arbeitstag schreibt das Tagessoll gut, an einem dienstfreien Tag nicht. Die Leitung pflegt die Tage, abhängig vom Bundesland.', 'Feiertage')}</h3>
+      <h3>Feiertage${tip('Feiertage an Arbeitstagen schreiben das Tagessoll gut, an dienstfreien Tagen nicht.', 'Feiertage')}</h3>
       <div class="fields"><div><label class="lbl" for="fhDatum">Datum</label><input type="date" id="fhDatum"${dis}></div>
         <div><label class="lbl" for="fhName">Bezeichnung</label><input type="text" id="fhName" maxlength="60"${dis}></div></div>
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="fhAdd"${dis}>Feiertag speichern</button></div>
       <div class="msgline" id="fhMsg" role="status"></div>
       <ul class="hol" id="fhListe"></ul>
-      <h4 class="sub-h">Feiertage vorschlagen${tip('Die App berechnet die gesetzlichen Feiertage des Bundeslands für das Jahr. Regionale Feiertage einzelner Gemeinden sind nicht dabei. Bitte prüfen, dann die gewünschten übernehmen. Schon eingetragene Tage werden nicht doppelt angelegt.', 'Feiertage vorschlagen')}</h4>
+      <h4 class="sub-h">Feiertage vorschlagen${tip('Nur landesweite Feiertage. Örtliche einzelner Gemeinden fehlen und müssen von Hand ergänzt werden.', 'Feiertage vorschlagen')}</h4>
       <div class="fields"><div><label class="lbl" for="fvJahr">Jahr</label><input type="text" inputmode="numeric" id="fvJahr" maxlength="4" value="${Number(ctx.heute.slice(0, 4)) + 1}"${dis}></div>
         <div><label class="lbl" for="fvLand">Bundesland</label><select id="fvLand"${dis}><option value="">Bitte wählen</option>${LAENDER.map((l) => `<option value="${l.kuerzel}"${l.kuerzel === letztesLand() ? ' selected' : ''}>${l.name}</option>`).join('')}</select></div></div>
       <div style="margin:12px 0 4px"><button class="btn ghost full" id="fvBtn"${dis}>Vorschlagen</button></div>
@@ -101,7 +101,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <div class="msgline" id="fvMsg" role="status"></div>
     </section>
     <section class="card" style="margin-top:16px">
-      <h3>Schließzeiten${tip('Z. B. Sommerferien: einmal für alle Beschäftigten als Urlaub oder Freizeitausgleich eintragen. Bereits eingetragene Abwesenheiten in diesem Zeitraum werden ersetzt; Zeiteinträge bleiben unberührt.', 'Schließzeiten')}</h3>
+      <h3>Schließzeiten${tip('Einmal für alle, z. B. Sommerferien. Abwesenheiten im Zeitraum werden ersetzt, Zeiteinträge bleiben.', 'Schließzeiten')}</h3>
       <div class="fields"><div><label class="lbl" for="szVon">Von</label><input type="date" id="szVon"${dis}></div>
         <div><label class="lbl" for="szBis">Bis</label><input type="date" id="szBis"${dis}></div>
         <div class="wide"><label class="lbl" for="szArt">Als</label><select id="szArt"${dis}><option value="urlaub">Urlaub</option><option value="freizeitausgleich">Freizeitausgleich</option></select></div></div>
@@ -251,7 +251,7 @@ function zeigePerson(el, ctx, L, nurLesen) {
   const subj = { profil: p, daten: ctx.alle.daten.get(p.id) };
   el.innerHTML = `
     <button class="btn ghost zurueck" id="zurueck">‹ Zurück zur Liste</button>
-    ${p.austritt ? `<section class="card endsaldo"><span>Endsaldo zum ${datumDe(p.austritt)}${tip('Saldo bis einschließlich zum Austrittstag. Danach gibt es kein Soll mehr, der Wert ändert sich nicht.', 'Endsaldo')}</span><strong class="${klasse(endsaldoPerson(p, subj.daten))}">${saldo(endsaldoPerson(p, subj.daten))}</strong></section>` : ''}
+    ${p.austritt ? `<section class="card endsaldo"><span>Endsaldo zum ${datumDe(p.austritt)}</span><strong class="${klasse(endsaldoPerson(p, subj.daten))}">${saldo(endsaldoPerson(p, subj.daten))}</strong></section>` : ''}
     <div class="seg ${nurLesen ? 'vier' : 'fuenf'}" role="group" aria-label="Ansicht">
       ${[['stamm', 'Stammdaten'], ['abw', 'Abwesenheit'], ['woche', 'Woche'], ['monat', 'Monat'], ...(nurLesen ? [] : [['konto', 'Konto']])].map(([k, t]) => `<button data-sub="${k}" aria-pressed="${L.sub === k}">${t}</button>`).join('')}
     </div>
@@ -287,24 +287,24 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
   el.innerHTML = `
     <section class="card"><h3>Arbeitszeit</h3>
     <div class="fields">
-      <div><label class="lbl" for="fGrund">Grundzeit${tip('Feste Stunden pro Woche am Kind, im Format h:mm.', 'Grundzeit')}</label><input type="text" inputmode="numeric" id="fGrund" placeholder="h:mm" value="${v(vertrag?.grundzeit_min, minutenText)}"${dis}></div>
-      <div><label class="lbl" for="fVz">Verfügungszeit${tip('VZ: Zeit für Vorbereitung und Besprechung, zählt zum Soll. Format h:mm.', 'Verfügungszeit')}</label><input type="text" inputmode="numeric" id="fVz" placeholder="h:mm" value="${v(vertrag?.vz_min, minutenText)}"${dis}></div>
-      <div class="wide"><span class="lbl" id="lblTage">Arbeitstage${tip('Arbeitstage laut Dienstplan, auch Samstag und Sonntag. Daraus wird das Tagessoll berechnet.', 'Arbeitstage')}</span>
+      <div><label class="lbl" for="fGrund">Grundzeit${tip('Wöchentliche Zeit am Kind.', 'Grundzeit')}</label><input type="text" inputmode="numeric" id="fGrund" placeholder="h:mm" value="${v(vertrag?.grundzeit_min, minutenText)}"${dis}></div>
+      <div><label class="lbl" for="fVz">Verfügungszeit${tip('Verfügungszeit: Vorbereitung und Besprechung, zählt zum Soll.', 'Verfügungszeit')}</label><input type="text" inputmode="numeric" id="fVz" placeholder="h:mm" value="${v(vertrag?.vz_min, minutenText)}"${dis}></div>
+      <div class="wide"><span class="lbl" id="lblTage">Arbeitstage</span>
         <div class="chips days7" id="fDays" role="group" aria-labelledby="lblTage">${WOCHENTAGE.map((d, i) => `<button class="chip" aria-pressed="${tage[i]}" data-d="${i}"${dis}>${d}</button>`).join('')}</div></div>
-      <div class="wide"><span class="lbl">Dienstzeiten${tip('Dienst von–bis je Arbeitstag. Daraus wird der Tag im Eintragen vorbelegt („Wie geplant bestätigen“). Ohne Zeiten bleibt der Tag ein Arbeitstag, aber ohne Vorbelegung.', 'Dienstzeiten')}</span>
+      <div class="wide"><span class="lbl">Dienstzeiten${tip('Daraus wird der Tag beim Eintragen vorbelegt („Wie geplant bestätigen“).', 'Dienstzeiten')}</span>
         <div class="dienste" id="fDienste">${WOCHENTAGE.map((d, i) => `<div class="dienst" data-w="${i}"${tage[i] ? '' : ' hidden'}><span class="tag">${d}</span><input type="time" id="fDv${i}" aria-label="${d} Dienst von" value="${zeiten[i].beginn}"${dis}><input type="time" id="fDb${i}" aria-label="${d} Dienst bis" value="${zeiten[i].ende}"${dis}>${mehrfach[i] ? '<small class="muted extra">weitere Dienstzeiten bleiben erhalten</small>' : ''}</div>`).join('')}</div>
         <p class="muted hinweis">Leer lassen, wenn der Tag keine feste Dienstzeit hat.</p></div>
     </div>
     <div class="tsoll"><span>Tagessoll<span id="tsTip"></span></span><strong id="fTagessoll" aria-live="polite"></strong></div>
     <div class="fields" style="margin-top:12px">
       <div><label class="lbl" for="fUrlaub">Urlaub (Tage/Jahr)</label><input type="text" inputmode="decimal" id="fUrlaub" placeholder="Tage" value="${vertrag ? tageText(Number(vertrag.urlaubstage_jahr)) : ''}"${dis}></div>
-      <div><label class="lbl" for="fAb">Gültig ab${tip('Grundzeit, VZ, Arbeitstage und Urlaub gelten ab diesem Datum. Gerechnet wird je Tag mit den Werten, die an diesem Tag galten; frühere Tage bleiben unverändert.', 'Gültig ab')}</label><input type="date" id="fAb" value="${vertrag ? ctx.heute : p.startdatum}"${dis}></div>
+      <div><label class="lbl" for="fAb">Gültig ab${tip('Neue Werte gelten ab diesem Tag, frühere Tage rechnen mit den alten.', 'Gültig ab')}</label><input type="date" id="fAb" value="${vertrag ? ctx.heute : p.startdatum}"${dis}></div>
     </div></section>
     <section class="card"><h3>Startwerte</h3>
     <div class="fields">
-      <div><label class="lbl" for="fStart">Startsaldo${tip('Übertrag aus den Papierzetteln, mit Vorzeichen, z. B. +1:30.', 'Startsaldo')}</label><input type="text" id="fStart" placeholder="±h:mm" value="${minutenSaldoText(p.startsaldo_min ?? 0)}"${dis}></div>
+      <div><label class="lbl" for="fStart">Startsaldo${tip('Übertrag aus den Papierzetteln, mit Vorzeichen (z. B. +1:30).', 'Startsaldo')}</label><input type="text" id="fStart" placeholder="±h:mm" value="${minutenSaldoText(p.startsaldo_min ?? 0)}"${dis}></div>
       <div><label class="lbl" for="fStartDatum">Startdatum${tip('Ab diesem Tag zählt die Erfassung. Davor gilt nur der Startsaldo.', 'Startdatum')}</label><input type="date" id="fStartDatum" value="${p.startdatum}"${dis}></div>
-      <div><label class="lbl" for="fAustritt">Austrittsdatum${tip('Letzter Arbeitstag, optional. Ab dem Tag danach gibt es kein Soll mehr, auch keine offenen Tage als Minus. Der Endsaldo steht dann fest, die Person erscheint unter „Ausgeschieden“. Zum Zurücknehmen das Feld leeren. Den Zugang sperrt die Kontenverwaltung.', 'Austrittsdatum')}</label><input type="date" id="fAustritt" value="${p.austritt ?? ''}"${dis}></div>
+      <div><label class="lbl" for="fAustritt">Austrittsdatum${tip('Letzter Arbeitstag, optional. Danach gibt es kein Soll mehr, der Endsaldo steht fest, die Person erscheint unter „Ausgeschieden“. Feld leeren nimmt es zurück. Den Zugang sperrt die Kontenverwaltung.', 'Austrittsdatum')}</label><input type="date" id="fAustritt" value="${p.austritt ?? ''}"${dis}></div>
     </div></section>
     <div class="msgline" id="fMsg" role="status"></div>
     <div class="two einspaltig"><button class="btn" id="fSave"${dis}>Speichern</button><button class="btn ghost" id="fPrint">Monatsbogen drucken</button></div>

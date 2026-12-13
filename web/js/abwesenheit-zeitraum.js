@@ -21,7 +21,7 @@ export function zeichneZeitraum(el, o) {
     const d = o.holeDaten();
     const liste = [...d.abwesenheiten].sort((a, b) => b.von.localeCompare(a.von));
     el.innerHTML = `
-      <h3>${esc(o.titel)}${tip('Urlaub, Krank und Entlastungstag schreiben an Diensttagen das Tagessoll gut, Freizeitausgleich baut Plusstunden ab. Feiertage im Zeitraum werden nicht doppelt gutgeschrieben, Tage ohne Dienst nichts. Bereits eingetragene Abwesenheiten in diesem Zeitraum werden ersetzt; Zeiteinträge bleiben unberührt.', o.titel)}</h3>
+      <h3>${esc(o.titel)}${tip('Ersetzt Abwesenheiten im Zeitraum, Zeiteinträge bleiben. Gutschrift nur an Diensttagen, Feiertage zählen nicht doppelt. Freizeitausgleich baut Plusstunden ab.', o.titel)}</h3>
       <div class="fields">
         <div><label class="lbl" for="zrVon">Von</label><input type="date" id="zrVon" value="${W.von ?? ''}"${dis}></div>
         <div><label class="lbl" for="zrBis">Bis</label><input type="date" id="zrBis" value="${W.bis ?? ''}"${dis}></div>
