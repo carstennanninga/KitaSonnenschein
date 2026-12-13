@@ -20,7 +20,7 @@ Digitale Arbeitszeiterfassung für die Kita „Sonnenschein“. Team: Ayleen Mü
 
 ## 2 Anforderung → Umsetzung → getestet
 
-Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle](analyse/Testfaelle.md). 260 automatische Tests grün (davon Rechenkern T-01 bis T-54, Stand 13.12.2026). „Live“ = Prüfung in der echten App mit erfundenen Daten.
+Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle](analyse/Testfaelle.md). 266 automatische Tests grün (davon Rechenkern T-01 bis T-54, Stand 13.12.2026). „Live“ = Prüfung in der echten App mit erfundenen Daten.
 
 | Anforderung | Umsetzung | getestet |
 |---|---|---|
