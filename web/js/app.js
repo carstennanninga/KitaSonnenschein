@@ -164,7 +164,7 @@ async function hochfahren() {
   kopf(TITEL[ctx.state.tab], `${profil.vorname} ${profil.nachname} · ${ROLLEN[profil.rolle]}`);
   // the avatar doubles as "change password" (own password, any time)
   const av = $('#avatar');
-  av.setAttribute('role', 'button'); av.tabIndex = 0; av.setAttribute('aria-label', 'Passwort ändern'); av.title = 'Passwort ändern';
+  av.setAttribute('role', 'button'); av.tabIndex = 0; av.setAttribute('aria-label', `${av.textContent} – Passwort ändern`); // the accessible name must contain the visible text (initials) av.title = 'Passwort ändern';
   av.onclick = () => zeigePasswortWahl(false);
   av.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeigePasswortWahl(false); } };
   zeichne();
