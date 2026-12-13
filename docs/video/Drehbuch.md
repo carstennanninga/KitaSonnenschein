@@ -193,7 +193,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 - **Einblendung (Stichworte):**
   - Erfüllt: alle Muss · Hinweis ab 40:00 · Resturlaub · 54 Testfälle grün · weitere Wünsche: Schließzeit ändern · Feiertage vorschlagen · Passwort neu setzen · Austritt · Resturlaub-Übertrag ins neue Jahr (nur nennen, soweit bis zum Freeze live)
   - Nicht enthalten: Eintragen braucht Internet · Urlaub und Krank nur ganztägig
-  - Offen: Zustimmung Träger + Auftragsverarbeitung (A12) · Free-Tarif pausiert nach 1 Woche ohne Nutzung (Gegenmaßnahme: Keepalive alle 3 Tage), keine automatische Sicherung
+  - Offen: Zustimmung Träger + Auftragsverarbeitung (A12) · Free-Tarif pausiert nach 1 Woche ohne Nutzung (Gegenmaßnahme: Keepalive täglich), keine automatische Sicherung
 - **Belege:** Abschnitt 3.
 
 
@@ -256,7 +256,7 @@ Im Video genannt (Szene 16): **Eintragen braucht Internet** (keine Offline-Erfas
 | Punkt | Erklärung | Wo festgehalten |
 |---|---|---|
 | Zustimmung des Trägers zur Cloud-Lösung samt Auftragsverarbeitungsvertrag | Daten liegen bei Supabase (EU, Frankfurt) und Cloudflare; Träger als Kontoinhaber soll die Supabase-DPA annehmen. Ohne Zustimmung kein Echtbetrieb | A12, Anforderungsanalyse 5.3 und 5.5 |
-| Grenzen des Free-Tarifs | Projekt pausiert nach einer Woche ohne Zugriff (Gegenmaßnahme: Keepalive-Workflow alle 3 Tage, main 40a1b47, nur mit Publishable Key; die Antwort 401/42501 zählt als Erfolg. Die Wirkung ist erst nach einer Woche ohne Nutzung beweisbar); keine automatischen Backups; keine Verfügbarkeitsgarantie | Einrichtungsprotokoll Abschnitt 1, NF-10 |
+| Grenzen des Free-Tarifs | Projekt pausiert nach einer Woche ohne Zugriff (Gegenmaßnahme: Keepalive-Workflow täglich, main 40a1b47, nur mit Publishable Key; die Antwort 401/42501 zählt als Erfolg. Die Wirkung ist erst nach einer Woche ohne Nutzung beweisbar); keine automatischen Backups; keine Verfügbarkeitsgarantie | Einrichtungsprotokoll Abschnitt 1, NF-10 |
 | Aufbewahrungsfrist und Format für den Träger | Interview: „weiß ich nicht“; App löscht nichts | A11, 5.5 |
 | Bundesland und Feiertage | Leitung pflegt sie von Hand | 5.5 |
 | Zählung der Sommerschließung | A1 lässt Urlaub und Freizeitausgleich zu | 5.5 |
@@ -407,7 +407,7 @@ Der Sprechertext in Abschnitt 1 ist so geschrieben, dass er für beide Varianten
 3. **Eintragsart in der Oberfläche:** Die Datenbank kennt Kernzeit, Verfügungszeit, Vertretung, Fortbildung, Sonstiges (F-01). Die Oberfläche lässt aber nur „Gearbeitet“ oder „Fortbildung“ wählen; neue Blöcke werden als Kernzeit gespeichert. „Vertretung“ und „Verfügungszeit“ sind in der App also nicht als Art sichtbar, die Rechnung ist davon unabhängig (A8). Der Sprechertext sagt deshalb nur „als Vertretung“ und beschriftet nichts auf dem Bild. Entscheiden: so lassen, oder die Auswahl noch bauen, oder in der Abgrenzung nennen.
 4. **Handprüfung der Testfälle:** Laut Testfaelle.md steht die Handrechnung durch Carsten und die Prüfung durch Ayleen noch aus. Szene 16 blendet „54 Testfälle grün“ ein, das stimmt für den automatischen Lauf. Ob „nachgerechnet“ gesagt werden darf, hängt von der Handprüfung ab.
 5. **„Alle Muss erfüllt“ in Szene 16:** Live-Prüfung AP 11 ist durch (10.12.2026). Sagen darf man es, sobald **F-27 live ist** (kommt am 10.12.2026); bis dahin Bedingung. Offen bleiben Druck als PDF und die Datenbank-Eingabeprüfung (F-03), beide bei Carsten.
-6. **Gegen das Pausieren des Free-Tarifs:** Keepalive-Workflow ist da (main 40a1b47, alle 3 Tage). Die Szene-16-Aussage „pausiert ohne Nutzung“ bleibt als Grenze stehen.
+6. **Gegen das Pausieren des Free-Tarifs:** Keepalive-Workflow ist da (main 40a1b47, täglich). Die Szene-16-Aussage „pausiert ohne Nutzung“ bleibt als Grenze stehen.
 7. **Aufwandszahlen: entschieden.** Die Schätzungen in Abschnitt 4 passen (Carsten, 10.12.2026).
 8. **Namen im Abspann: entschieden.** Volle Namen: Ayleen Müller und Carsten Nanninga.
 9. **Testfall T-52** für die Wochensumme 32:18: erledigt, angelegt in `docs/analyse/Testfaelle.md` (zusammen mit T-53 Freizeitausgleich und T-54 offene Tage).
