@@ -1,6 +1,6 @@
 # Keeps the Supabase Free project from being paused for inactivity (NF-10).
 # Supabase pauses free projects after about 7 days without activity; a real database
-# query through the REST API every 3 days counts as activity.
+# query through the REST API every day counts as activity.
 #
 # Caveats:
 # - GitHub disables scheduled workflows after 60 days without repository activity.
@@ -15,7 +15,7 @@ name: supabase-keepalive
 
 on:
   schedule:
-    - cron: '17 5 */3 * *'
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:

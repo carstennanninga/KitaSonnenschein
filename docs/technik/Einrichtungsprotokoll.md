@@ -423,7 +423,7 @@ Dann `http://localhost:8765/`. Für die echte Anmeldung vorher den öffentlichen
 
 **Weitere Änderungen in main 40a1b47:**
 - Monatsbogen passt auf eine A4-Seite im Hochformat (ce944cd).
-- Keepalive-Workflow gegen das Pausieren des Free-Tarifs (40a1b47): läuft alle 3 Tage, nutzt nur den Publishable Key, die Antworten 401 und 42501 zählen als Erfolg. Das ersetzt den geplanten Cron-Job (Schritt 9); die Wirkung ist erst nach einer Woche ohne Nutzung nachweisbar.
+- Keepalive-Workflow gegen das Pausieren des Free-Tarifs (40a1b47): läuft täglich (vorher alle 3 Tage; der geplante Lauf blieb aus, deshalb am 13.12. auf täglich umgestellt), nutzt nur den Publishable Key, die Antworten 401 und 42501 zählen als Erfolg. Das ersetzt den geplanten Cron-Job (Schritt 9); die Wirkung ist erst nach einer Woche ohne Nutzung nachweisbar.
 
 **Grenzen (für die Kurzdoku):** keine Liste gebuchter Schließzeiten, kein „Rückgängig für alle“ (nur je Person über den Tag).
 
