@@ -75,7 +75,7 @@ export function zeichneZeitraum(el, o) {
         return status($('#zrMsg', el), 'Zum Löschen noch einmal tippen.', '');
       }
       b.disabled = true;
-      try { await loescheAbwesenheit(o.api, b.dataset.zrdel); await o.neuLaden('Abwesenheit gelöscht.'); W.aendern = null; zeichne('✓ Abwesenheit gelöscht.', 'ok'); }
+      try { await loescheAbwesenheit(o.api, b.dataset.zrdel); await o.neuLaden('Abwesenheit gelöscht.'); W.aendern = null; zeichne('Abwesenheit gelöscht.', 'ok'); }
       catch (err) { b.disabled = false; status($('#zrMsg', el), err.message, 'bad'); }
     } else if (b.id === 'zrBuchen') {
       const v = vorschau();
@@ -92,7 +92,7 @@ export function zeichneZeitraum(el, o) {
         const text = `${ARTEN[W.art]} gebucht.`;
         await o.neuLaden(text);
         W.aendern = null; bestaetigt = '';
-        zeichne(`✓ ${text}`, 'ok');
+        zeichne(`${text}`, 'ok');
       } catch (err) { b.disabled = false; status($('#zrMsg', el), err.message, 'bad'); }
     }
   };

@@ -79,7 +79,7 @@ export async function zeigeOeffnungPflege(box, ctx, nurLesen) {
       });
       for (const z of zeilen) { const f = pruefeOeffnungszeile(z, z.wochentag); if (f) return meldung('#oeffMsg', f, 'bad'); }
       b.disabled = true;
-      try { await ctx.api.upsert('oeffnungszeiten', zeilen, 'wochentag'); meldung('#oeffMsg', '✓ Öffnungszeiten gespeichert.', 'ok'); }
+      try { await ctx.api.upsert('oeffnungszeiten', zeilen, 'wochentag'); meldung('#oeffMsg', 'Öffnungszeiten gespeichert.', 'ok'); }
       catch (err) { meldung('#oeffMsg', err.message, 'bad'); }
       b.disabled = false;
     } else if (b.id === 'afSpeichern') {
@@ -94,7 +94,7 @@ export async function zeigeOeffnungPflege(box, ctx, nurLesen) {
         } else {
           ausfaelle = [...ausfaelle, ...(await ctx.api.einfuegen('ausfaelle', [werte]))];
         }
-        leereFormular(); zeichneListe(); meldung('#afMsg', '✓ Eintrag gespeichert.', 'ok');
+        leereFormular(); zeichneListe(); meldung('#afMsg', 'Eintrag gespeichert.', 'ok');
       } catch (err) { meldung('#afMsg', err.message, 'bad'); }
       b.disabled = false;
     } else if (b.id === 'afAbbrechen') {
@@ -119,7 +119,7 @@ export async function zeigeOeffnungPflege(box, ctx, nurLesen) {
         await ctx.api.loeschen('ausfaelle', b.dataset.afdel);
         ausfaelle = ausfaelle.filter((a) => a.id !== b.dataset.afdel);
         if (bearbeite === b.dataset.afdel) leereFormular();
-        zeichneListe(); meldung('#afMsg', '✓ Eintrag gelöscht.', 'ok');
+        zeichneListe(); meldung('#afMsg', 'Eintrag gelöscht.', 'ok');
       } catch (err) { b.disabled = false; meldung('#afMsg', err.message, 'bad'); }
     }
   };

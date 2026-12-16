@@ -54,7 +54,7 @@ export function renderTag(el, ctx) {
     $('#zrBox', el).ontoggle = (e) => { state.zrOffen = e.target.open; };
     zeichneZeitraum($('#zrWurzel', el), {
       api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', vonVorgabe: D.datum, holeDaten: () => ctx.daten,
-      neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `✓ ${text}`, 'ok'); }, // redraw the whole day: its type may have changed
+      neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `${text}`, 'ok'); }, // redraw the whole day: its type may have changed
     });
     $('#art', el).value = D.art;
     $('#art', el).disabled = ausgeschieden(D.datum);
@@ -121,7 +121,7 @@ export function renderTag(el, ctx) {
     try {
       await speichereTag(ctx.api, { personId: profil.id, datum: D.datum, art: D.art, bloecke }, ctx.daten);
       await ctx.neuLaden();
-      lade(D.datum, `✓ ${text}${fest() && hatteEintraege ? ' Frühere Zeiteinträge des Tages wurden entfernt (die Historie bleibt).' : ''}`);
+      lade(D.datum, `${text}${fest() && hatteEintraege ? ' Frühere Zeiteinträge des Tages wurden entfernt (die Historie bleibt).' : ''}`);
       $('#status', el).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // the message must not stay out of sight after a long form
     } catch (e) {
       D.busy = false; D.msg = e.message; D.msgArt = 'bad'; zeichneBloecke(); zeichneErgebnis();

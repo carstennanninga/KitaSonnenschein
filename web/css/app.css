@@ -12,12 +12,11 @@
   --accent:#1c6b59; --on-accent:#ffffff; --accent-soft:#e1f0ea;
   --plus:#17663a; --minus:#a8381c;
   --warn-bg:#fff0c4; --warn-text:#5a3f00;
-  --shadow-1:0 1px 2px rgba(30,40,30,.06),0 1px 8px rgba(30,40,30,.06);
   --shadow-2:0 4px 20px rgba(30,40,30,.14);
   /* spacing (4/8 px grid) */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
   /* radii */
-  --r-m:12px; --r-l:16px;
+  --r-s:8px; --r-m:12px; /* small: fields and buttons, medium: cards; pill only for real chips */
   /* type scale (base 16 px, nothing smaller) */
   --fs-1:1rem; --fs-2:1.125rem; --fs-3:1.375rem; --fs-4:2rem; --fs-5:2.5rem;
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -29,7 +28,6 @@
     --accent:#6fd0b3; --on-accent:#0c1f19; --accent-soft:#1f3a31;
     --plus:#7fd99b; --minus:#ff9d85;
     --warn-bg:#4a3a0c; --warn-text:#ffe7a6;
-    --shadow-1:0 1px 2px rgba(0,0,0,.4);
     --shadow-2:0 4px 22px rgba(0,0,0,.55);
   }
 }
@@ -76,7 +74,7 @@ main.enter{animation:rein .18s var(--ease)}
 .tabbar button:active{transform:scale(.97)}
 
 /* ---- cards and basics ---- */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4);box-shadow:var(--shadow-1);margin-bottom:var(--s3)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s4);margin-bottom:var(--s3)}
 .card h3{margin-bottom:var(--s3)}
 .stack>*+*{margin-top:var(--s3)}
 .row{display:flex;gap:var(--s2);align-items:center}
@@ -85,19 +83,19 @@ main.enter{animation:rein .18s var(--ease)}
 .full{width:100%}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s4);border-radius:var(--r-m);border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700;transition:transform .1s,opacity .15s,background-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s4);border-radius:var(--r-s);border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:700;transition:transform .1s,opacity .15s,background-color .15s}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn.full{width:100%}
 .btn:active:not(:disabled){transform:scale(.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.icon{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:var(--fs-2);transition:transform .1s,background-color .15s}
+.icon{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:var(--fs-2);transition:transform .1s,background-color .15s}
 .icon:active:not(:disabled){transform:scale(.95)}
 .icon:disabled{opacity:.4;cursor:not-allowed}
 .icon.wide{padding:0 var(--s3);font-size:1rem;font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
 
 /* inputs: label on top, one height, calm border */
-select,input[type=text],input[type=time],input[type=date],input[type=email],input[type=password]{min-height:48px;padding:0 var(--s3);border:1.5px solid var(--border);border-radius:var(--r-m);background:var(--surface);color:var(--text);max-width:100%;transition:border-color .15s}
+select,input[type=text],input[type=time],input[type=date],input[type=email],input[type=password]{min-height:48px;padding:0 var(--s3);border:1.5px solid var(--border);border-radius:var(--r-s);background:var(--surface);color:var(--text);max-width:100%;transition:border-color .15s}
 input[type=date],input[type=time]{padding-top:0;padding-bottom:0}
 select{padding-right:var(--s2)}
 input,select{min-width:0}
@@ -110,8 +108,8 @@ input::placeholder{color:var(--muted);opacity:1} /* full opacity: at .8 the ligh
 
 /* segmented control and toggle chips */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s1);padding:var(--s1);background:var(--surface-2);border-radius:var(--r-m);margin-bottom:var(--s3)}
-.seg button{min-height:44px;border:0;border-radius:calc(var(--r-m) - 3px);background:none;color:var(--muted);font-weight:600;transition:background-color .15s,color .15s,box-shadow .15s}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow-1)}
+.seg button{min-height:44px;border:0;border-radius:var(--r-s);background:none;color:var(--muted);font-weight:600;transition:background-color .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .chip{min-height:44px;padding:0 var(--s3);border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;transition:background-color .15s,color .15s,transform .1s}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -173,10 +171,10 @@ button.wkbtn:active{background:var(--surface-2)}
 .wkbtn .wkdetail small{display:block;font-size:1rem;font-weight:400}
 .wkbtn.heute span:first-child{color:var(--accent)}
 .wkbtn.offen .wkdetail{color:var(--minus)}
-.wkrow{align-items:center;height:56px;margin:var(--s2) calc(-1*var(--s3)) calc(-1*var(--s2));padding:0 var(--s3);background:var(--accent-soft);border-radius:0 0 var(--r-l) var(--r-l);font-weight:700;text-align:right}
+.wkrow{align-items:center;height:56px;margin:var(--s2) calc(-1*var(--s3)) calc(-1*var(--s2));padding:0 var(--s3);background:var(--accent-soft);border-radius:0 0 var(--r-m) var(--r-m);font-weight:700;text-align:right}
 
 /* ---- month ---- */
-.hintrow{height:56px;display:flex;align-items:center;gap:var(--s2);border-radius:var(--r-l);padding:0 var(--s4);margin-bottom:var(--s3);font-weight:600}
+.hintrow{height:56px;display:flex;align-items:center;gap:var(--s2);border-radius:var(--r-m);padding:0 var(--s4);margin-bottom:var(--s3);font-weight:600}
 .hintrow.on{background:var(--warn-bg);color:var(--warn-text)}
 .hintrow.off{color:var(--muted);border:1px dashed var(--line);font-weight:400}
 .hintrow .tip{color:inherit}
@@ -193,7 +191,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .setrow input{width:104px}
 .list{list-style:none;margin:0;padding:0;min-height:300px}
 .list li+li{margin-top:var(--s2)}
-.list li button{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:64px;padding:var(--s2) var(--s3);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-1);transition:transform .1s,border-color .15s}
+.list li button{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:64px;padding:var(--s2) var(--s3);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);transition:transform .1s,border-color .15s}
 .list li button:active{transform:scale(.99)}
 .list li button[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .list .who-t{flex:1;min-width:0}
@@ -314,13 +312,13 @@ button.wkbtn:active{background:var(--surface-2)}
 
 /* ---- accounts: start password box, account rows ---- */
 .pwbox{margin:var(--s3) 0}
-.pw-zeichen{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s4);padding:var(--s4) var(--s3);margin-bottom:var(--s3);background:var(--surface-2);border:2px dashed var(--accent);border-radius:var(--r-l);font:700 var(--fs-4)/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;user-select:all}
+.pw-zeichen{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s4);padding:var(--s4) var(--s3);margin-bottom:var(--s3);background:var(--surface-2);border:2px dashed var(--accent);border-radius:var(--r-m);font:700 var(--fs-4)/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;user-select:all}
 .pw-hinweis{margin:var(--s3) 0 0;font-weight:600;color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:var(--s3)}
 .kto{display:flex;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s2);flex-wrap:wrap}
 .kto strong{overflow-wrap:anywhere}
 
 /* F-33: notice for days still open (Tag and Woche) */
-.offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-l);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+.offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-m);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
 .offenhinweis small{display:block;font-weight:400}
 .offenhinweis .btn{min-height:44px;color:inherit;border-color:currentColor}
 .offen-n{color:var(--minus);font-weight:600}
@@ -356,7 +354,7 @@ details.einrichtung>summary small{font-weight:400;color:var(--muted)}
 .vorschlagtext span{color:var(--muted)}
 @media (max-width:420px){.tagzeile dl.vier{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* the message stays reachable while scrolling a long form */
-#status:not(:empty){position:sticky;bottom:var(--s3);z-index:5;background:var(--surface);border-radius:var(--r-m);padding:var(--s2) var(--s3);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#status:not(:empty){position:sticky;bottom:var(--s3);z-index:5;background:var(--surface);border-radius:var(--r-m);padding:var(--s2) var(--s3);box-shadow:var(--shadow-2)}
 /* Zeitraum buchen folded by default */
 details.zrbox>summary,details.weitere>summary{min-height:48px;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-weight:700;cursor:pointer}
 details.zrbox>summary small,details.weitere>summary small{font-weight:400;color:var(--muted)}
@@ -365,3 +363,11 @@ details.weitere{margin-top:var(--s3)}
 .res .kv.klein{margin-top:var(--s2);font-size:1rem}
 .res .kv.klein dd{font-weight:600}
 button.nurlesen,.btn.nurlesen{opacity:.5}
+
+.tagzeile dl.vier dd{text-align:left}
+.list .who-t small{white-space:normal} /* "23 offene Tage" must not be cut off */
+/* folded sections show that they open */
+details.einrichtung>summary::after,details.zrbox>summary::after,details.weitere>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
+details[open]>summary::after{transform:rotate(180deg)}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}

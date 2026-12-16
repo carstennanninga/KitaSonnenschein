@@ -32,7 +32,7 @@ function verdrahteKopieren(el) {
     const b = e.target.closest('[data-kopieren]');
     if (!b) return;
     const ok = await kopiere($('.pw-zeichen', el).dataset.pw);
-    b.textContent = ok ? '✓ Kopiert' : 'Bitte von Hand abschreiben';
+    b.textContent = ok ? 'Kopiert' : 'Bitte von Hand abschreiben';
     setTimeout(() => { if (b.isConnected) b.textContent = 'Kopieren'; }, 2500);
   });
 }
@@ -67,7 +67,7 @@ export function renderKontoNeu(el, ctx, { zurueck, fertig }) {
     try {
       const r = await rufe(ctx, { aktion: 'anlegen', ...w });
       form.hidden = true;
-      $('#kErgebnis', el).innerHTML = `<section class="card"><h3>✓ Konto angelegt: ${esc(w.vorname.trim())} ${esc(w.nachname.trim())}</h3>
+      $('#kErgebnis', el).innerHTML = `<section class="card"><h3>Konto angelegt: ${esc(w.vorname.trim())} ${esc(w.nachname.trim())}</h3>
         <p>Benutzername: <strong>${esc(r.email)}</strong></p>${startpasswortBox(r.startpasswort)}
         <button class="btn full" id="kFertig" type="button" style="margin-top:12px">Weiter zu den Stammdaten</button></section>`;
       verdrahteKopieren($('#kErgebnis', el));
@@ -123,11 +123,11 @@ export async function renderKontoPerson(el, ctx, p) {
       if (sperrt) {
         await rufe(ctx, { aktion: konto.gesperrt ? 'entsperren' : 'sperren', id: p.id });
         konto = { ...konto, gesperrt: !konto.gesperrt };
-        zeichne('', [konto.gesperrt ? '✓ Konto gesperrt.' : '✓ Konto entsperrt.', 'ok']);
+        zeichne('', [konto.gesperrt ? 'Konto gesperrt.' : 'Konto entsperrt.', 'ok']);
       } else {
         const r = await rufe(ctx, { aktion: 'passwort_setzen', id: p.id });
         konto = { ...konto, mussAendern: true };
-        zeichne(`<section class="card"><h3>Neues Startpasswort für ${esc(p.vorname)} ${esc(p.nachname)}</h3>${startpasswortBox(r.startpasswort)}</section>`, ['✓ Startpasswort gesetzt.', 'ok']);
+        zeichne(`<section class="card"><h3>Neues Startpasswort für ${esc(p.vorname)} ${esc(p.nachname)}</h3>${startpasswortBox(r.startpasswort)}</section>`, ['Startpasswort gesetzt.', 'ok']);
       }
     } catch (err) { b.disabled = false; b.textContent = text; msg(err.message, 'bad'); }
   };

@@ -165,12 +165,12 @@ function zeigeListe(el, ctx, L, nurLesen) {
     else if (b.id === 'grenzeSpeichern') {
       const min = parseMinuten($('#grenze', el).value);
       if (!(min > 0)) return meldung('#msg', 'Bitte als h:mm eingeben, z. B. 40:00.', 'bad');
-      try { await speichereGrenze(ctx.api, min); ctx.grenzeMin = min; zeigeListe(el, ctx, L, nurLesen); meldung('#msg', `✓ Hinweisgrenze ${minutenText(min)} gespeichert.`, 'ok'); }
+      try { await speichereGrenze(ctx.api, min); ctx.grenzeMin = min; zeigeListe(el, ctx, L, nurLesen); meldung('#msg', `Hinweisgrenze ${minutenText(min)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#msg', err.message, 'bad'); }
     } else if (b.id === 'verfallSpeichern') {
       const md = parseStichtag($('#verfall', el).value);
       if (!md) return meldung('#vmsg', 'Bitte Tag und Monat angeben, z. B. 31.03.', 'bad');
-      try { await speichereVerfall(ctx.api, md); ctx.verfall = md; zeigeListe(el, ctx, L, nurLesen); meldung('#vmsg', `✓ Resturlaub verfällt jetzt am ${stichtagText(md)}`, 'ok'); }
+      try { await speichereVerfall(ctx.api, md); ctx.verfall = md; zeigeListe(el, ctx, L, nurLesen); meldung('#vmsg', `Resturlaub verfällt jetzt am ${stichtagText(md)}`, 'ok'); }
       catch (err) { meldung('#vmsg', err.message, 'bad'); }
     } else if (b.id === 'fvBtn') {
       const jahr = Number($('#fvJahr', el).value);
@@ -191,7 +191,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
       try {
         for (const d of tage) await speichereFeiertag(ctx.api, d, namen[d]);
         await neuRendern(ctx);
-        status($('#fvMsg'), `✓ ${tage.length} Feiertag(e) übernommen.`, 'ok');
+        status($('#fvMsg'), `${tage.length} Feiertag(e) übernommen.`, 'ok');
       } catch (err) { b.disabled = false; meldung('#fvMsg', err.message, 'bad'); }
     } else if (b.dataset.szedit !== undefined) {
       const g = schliesszeiten()[Number(b.dataset.szedit)];
@@ -208,7 +208,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
       try {
         const r = await loescheSchliesszeit(ctx.api, g.ids);
         await neuRendern(ctx);
-        status($('#szMsg'), r.fehler.length ? `${r.geloescht} gelöscht, ${r.fehler.length} nicht. Bitte erneut tippen.` : `✓ Schließzeit gelöscht (${r.geloescht} Einträge).`, r.fehler.length ? 'bad' : 'ok');
+        status($('#szMsg'), r.fehler.length ? `${r.geloescht} gelöscht, ${r.fehler.length} nicht. Bitte erneut tippen.` : `Schließzeit gelöscht (${r.geloescht} Einträge).`, r.fehler.length ? 'bad' : 'ok');
       } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'szBtn') {
       const von = $('#szVon', el).value, bis = $('#szBis', el).value, art = $('#szArt', el).value;
@@ -225,15 +225,15 @@ function zeigeListe(el, ctx, L, nurLesen) {
         if (b.dataset.aendern) await loescheSchliesszeit(ctx.api, b.dataset.aendern.split(',')); // replace the old period of this closing
         const r = await speichereSchliesszeit(ctx.api, personen(ctx).map((p) => ({ id: p.id, name: `${p.vorname} ${p.nachname}`, abwesenheiten: (ctx.alle.daten.get(p.id)?.abwesenheiten ?? []).filter((x) => !(b.dataset.aendern ?? '').split(',').includes(x.id)) })), von, bis, art);
         await neuRendern(ctx);
-        status($('#szMsg'), r.fehler.length ? `${r.geaendert} eingetragen, nicht geklappt bei: ${r.fehler.join(', ')}. Bitte erneut tippen.` : `✓ ${r.geaendert} Person(en) eingetragen.`, r.fehler.length ? 'bad' : 'ok');
+        status($('#szMsg'), r.fehler.length ? `${r.geaendert} eingetragen, nicht geklappt bei: ${r.fehler.join(', ')}. Bitte erneut tippen.` : `${r.geaendert} Person(en) eingetragen.`, r.fehler.length ? 'bad' : 'ok');
       } catch (err) { b.disabled = false; meldung('#szMsg', err.message, 'bad'); }
     } else if (b.id === 'fhAdd') {
       const d = $('#fhDatum', el).value, n = $('#fhName', el).value.trim();
       if (!d || !n) return meldung('#fhMsg', 'Bitte Datum und Bezeichnung angeben.', 'bad');
-      try { await speichereFeiertag(ctx.api, d, n); await neuRendern(ctx); status($('#fhMsg'), `✓ ${datumDe(d)} gespeichert.`, 'ok'); }
+      try { await speichereFeiertag(ctx.api, d, n); await neuRendern(ctx); status($('#fhMsg'), `${datumDe(d)} gespeichert.`, 'ok'); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     } else if (b.dataset.fh) {
-      try { await loescheFeiertag(ctx.api, b.dataset.fh); await neuRendern(ctx); status($('#fhMsg'), '✓ Feiertag gelöscht.', 'ok'); }
+      try { await loescheFeiertag(ctx.api, b.dataset.fh); await neuRendern(ctx); status($('#fhMsg'), 'Feiertag gelöscht.', 'ok'); }
       catch (err) { meldung('#fhMsg', err.message, 'bad'); }
     }
   };
@@ -363,7 +363,7 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
       try {
         await speichereStammdaten(ctx.api, p.id, { grundMin: f.grundMin, vzMin: f.vzMin, urlaub, tage: f.tage, zeiten: f.zeiten, gueltigAb: ab, startsaldoMin: start, startdatum, austritt }, daten, p);
         await neuRendern(ctx);
-        status($('#fMsg'), '✓ Gespeichert, in der Historie vermerkt.', 'ok');
+        status($('#fMsg'), 'Gespeichert, in der Historie vermerkt.', 'ok');
       } catch (err) { b.disabled = false; msg(err.message, 'bad'); }
     }
   };

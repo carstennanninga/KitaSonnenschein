@@ -18,7 +18,7 @@ body.widget{background:var(--bg);margin:0}
 
 .ow-box{min-height:30em}                      /* reserved while loading: no jump when the data arrives */
 .kompakt .ow-box{min-height:26em}
-.ow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4);margin:0 0 var(--s3);box-shadow:var(--shadow-1)}
+.ow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s4);margin:0 0 var(--s3);}
 .ow h2{font-size:var(--fs-2);margin:0 0 var(--s3);display:flex;align-items:center;gap:var(--s2)}
 .ow h2::before{content:"";width:12px;height:12px;border-radius:50%;background:#f4b93c;flex:none}
 .ow ul{list-style:none;margin:0;padding:0}
@@ -50,12 +50,12 @@ body.widget{background:var(--bg);margin:0}
 
 /* ---- sign-in landing page (index.html before login) ---- */
 .start-kopf{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0 var(--s2)}
-.start-kopf svg{width:56px;height:56px;flex:none;border-radius:14px}
+.start-kopf svg{width:56px;height:56px;flex:none;border-radius:var(--r-m)}
 .start-kopf h1{font-size:var(--fs-3);margin:0}
 .start-zeile{margin:0 0 var(--s4);color:var(--muted)}
 .start .login{margin:0 0 var(--s4);max-width:none}
 .start .login h2{font-size:var(--fs-3);margin:0 0 var(--s3)}
-.start .login-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--s4);box-shadow:var(--shadow-1)}
+.start .login-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s4);}
 .vergessen{margin:var(--s3) 0 0;min-height:48px}
 .vergessen button{min-height:48px;background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline;padding:0}
 .vergessen-hinweis{margin:var(--s2) 0 0;padding:var(--s3);border-radius:var(--r-m);background:var(--accent-soft)}
