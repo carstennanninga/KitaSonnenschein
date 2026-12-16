@@ -75,7 +75,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
     <ul class="list" id="liste"></ul>
     <details class="ausgeschieden" id="ausBereich"${ausgeschiedene(ctx).length ? '' : ' hidden'}${L.ausOffen ? ' open' : ''}><summary>Ausgeschieden (${ausgeschiedene(ctx).length})</summary>
       <ul class="list" id="listeAus"></ul></details>
-    <details class="einrichtung" id="einrichtung"${L.einrichtungOffen ? ' open' : ''}><summary>Einrichtung <small>Hinweisgrenze, Feiertage, Schließzeiten, Öffnungszeiten</small></summary>
+    <details class="einrichtung" id="einrichtung"${L.einrichtungOffen ? ' open' : ''}><summary>Einrichtung <small>Einstellungen für alle</small></summary>
     <section class="card" style="margin-top:12px">
       <div class="setrow"><label for="grenze" class="lbl">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis, auch in der Monatsansicht der Beschäftigten. Gilt für alle.', 'Hinweisgrenze')}</label>
         <input type="text" id="grenze" inputmode="numeric" value="${minutenText(ctx.grenzeMin)}" aria-label="Hinweisgrenze in Stunden und Minuten"${dis}>
@@ -294,7 +294,7 @@ function zeigeStammdaten(el, ctx, L, subj, nurLesen) {
       <div><label class="lbl" for="fVz">Verfügungszeit${tip('Verfügungszeit: Vorbereitung und Besprechung, zählt zum Soll.', 'Verfügungszeit')}</label><input type="text" inputmode="numeric" id="fVz" placeholder="h:mm" value="${v(vertrag?.vz_min, minutenText)}"${dis}></div>
       <div class="wide"><span class="lbl" id="lblTage">Arbeitstage</span>
         <div class="chips days7" id="fDays" role="group" aria-labelledby="lblTage">${WOCHENTAGE.map((d, i) => `<button class="chip" aria-pressed="${tage[i]}" data-d="${i}"${dis}>${d}</button>`).join('')}</div></div>
-      <div class="wide"><span class="lbl">Dienstzeiten${tip('Daraus wird der Tag beim Eintragen vorbelegt („Wie geplant bestätigen“).', 'Dienstzeiten')}</span>
+      <div class="wide"><span class="lbl">Dienstzeiten${tip('Daraus wird der Tag beim Eintragen vorbelegt („Wie geplant“).', 'Dienstzeiten')}</span>
         <div class="dienste" id="fDienste">${WOCHENTAGE.map((d, i) => `<div class="dienst" data-w="${i}"${tage[i] ? '' : ' hidden'}><span class="tag">${d}</span><input type="time" id="fDv${i}" aria-label="${d} Dienst von" value="${zeiten[i].beginn}"${dis}><input type="time" id="fDb${i}" aria-label="${d} Dienst bis" value="${zeiten[i].ende}"${dis}>${mehrfach[i] ? '<small class="muted extra">weitere Dienstzeiten bleiben erhalten</small>' : ''}</div>`).join('')}</div>
         <p class="muted hinweis">Leer lassen, wenn der Tag keine feste Dienstzeit hat.</p></div>
     </div>

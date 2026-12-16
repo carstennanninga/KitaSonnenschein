@@ -22,7 +22,7 @@ Zwei Fassungen: **mit** der optionalen Szene 12 (Konto anlegen, F-31) **3:52**, 
 |---|---|---|---|---|
 | 1 | 0:00–0:15 | 0:00–0:15 | Problem: Papierzettel, Handrechnung | 27 |
 | 2 | 0:15–0:29 | 0:15–0:29 | Nutzen für Beschäftigte, Leitung, Träger | 25 |
-| 3 | 0:29–0:44 | 0:29–0:44 | Handy: „Wie geplant bestätigen“ | 29 |
+| 3 | 0:29–0:44 | 0:29–0:44 | Handy: „Wie geplant“ | 29 |
 | 4 | 0:44–0:58 | 0:44–0:58 | Geteilter Dienst und Vertretung | 26 |
 | 5 | 0:58–1:10 | 0:58–1:10 | Pause automatisch | 21 |
 | 6 | 1:10–1:20 | 1:10–1:20 | Urlaub und Krank | 18 |
@@ -61,11 +61,11 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 
-### Szene 3 · 0:29–0:44 · Zeit eintragen am Handy, „Wie geplant bestätigen“
+### Szene 3 · 0:29–0:44 · Zeit eintragen am Handy, „Wie geplant“
 - **Bild:** Handy hochkant (Bildschirmaufnahme im schmalen Fenster). Angemeldet als **Svenja Roth (Mitarbeitende)**. Reiter „Tag“ (Seitentitel „Zeit eintragen“), Datum **Freitag 11.12.2026**. Der Tag ist aus dem Dienstplan vorausgefüllt: Von 08:00 Bis 13:00. Die Ergebnisleiste zeigt Ist 5:00, Soll 5:24 mit der kleinen Zeile „davon Verfügungszeit 0:24“ (in der App vorhanden). Die Zeilen heißen in der App „Tag zeigt“ (= Ist), „Gearbeitet“, „Pause (automatisch)“, „Soll“, „davon Verfügungszeit“, „Plus/Minus“ (nicht „Saldo“): Plus/Minus -0:24.
-- **Klicks:** (1) Datum steht auf Fr 11.12. (2) Tippen auf **„Wie geplant bestätigen“**. (3) Meldung „Wie geplant bestätigt.“ erscheint.
+- **Klicks:** (1) Datum steht auf Fr 11.12. (2) Tippen auf **„Wie geplant“**. (3) Meldung „Wie geplant bestätigt.“ erscheint.
 - **Sprechertext (29 Wörter):**
-  > Am Handy: Svenja hat am Freitag wie geplant gearbeitet. Ein Tipp auf „Wie geplant bestätigen“. Soll 5:24, davon 24 Minuten Verfügungszeit. Die trägt sie getrennt ein, dazu gleich mehr.
+  > Am Handy: Svenja hat am Freitag wie geplant gearbeitet. Ein Tipp auf „Wie geplant“. Soll 5:24, davon 24 Minuten Verfügungszeit. Die trägt sie getrennt ein, dazu gleich mehr.
 - **Einblendung:** „1 Tipp“ (beim Tippen) · „Soll 5:24 = 5:00 Dienst + 0:24 Verfügungszeit“ (Erklärung, warum -0:24 kein Fehler ist).
 - **Zahlen:** Freitag aus T-30 (Fr 08–13 = 5:00), Tagessoll aus T-01.
 
@@ -243,7 +243,7 @@ Grundlage: [Anforderungsanalyse.md](../analyse/Anforderungsanalyse.md), Umsetzun
 
 | Stufe | Anforderungen | Stand |
 |---|---|---|
-| **Muss** | F-01 bis F-19, F-27 (Soll), NF-01 bis NF-07 | umgesetzt. Rechenkern: 54 Abnahmetests aus `testfaelle.json` (T-01 bis T-54) laufen grün. **Live-Prüfung AP 11 am 10.12.2026 durch** (Anmeldung, Rollen, Zugriffsregeln, Rechenwerte ✓, siehe Einrichtungsprotokoll Abschnitt 17). **Bedingung für „Alle Muss erfüllt“ im Video:** F-27 (Dienstzeiten, „Wie geplant bestätigen“) ist live. Bis dahin Szene 12 nicht aufnehmen |
+| **Muss** | F-01 bis F-19, F-27 (Soll), NF-01 bis NF-07 | umgesetzt. Rechenkern: 54 Abnahmetests aus `testfaelle.json` (T-01 bis T-54) laufen grün. **Live-Prüfung AP 11 am 10.12.2026 durch** (Anmeldung, Rollen, Zugriffsregeln, Rechenwerte ✓, siehe Einrichtungsprotokoll Abschnitt 17). **Bedingung für „Alle Muss erfüllt“ im Video:** F-27 (Dienstzeiten, „Wie geplant“) ist live. Bis dahin Szene 12 nicht aufnehmen |
 | **Soll** | F-22 (Tagesliste in Woche und Monat) und NF-08 bis NF-11 | umgesetzt oder durch Prüfkriterium gedeckt. F-20 (Historie): für die Leitung ja, für Mitarbeitende **nein** |
 | **Kann** | F-23 Resturlaub, F-24 Hinweis ab Grenze | umgesetzt |
 
@@ -274,7 +274,7 @@ Alle Zeiten sind **Schätzungen** von Claude auf Basis des Mengengerüsts „14�
 | 0 Zustimmung | Träger | – | Zustimmung zur Cloud-Lösung und Auftragsverarbeitung (A12), Kontoinhaber der Supabase-Organisation werden. **Voraussetzung für alles Weitere** |
 | 1 Konten anlegen | Leitung (F-31, im Bau) oder Technik (Carsten) | ca. 1 bis 2 Stunden für 16 Beschäftigte plus Leitung und Träger | Mit F-31 legt die Leitung die Konten in der App an (Startpasswort einmal sichtbar); bis dahin Skript oder Dashboard. Startpasswörter sicher weitergeben |
 | 2 Stammdaten und Startsalden | Leitung | ca. 5 Minuten je Person, also rund 1,5 Stunden | Grundzeit, VZ, Arbeitstage, Urlaubsanspruch, Startdatum, Startsaldo aus den Papierzetteln übernehmen |
-| 3 Einweisung | Leitung und Team | ca. 30 bis 45 Minuten in der Dienstbesprechung | Fälle Eintragen, „Wie geplant bestätigen“, Abwesenheit. Tastenhandy-Kollege am Gruppentablet |
+| 3 Einweisung | Leitung und Team | ca. 30 bis 45 Minuten in der Dienstbesprechung | Fälle Eintragen, „Wie geplant“, Abwesenheit. Tastenhandy-Kollege am Gruppentablet |
 | 4 Feiertage | Leitung | ca. 15 Minuten | App schlägt die Feiertage für Jahr und Bundesland vor (F-29, live), Leitung prüft und übernimmt |
 | 5 Probelauf | alle | 1 Monat, parallel zu den Zetteln | Monatsbogen mit dem Papier vergleichen; erst dann Zettel ablösen |
 | Kosten | | **0 €** | Supabase Free, Cloudflare Free, kein Zahlungsmittel hinterlegt (NF-04) |
@@ -322,7 +322,7 @@ Das Tagessoll ergibt sich daraus: Hanna, Svenja, Tom 5:24 (T-01), Mira 5:45 (T-0
 
 | Person | Mo 07.12. | Di 08.12. | Mi 09.12. | Do 10.12. | Fr 11.12. | Sa 12.12. | So 13.12. |
 |---|---|---|---|---|---|---|---|
-| **Svenja** | 08–13 + 14–17 (Szene 4) | 08–15 (Szene 5) | **Urlaub** (Szene 6) | **Krank** | leer, in Szene 3 mit „Wie geplant bestätigen“ speichern → 08–13 | leer, in Szene 7 eintragen: 10–12 | leer |
+| **Svenja** | 08–13 + 14–17 (Szene 4) | 08–15 (Szene 5) | **Urlaub** (Szene 6) | **Krank** | leer, in Szene 3 mit „Wie geplant“ speichern → 08–13 | leer, in Szene 7 eintragen: 10–12 | leer |
 | Hanna | 08–13 | 08–13 | 08–13 | 08–13 | 08–13 | VZ 10–12 | leer |
 | Tom | – | – | Urlaub | Urlaub | Urlaub | – | – |
 | Mira | 08–17 | 14–17 | 08–17 | 14–17 | – | – | – |

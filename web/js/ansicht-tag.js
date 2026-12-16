@@ -46,7 +46,7 @@ export function renderTag(el, ctx) {
       </section>
       <section class="card res tagzeile" id="res" aria-live="polite"></section>
       <div class="two">
-        <button class="btn ghost" id="bestaetigen">Wie geplant bestätigen</button>
+        <button class="btn ghost" id="bestaetigen">Wie geplant</button>
         <button class="btn" id="speichern">Speichern</button>
       </div>
       <div class="status" id="status" role="status"></div>
@@ -93,7 +93,7 @@ export function renderTag(el, ctx) {
     const zustand = tagZustand(D);
     const karte = $('#res', el);
     karte.classList.toggle('vorschlag', zustand !== '');
-    karte.innerHTML = `${zustand ? `<p class="vorschlagtext"><strong>${zustand === 'vorschlag' ? 'Vorschlag – noch nicht gespeichert' : 'Noch nicht gespeichert'}</strong> <span>${zustand === 'vorschlag' ? 'Aus dem Dienstplan. Mit „Wie geplant bestätigen“ oder „Speichern“ zählt der Tag.' : 'Mit „Speichern“ zählt der Tag.'}</span></p>` : ''}
+    karte.innerHTML = `${zustand ? `<p class="vorschlagtext"><strong>${zustand === 'vorschlag' ? 'Vorschlag – noch nicht gespeichert' : 'Noch nicht gespeichert'}</strong> <span>${zustand === 'vorschlag' ? 'Aus dem Dienstplan. Mit „Wie geplant“ oder „Speichern“ zählt der Tag.' : 'Mit „Speichern“ zählt der Tag.'}</span></p>` : ''}
       <dl class="vier">
         <div><dt>Gearbeitet</dt><dd id="ist">${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd></div>
         <div><dt>Pause${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd></div>

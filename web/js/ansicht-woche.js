@@ -28,7 +28,7 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
         const kopf = `<span>${t.label}</span>`;
         const detail = `<span class="wkdetail">${esc(wochenDetail(t))}${t.notizen.map((n) => `<small class="notiz">${esc(n)}</small>`).join('')}</span>`;
         const zahlen = t.zaehlt
-          ? `<span>${dauer(t.bil.sollTick)}</span><span>${dauer(t.bil.istTick)}</span><span class="${klasse(t.bil.saldoTick)}">${saldo(t.bil.saldoTick)}</span>`
+          ? `<span>${dauer(t.bil.sollTick)}</span><span>${dauer(t.bil.istTick)}</span><span class="${t.status === 'heute' ? 'muted' : klasse(t.bil.saldoTick)}">${saldo(t.bil.saldoTick)}</span>`
           : '<span>–</span><span>–</span><span>–</span>';
         return opt.onTag
           ? `<button class="wkbtn${mk}" data-tag="${t.datum}">${kopf}${zahlen}${detail}</button>`

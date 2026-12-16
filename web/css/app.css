@@ -123,7 +123,7 @@ input::placeholder{color:var(--muted);opacity:1} /* full opacity: at .8 the ligh
 #tipbox{display:none;position:fixed;z-index:200;max-width:280px;background:var(--text);color:var(--bg);padding:var(--s3);border-radius:var(--r-m);font-size:1rem;line-height:1.4;box-shadow:var(--shadow-2)}
 
 /* ---- reserved areas ---- */
-.status{height:3.1em;overflow:hidden;line-height:1.5;margin-top:var(--s2);color:var(--muted)}
+.status{min-height:3.1em;line-height:1.5;margin-top:var(--s2);color:var(--muted)}
 .status.ok{color:var(--plus);font-weight:600}
 .status.bad{color:var(--minus);font-weight:600}
 .status.warn{color:var(--warn-text);background:var(--warn-bg);border-radius:var(--r-m);padding:0 var(--s3);font-weight:600}
@@ -160,7 +160,7 @@ input::placeholder{color:var(--muted);opacity:1} /* full opacity: at .8 the ligh
 /* ---- week ---- */
 .wk{padding:var(--s2) var(--s3)}
 .wkhead,.wkrow,.wkbtn{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1fr);column-gap:var(--s2)}
-.wkhead{height:48px;align-items:end;padding:0 0 var(--s2);border-bottom:1px solid var(--line);color:var(--muted);font-weight:600;line-height:1.2;text-align:right}
+.wkhead{min-height:48px;align-items:center;padding:0 0 var(--s2);border-bottom:1px solid var(--line);color:var(--muted);font-weight:600;line-height:1.2;text-align:right}
 .wkhead span:first-child,.wkrow span:first-child{text-align:left}
 .wkbtn{width:100%;min-height:64px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text);text-align:right;padding:var(--s2) 0}
 .wkbtn:last-of-type{border-bottom:0}
@@ -212,7 +212,8 @@ button.wkbtn:active{background:var(--surface-2)}
 .tsoll strong{font-size:var(--fs-3)}
 .hist{height:12em;overflow:auto;margin:var(--s2) 0 0;padding:var(--s3) var(--s3) var(--s3) var(--s5);border-radius:var(--r-m);background:var(--surface-2)}
 .hist li{margin-bottom:var(--s2)}
-.hol{list-style:none;margin:var(--s2) 0 0;padding:0;height:10em;overflow:auto;border-radius:var(--r-m);background:var(--surface-2)}
+.hol{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:14em;overflow:auto;border-top:1px solid var(--line)}
+.hol li.muted,.hist li.muted{min-height:0;padding:var(--s2) 0}
 .hol li{display:flex;gap:var(--s2);align-items:center;min-height:48px;padding:0 var(--s3)}
 .hol li span{flex:1}
 .zurueck{margin-bottom:var(--s3)}
@@ -222,7 +223,7 @@ button.wkbtn:active{background:var(--surface-2)}
 /* ---- desktop: list and detail side by side ---- */
 @media (min-width:560px){.appbar .who{display:block;margin-left:auto}.appbar .avatar{margin-left:0}}
 @media (min-width:900px){
-  .split{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:var(--s5);align-items:start}
+  .split{display:grid;grid-template-columns:minmax(400px,440px) minmax(0,1fr);gap:var(--s5);align-items:start}
   .split[data-view=liste] .col-detail,.split[data-view=person] .col-list{display:block}
   .col-list{position:sticky;top:calc(76px + env(safe-area-inset-top));max-height:calc(100dvh - 180px);overflow:auto;padding:2px}
   .leer{display:block}
@@ -305,7 +306,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .hol li span.act{display:flex;gap:var(--s2);flex:none}
 .hol li{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)} /* the 'Löschen?' confirmation may wrap below the text instead of overflowing */
 .hol li span.act .icon.wide,.hol li span.act .icon[data-sicher]{padding:0 var(--s3);white-space:nowrap}
-.hol.vorschlag{height:16em}
+.hol.vorschlag{max-height:16em}
 .chk{display:flex;align-items:center;gap:var(--s3);min-height:48px;width:100%}
 .chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--accent)}
 .hol[hidden]{display:none}
@@ -318,9 +319,9 @@ button.wkbtn:active{background:var(--surface-2)}
 .kto strong{overflow-wrap:anywhere}
 
 /* F-33: notice for days still open (Tag and Woche) */
-.offenhinweis{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;background:var(--warn-bg);color:var(--warn-text);border-radius:var(--r-m);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+.offenhinweis{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;border-left:4px solid var(--minus);padding:var(--s1) var(--s3);margin-bottom:var(--s3)}
+.offenhinweis .link{background:none;border:0;padding:0 var(--s1);min-height:44px;color:var(--accent);font-weight:600;text-decoration:underline;cursor:pointer}
 .offenhinweis small{display:block;font-weight:400}
-.offenhinweis .btn{min-height:44px;color:inherit;border-color:currentColor}
 .offen-n{color:var(--minus);font-weight:600}
 /* F-34: carry-over line under the vacation figures */
 .urlaubhinweis{margin:var(--s2) 0 0;font-weight:600}
@@ -371,3 +372,12 @@ details.einrichtung>summary::after,details.zrbox>summary::after,details.weitere>
 details[open]>summary::after{transform:rotate(180deg)}
 details>summary{list-style:none}
 details>summary::-webkit-details-marker{display:none}
+
+details.weitere{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:0 var(--s4);margin-bottom:var(--s3)}
+details.weitere[open]{padding-bottom:var(--s3)}
+details.weitere .card{border:0;padding:0;margin:0;background:none}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.two .btn{white-space:nowrap}
+#zrVorschau{margin:var(--s2) 0 0}
+#zrVorschau+div{margin-top:var(--s2)!important}
+.offenhinweis{flex-wrap:nowrap;gap:var(--s2)}.offenhinweis>span:first-child{white-space:nowrap}.offenhinweis .link{white-space:nowrap}
