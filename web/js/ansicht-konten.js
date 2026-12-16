@@ -143,7 +143,7 @@ export async function renderKontoPerson(el, ctx, p) {
 export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto = null, abmeldenAlle = null }) {
   // voluntary: the page "Mein Konto" (data, contract, roster, appearance, password); forced: only the password form
   const sicht = konto?.sicht ?? null;
-  const vertragKarte = sicht?.aktuell ? `<section class="card"><h2>Mein Vertrag</h2><dl class="kv"><dt>Wochenstunden</dt><dd>${esc(sicht.aktuell.text)}</dd><dt>Gilt seit</dt><dd>${datumDe(sicht.aktuell.seit)}</dd>${sicht.kuenftig ? `<dt>Ab ${datumDe(sicht.kuenftig.ab)}</dt><dd>${esc(sicht.kuenftig.text)}</dd>` : ''}${konto.beschaeftigtSeit ? `<dt>Beschäftigt seit</dt><dd>${datumDe(konto.beschaeftigtSeit)}</dd>` : ''}</dl></section>` : '';
+  const vertragKarte = sicht?.aktuell ? `<section class="card"><h2>Mein Vertrag</h2><dl class="kv"><dt>Wochenstunden</dt><dd>${sicht.aktuell.teile.wochen} h</dd><dd class="muted sub">davon Grundzeit ${sicht.aktuell.teile.grund} · Verfügungszeit ${sicht.aktuell.teile.vz}</dd><dt>Arbeitstage</dt><dd>${sicht.aktuell.teile.tage}</dd><dt>Gilt seit</dt><dd>${datumDe(sicht.aktuell.seit)}</dd>${sicht.kuenftig ? `<dt>Ab ${datumDe(sicht.kuenftig.ab)}</dt><dd>${sicht.kuenftig.teile.wochen} h, ${sicht.kuenftig.teile.tage} ${sicht.kuenftig.teile.tage === 1 ? 'Tag' : 'Tage'}</dd>` : ''}${konto.beschaeftigtSeit ? `<dt>Beschäftigt seit</dt><dd>${datumDe(konto.beschaeftigtSeit)}</dd>` : ''}</dl></section>` : '';
   const planKarte = sicht?.plan ? `<section class="card"><h2>Mein Dienstplan</h2><dl class="kv plan">${sicht.plan.map((z) => `<dt>${z.tag}</dt><dd class="${z.text === 'frei' ? 'muted' : ''}">${esc(z.text)}</dd>`).join('')}</dl></section>` : '';
   const aktuell = ladeDarstellung();
   const darstellung = `<section class="card"><h2>Darstellung</h2><div class="seg drei" role="group" aria-label="Darstellung">${Object.entries(DARSTELLUNGEN).map(([k, t]) => `<button type="button" data-dar="${k}" aria-pressed="${k === aktuell}">${t}</button>`).join('')}</div></section>`;
@@ -156,7 +156,7 @@ export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto 
       ${vertragKarte}${planKarte}
       ${vertragKarte || planKarte ? '<p class="feldhinweis" style="margin-bottom:var(--s4)">Vertrag und Dienstplan pflegt die Leitung. Jede Änderung steht in der Historie.</p>' : ''}
       ${darstellung}
-      <h2 style="margin-top:var(--s4)">Passwort ändern</h2>
+      <section class="card"><h2>Passwort ändern</h2>
       <p>Ersetze dein Passwort durch ein eigenes. Es braucht mindestens 10 Zeichen. Danach meldest du dich wie gewohnt mit dem neuen Passwort an.</p>`;
   el.innerHTML = `
     <form class="login konto" id="pwForm" novalidate>
@@ -166,7 +166,7 @@ export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto 
       <button class="btn full" id="pwSend" type="submit">Passwort speichern</button>
       ${pflicht ? '<button class="btn ghost full" id="pwWeg" type="button" style="margin-top:12px">Abmelden</button>' : '<button class="btn ghost full" id="alleAb" type="button" style="margin-top:12px">Auf allen Geräten abmelden</button>'}
       <div class="status" id="pwStatus" role="status"></div>
-    </form>`;
+    ${pflicht ? '' : '</section>'}</form>`;
   (pflicht ? $('#pwWeg', el) : $('#pwZurueck', el)).onclick = abbrechen;
   if (!pflicht) {
     el.querySelector('.seg.drei').onclick = (e) => {

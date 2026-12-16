@@ -242,6 +242,12 @@ export function vertragText(v, arbeitstage) {
   return `${minutenText(v.grundzeit_min + vz)} h/Woche (Grundzeit ${minutenText(v.grundzeit_min)} + Verfügungszeit ${minutenText(vz)}), ${arbeitstage} ${arbeitstage === 1 ? 'Arbeitstag' : 'Arbeitstage'}`;
 }
 
+/** The same contract version as separate values for the account page. */
+export function vertragTeile(v, arbeitstage) {
+  const vz = v.vz_min ?? 0;
+  return { wochen: minutenText(v.grundzeit_min + vz), grund: minutenText(v.grundzeit_min), vz: minutenText(vz), tage: arbeitstage };
+}
+
 /** Working days of a version = distinct weekdays of the duty roster valid from its start. */
 const arbeitstageAb = (daten, datum) => new Set(dienstplanAm(daten.dienstplan, datum).map((d) => d.wochentag)).size;
 
@@ -264,8 +270,8 @@ export function kontoSicht(daten, heute) {
     });
   }
   return {
-    aktuell: aktuell ? { text: zeile(aktuell), seit: aktuell.gueltig_ab } : null,
-    kuenftig: spaeter ? { text: zeile(spaeter), ab: spaeter.gueltig_ab } : null,
+    aktuell: aktuell ? { text: zeile(aktuell), seit: aktuell.gueltig_ab, teile: vertragTeile(aktuell, arbeitstageAb(daten, aktuell.gueltig_ab)) } : null,
+    kuenftig: spaeter ? { text: zeile(spaeter), ab: spaeter.gueltig_ab, teile: vertragTeile(spaeter, arbeitstageAb(daten, spaeter.gueltig_ab)) } : null,
     plan,
   };
 }

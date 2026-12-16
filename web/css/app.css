@@ -234,6 +234,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .tsoll strong{font-size:var(--fs-3)}
 .hist{max-height:14em;overflow:auto;list-style:none;margin:var(--s2) 0 0;padding:0;border-top:1px solid var(--line)}
 .hist li{margin-bottom:var(--s2)}
+@media (max-width:599px){.hist{max-height:none;overflow:visible}}
 .hol{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:14em;overflow:auto;border-top:1px solid var(--line)}
 .hol li.muted,.hist li.muted{min-height:0;padding:var(--s2) 0}
 .hol li{display:flex;gap:var(--s2);align-items:center;min-height:48px;padding:0 var(--s3)}
@@ -422,3 +423,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
 .navrow input[type=date]::-webkit-date-and-time-value{text-align:center}
 .block input[type=time],.dienst input[type=time]{display:flex}
+.card>.seg:last-child{margin-bottom:0}
+.kv dd.sub{grid-column:1/-1;text-align:left;font-weight:400;margin-top:calc(-1 * var(--s1))}
+.card .status:empty{min-height:0;margin:0}
