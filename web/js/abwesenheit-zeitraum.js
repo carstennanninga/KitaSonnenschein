@@ -21,7 +21,7 @@ export function zeichneZeitraum(el, o) {
     const d = o.holeDaten();
     const liste = [...d.abwesenheiten].sort((a, b) => b.von.localeCompare(a.von));
     el.innerHTML = `
-      <h3>${esc(o.titel)}</h3>
+      ${o.ohneTitel ? '' : `<h3>${esc(o.titel)}</h3>`}
       <div class="fields">
         <div><label class="lbl" for="zrVon">Von</label><input type="date" id="zrVon" value="${W.von ?? ''}"${dis}></div>
         <div><label class="lbl" for="zrBis">Bis</label><input type="date" id="zrBis" value="${W.bis ?? ''}"${dis}></div>

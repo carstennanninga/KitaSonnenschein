@@ -50,10 +50,10 @@ export function renderTag(el, ctx) {
         <button class="btn" id="speichern">Speichern</button>
       </div>
       <div class="status" id="status" role="status"></div>
-      <details class="card zrbox" id="zrBox"${state.zrOffen ? ' open' : ''}><summary>Zeitraum buchen <small>Urlaub, Krank, Freizeitausgleich für mehrere Tage</small></summary><div id="zrWurzel"></div></details>`;
+      <details class="card zrbox" id="zrBox"${state.zrOffen ? ' open' : ''}><summary>Zeitraum buchen <small>Urlaub, Krank, Ausgleich</small></summary><div id="zrWurzel"></div></details>`;
     $('#zrBox', el).ontoggle = (e) => { state.zrOffen = e.target.open; };
     zeichneZeitraum($('#zrWurzel', el), {
-      api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', vonVorgabe: D.datum, holeDaten: () => ctx.daten,
+      api: ctx.api, personId: profil.id, titel: 'Zeitraum buchen', ohneTitel: true, vonVorgabe: D.datum, holeDaten: () => ctx.daten,
       neuLaden: async (text) => { await ctx.neuLaden(); lade(D.datum, `${text}`, 'ok'); }, // redraw the whole day: its type may have changed
     });
     $('#art', el).value = D.art;
