@@ -392,8 +392,12 @@ details.weitere{margin-top:var(--s3)}
 .tagzeile dl.vier dd{text-align:left}
 .list .who-t small{white-space:normal} /* "23 offene Tage" must not be cut off */
 /* folded sections show that they open */
-details.einrichtung>summary::after,details.zrbox>summary::after,details.weitere>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
-details[open]>summary::after{transform:rotate(180deg)}
+/* Disclosure chevron: a 36 px round field (same face as the month arrows) with a 20 px / 2 px chevron drawn as a mask */
+details.einrichtung>summary,details.zrbox>summary,details.weitere>summary,details.ausgeschieden>summary{position:relative;padding-right:calc(36px + var(--s2))}
+details.einrichtung>summary::after,details.zrbox>summary::after,details.weitere>summary::after,details.ausgeschieden>summary::after{content:"";position:absolute;right:0;top:50%;width:36px;height:36px;margin-top:-18px;box-sizing:border-box;border-radius:50%;border:1px solid var(--border);background:var(--surface);flex-shrink:0}
+details.einrichtung>summary::before,details.zrbox>summary::before,details.weitere>summary::before,details.ausgeschieden>summary::before{content:"";position:absolute;right:8px;top:50%;width:20px;height:20px;margin-top:-10px;z-index:1;background:var(--text);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .15s}
+details[open]>summary::before{transform:rotate(180deg)}
+@media (prefers-reduced-motion: reduce){details>summary::before{transition:none}}
 details>summary{list-style:none}
 details>summary::-webkit-details-marker{display:none}
 
@@ -426,3 +430,5 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .card>.seg:last-child{margin-bottom:0}
 .kv dd.sub{grid-column:1/-1;text-align:left;font-weight:400;margin-top:calc(-1 * var(--s1))}
 .card .status:empty{min-height:0;margin:0}
+/* narrow screens: the grey subtitle sits under the title instead of wrapping beside it */
+@media (max-width:480px){details.einrichtung>summary,details.zrbox>summary,details.weitere>summary{flex-wrap:wrap;gap:0 var(--s2);padding-top:var(--s2);padding-bottom:var(--s2)}details.einrichtung>summary small,details.zrbox>summary small,details.weitere>summary small{flex-basis:100%}}
