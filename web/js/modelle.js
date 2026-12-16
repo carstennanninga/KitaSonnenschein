@@ -226,7 +226,8 @@ export function bogenModell(daten, profil, datum, heute, grenzeMin, verfall = ST
     const zeiten = eintraege.length
       ? eintraege.map((e) => `${zeitKurz(e.beginn)}–${zeitKurz(e.ende)}${zeitArtZusatz(e)}`).join(' + ')
       : b.abwesenheit ? ARTEN[b.abwesenheit] : b.feiertag ? 'Feiertag' : '';
-    return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten, zaehlt, bil: b };
+    const offen = zaehlt && !eintraege.length && !b.abwesenheit && !b.feiertag && b.sollTick > 0 && tag < heute; // same rule as the week: an open day counts as 0:00
+    return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten: zeiten || (offen ? 'offen' : ''), zaehlt, bil: b, offen };
   });
   return { zeilen, monat: monatsModell(roh, profil, datum, heute, grenzeMin, verfall) };
 }

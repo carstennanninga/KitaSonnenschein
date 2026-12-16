@@ -21,7 +21,7 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
         <button class="icon" id="next" aria-label="Nächste Woche">›</button>
       </div></section>
       <section class="card wk">
-      <div class="wkhead"><span>Tag</span><span>Soll bis heute${tip(tiptext, 'Soll bis heute')}</span><span>Ist</span><span>+/−</span></div>
+      <div class="wkhead"><span>Tag</span><span>Soll${tip(tiptext, 'Soll')}</span><span>Ist</span><span>+/−</span></div>
       <div>${m.tage.map((t) => {
         const mk = `${t.datum === ctx.heute ? ' heute' : ''}${t.offen ? ' offen' : ''}`;
         // second line over the full width, wrapping: "Gearbeitet" is dropped where times are shown (the times say it)

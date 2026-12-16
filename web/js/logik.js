@@ -336,3 +336,21 @@ export function beschreibeAenderung(h) {
 }
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/**
+ * State of the day form: "vorschlag" = pre-filled from the Dienstplan and not saved yet, "ungespeichert" = changed or
+ * new but not saved, "" = saved (or nothing to save). Used to show an unconfirmed day differently from a saved one.
+ */
+export function tagZustand({ gespeichert, art, bloecke, plan }) {
+  if (gespeichert) return '';
+  const gefuellt = bloecke.filter((b) => b.beginn || b.ende);
+  if (art === 'arbeit' && !gefuellt.length) return '';
+  const wiePlan = art === 'arbeit' && plan.length === gefuellt.length && plan.every((b, i) => b.beginn === gefuellt[i].beginn && b.ende === gefuellt[i].ende);
+  return wiePlan ? 'vorschlag' : 'ungespeichert';
+}
+
+/** Success text after saving a day: "Gelöscht" when a day with entries was saved without any. */
+export function speicherMeldung({ hatteEintraege, bloecke, art }) {
+  const loescht = hatteEintraege && !bloecke.length && art === 'arbeit';
+  return loescht ? 'Gelöscht. Der Tag ist wieder offen, die Historie bleibt.' : 'Gespeichert. Woche und Monat zeigen den neuen Stand.';
+}

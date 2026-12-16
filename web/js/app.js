@@ -170,7 +170,18 @@ async function hochfahren() {
   av.setAttribute('role', 'button'); av.tabIndex = 0;
   av.onclick = () => zeigePasswortWahl(false);
   av.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zeigePasswortWahl(false); } };
+  if (profil.rolle === 'traeger') nurLesenTitel();
   zeichne();
+}
+
+/** Träger: every disabled control explains why (title), also after each redraw of a screen. */
+let nurLesenBeobachter = null;
+function nurLesenTitel() {
+  const setze = () => $('#inhalt').querySelectorAll('button:disabled:not([title]),input:disabled:not([title]),select:disabled:not([title])').forEach((x) => { x.title = 'Nur lesen – als Träger keine Änderungen'; });
+  nurLesenBeobachter?.disconnect();
+  nurLesenBeobachter = new MutationObserver(setze);
+  nurLesenBeobachter.observe($('#inhalt'), { childList: true, subtree: true });
+  setze();
 }
 
 /** A new screen always starts at the top, without animation. */

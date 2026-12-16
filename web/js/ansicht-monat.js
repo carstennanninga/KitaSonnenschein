@@ -22,17 +22,16 @@ export function renderMonat(el, ctx, subj, st) {
         <strong aria-live="polite">${monatsName(st.datum)}</strong>
         <button class="icon" id="next" aria-label="Nächster Monat"${st.datum.slice(0, 7) >= spaetesterMonat.slice(0, 7) ? ' disabled' : ''}>›</button>
       </div></section>
+      <section class="card res"><div class="big solo"><span>Plus-/Minusstunden${m.laufend ? ' heute' : ` Ende ${name}`}${tip('Alles zusammen: Startsaldo oder Übertrag plus Plus/Minus dieses Monats. Das ist die Zahl, auf die es ankommt.', 'Plus-/Minusstunden')}</span><strong class="${klasse(m.saldoTick)}" id="saldo">${saldo(m.saldoTick)}</strong></div>
+        <dl class="kv klein">
+          <dt>Plus/Minus im Monat</dt><dd class="${klasse(m.monatSaldoTick)}">${saldo(m.monatSaldoTick)}</dd>
+          <dt>${m.uebertragAusStart ? 'Startsaldo' : `Übertrag bis Ende ${monatNurName(addMonate(st.datum, -1))}`}</dt><dd class="${klasse(m.uebertragTick)}">${saldo(m.uebertragTick)}</dd>
+        </dl></section>
+      ${m.hinweis ? `<div class="hintrow on" id="hinweis"><span>⚠ Ab ${grenzeText} h Plus erreicht</span>${tip('Bitte ein Gespräch führen, wie die Plusstunden abgebaut werden. Die Leitung stellt die Grenze ein.', 'Hinweis')}</div>` : ''}
       <section class="card"><dl class="kv">
         <dt>Soll${m.laufend ? ' bis heute' : ''}</dt><dd>${dauer(m.sollTick)}</dd>
         <dt>Ist</dt><dd>${dauer(m.istTick)}</dd>
-        <dt>Plus/Minus im Monat</dt><dd class="${klasse(m.monatSaldoTick)}">${saldo(m.monatSaldoTick)}</dd>
-        <dt>${m.uebertragAusStart ? 'Startsaldo' : `Übertrag bis Ende ${monatNurName(addMonate(st.datum, -1))}`}</dt>
-        <dd class="${klasse(m.uebertragTick)}">${saldo(m.uebertragTick)}</dd>
       </dl></section>
-      <section class="card res"><div class="big solo"><span>${m.laufend ? 'Saldo heute' : `Saldo Ende ${name}`}</span><strong class="${klasse(m.saldoTick)}" id="saldo">${saldo(m.saldoTick)}</strong></div></section>
-      <div class="hintrow ${m.hinweis ? 'on' : 'off'}" id="hinweis">${m.hinweis
-        ? `<span>⚠ Ab ${grenzeText} h Plus erreicht</span>${tip('Bitte ein Gespräch führen, wie die Plusstunden abgebaut werden. Die Leitung stellt die Grenze ein.', 'Hinweis')}`
-        : `<span>Kein Hinweis (Grenze ${grenzeText} h)</span>`}</div>
       <section class="card"><h3>Urlaub ${m.von.slice(0, 4)}</h3>
       <dl class="kv">
         <dt>Anspruch</dt><dd>${m.urlaub ? `${tageText(m.urlaub.anspruch)} ${tageWort(m.urlaub.anspruch)}` : '–'}</dd>
@@ -40,7 +39,9 @@ export function renderMonat(el, ctx, subj, st) {
         <dt>Resturlaub${tip('Anspruch plus Übertrag minus genommener Urlaub (nur Diensttage, keine Feiertage). Urlaub verbraucht zuerst den Übertrag, was bis zum Stichtag übrig ist, verfällt. Krank und Entlastungstag zählen nicht.', 'Resturlaub')}</dt><dd>${m.urlaub ? `${tageText(m.urlaub.rest)} ${tageWort(m.urlaub.rest)}` : '–'}</dd>
       </dl>${m.urlaubUebertrag ? `<p class="urlaubhinweis">Resturlaub: ${tageText(m.urlaub.rest)} (davon ${tageText(m.urlaubUebertrag.tage)} aus Vorjahr, verfällt am ${datumKurz(m.urlaubUebertrag.verfallDatum)})</p>` : ''}</section>
       <button class="btn ghost full" id="drucken">Monatsbogen drucken</button>
-      ${eigeneHistorie ? '<div id="histWurzel"></div>' : ''}`;
+      ${eigeneHistorie ? `<details class="weitere" id="weitere"${st.weitereOffen ? ' open' : ''}><summary>Weitere Angaben <small>Änderungshistorie</small></summary><div id="histWurzel"></div></details>` : ''}`;
+    const w = el.querySelector('#weitere');
+    if (w) w.ontoggle = () => { st.weitereOffen = w.open; };
     if (eigeneHistorie) zeigeHistorie(el.querySelector('#histWurzel'), ctx, subj.profil.id, st);
   };
   el.onclick = (e) => {

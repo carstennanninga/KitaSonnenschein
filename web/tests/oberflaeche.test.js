@@ -6,6 +6,7 @@ import {
   parseMinuten, minutenText, minutenSaldoText, parseTage, addTage, addMonate, isoKw, pruefeBloecke,
   planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten, zeitraumVorschau, ueberschneidungen,
 } from '../js/logik.js';
+import { tagZustand, speicherMeldung } from '../js/logik.js';
 import { vzWoche, wochenDetail, tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
@@ -619,5 +620,22 @@ describe('Wochenzeile: zweite Zeile ohne Doppelung', () => {
     assert.equal(wochenDetail({ status: 'Urlaub', zeiten: '' }), 'Urlaub');
     assert.equal(wochenDetail({ status: 'Fortbildung', zeiten: '09:00–12:00' }), 'Fortbildung · 09:00–12:00');
     assert.equal(wochenDetail({ status: 'offen', zeiten: '' }), 'offen');
+  });
+});
+
+describe('Aufräumen Teil A: Vorschlag, Lösch-Meldung', () => {
+  const plan = [{ beginn: '08:00', ende: '16:00' }];
+  test('ein vorbelegter, ungespeicherter Tag ist ein „Vorschlag“', () => {
+    assert.equal(tagZustand({ gespeichert: false, art: 'arbeit', bloecke: [{ ...plan[0] }], plan }), 'vorschlag');
+  });
+  test('geänderte, ungespeicherte Zeiten sind „ungespeichert“, ein gespeicherter Tag hat keinen Zustand', () => {
+    assert.equal(tagZustand({ gespeichert: false, art: 'arbeit', bloecke: [{ beginn: '09:00', ende: '16:00' }], plan }), 'ungespeichert');
+    assert.equal(tagZustand({ gespeichert: true, art: 'arbeit', bloecke: [{ ...plan[0] }], plan }), '');
+    assert.equal(tagZustand({ gespeichert: false, art: 'arbeit', bloecke: [{ beginn: '', ende: '' }], plan: [] }), '');
+  });
+  test('Speichern ohne Blöcke bei vorhandenen Einträgen meldet „Gelöscht“, sonst „Gespeichert“', () => {
+    assert.match(speicherMeldung({ hatteEintraege: true, bloecke: [], art: 'arbeit' }), /^Gelöscht/);
+    assert.match(speicherMeldung({ hatteEintraege: true, bloecke: plan, art: 'arbeit' }), /^Gespeichert/);
+    assert.match(speicherMeldung({ hatteEintraege: false, bloecke: [], art: 'arbeit' }), /^Gespeichert/);
   });
 });
