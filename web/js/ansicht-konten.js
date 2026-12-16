@@ -45,7 +45,7 @@ export function renderKontoNeu(el, ctx, { zurueck, fertig }) {
   el.innerHTML = `
     <button class="btn ghost zurueck" id="kZurueck" type="button">‹ Zurück zur Liste</button>
     <form class="card" id="kForm" novalidate>
-      <h3>Neue Person anlegen</h3>
+      <h2>Neue Person anlegen</h2>
       <div class="fields">
         <div><label class="lbl" for="kVor">Vorname</label><input type="text" id="kVor" maxlength="60" autocomplete="off"></div>
         <div><label class="lbl" for="kNach">Nachname</label><input type="text" id="kNach" maxlength="60" autocomplete="off"></div>
@@ -69,7 +69,7 @@ export function renderKontoNeu(el, ctx, { zurueck, fertig }) {
     try {
       const r = await rufe(ctx, { aktion: 'anlegen', ...w });
       form.hidden = true;
-      $('#kErgebnis', el).innerHTML = `<section class="card"><h3>Konto angelegt: ${esc(w.vorname.trim())} ${esc(w.nachname.trim())}</h3>
+      $('#kErgebnis', el).innerHTML = `<section class="card"><h2>Konto angelegt: ${esc(w.vorname.trim())} ${esc(w.nachname.trim())}</h2>
         <p>Benutzername: <strong>${esc(r.email)}</strong></p>${startpasswortBox(r.startpasswort)}
         <button class="btn full" id="kFertig" type="button" style="margin-top:12px">Weiter zu den Stammdaten</button></section>`;
       verdrahteKopieren($('#kErgebnis', el));
@@ -93,7 +93,7 @@ export async function renderKontoPerson(el, ctx, p) {
   const eigenes = p.id === ctx.profil.id;
   const zeichne = (ergebnis = '', meldung = ['', '']) => {
     el.innerHTML = `
-      <section class="card"><h3>Konto</h3>
+      <section class="card"><h2>Konto</h2>
         <p class="kto"><span class="muted">Benutzername</span><strong>${esc(konto.email)}</strong></p>
         <p class="kto"><span class="muted">Status</span><strong>${konto.gesperrt ? '⛔ Gesperrt' : konto.mussAendern ? 'Wartet auf eigenes Passwort' : 'Aktiv'}</strong></p>
         ${msgHtml}
@@ -129,7 +129,7 @@ export async function renderKontoPerson(el, ctx, p) {
       } else {
         const r = await rufe(ctx, { aktion: 'passwort_setzen', id: p.id });
         konto = { ...konto, mussAendern: true };
-        zeichne(`<section class="card"><h3>Neues Startpasswort für ${esc(p.vorname)} ${esc(p.nachname)}</h3>${startpasswortBox(r.startpasswort)}</section>`, ['Startpasswort gesetzt.', 'ok']);
+        zeichne(`<section class="card"><h2>Neues Startpasswort für ${esc(p.vorname)} ${esc(p.nachname)}</h2>${startpasswortBox(r.startpasswort)}</section>`, ['Startpasswort gesetzt.', 'ok']);
       }
     } catch (err) { b.disabled = false; b.textContent = text; msg(err.message, 'bad'); }
   };
@@ -143,20 +143,20 @@ export async function renderKontoPerson(el, ctx, p) {
 export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto = null, abmeldenAlle = null }) {
   // voluntary: the page "Mein Konto" (data, contract, roster, appearance, password); forced: only the password form
   const sicht = konto?.sicht ?? null;
-  const vertragKarte = sicht?.aktuell ? `<section class="card"><h3>Mein Vertrag</h3><dl class="kv"><dt>Wochenstunden</dt><dd>${esc(sicht.aktuell.text)}</dd><dt>Gilt seit</dt><dd>${datumDe(sicht.aktuell.seit)}</dd>${sicht.kuenftig ? `<dt>Ab ${datumDe(sicht.kuenftig.ab)}</dt><dd>${esc(sicht.kuenftig.text)}</dd>` : ''}${konto.beschaeftigtSeit ? `<dt>Beschäftigt seit</dt><dd>${datumDe(konto.beschaeftigtSeit)}</dd>` : ''}</dl></section>` : '';
-  const planKarte = sicht?.plan ? `<section class="card"><h3>Mein Dienstplan</h3><dl class="kv plan">${sicht.plan.map((z) => `<dt>${z.tag}</dt><dd class="${z.text === 'frei' ? 'muted' : ''}">${esc(z.text)}</dd>`).join('')}</dl></section>` : '';
+  const vertragKarte = sicht?.aktuell ? `<section class="card"><h2>Mein Vertrag</h2><dl class="kv"><dt>Wochenstunden</dt><dd>${esc(sicht.aktuell.text)}</dd><dt>Gilt seit</dt><dd>${datumDe(sicht.aktuell.seit)}</dd>${sicht.kuenftig ? `<dt>Ab ${datumDe(sicht.kuenftig.ab)}</dt><dd>${esc(sicht.kuenftig.text)}</dd>` : ''}${konto.beschaeftigtSeit ? `<dt>Beschäftigt seit</dt><dd>${datumDe(konto.beschaeftigtSeit)}</dd>` : ''}</dl></section>` : '';
+  const planKarte = sicht?.plan ? `<section class="card"><h2>Mein Dienstplan</h2><dl class="kv plan">${sicht.plan.map((z) => `<dt>${z.tag}</dt><dd class="${z.text === 'frei' ? 'muted' : ''}">${esc(z.text)}</dd>`).join('')}</dl></section>` : '';
   const aktuell = ladeDarstellung();
-  const darstellung = `<section class="card"><h3>Darstellung</h3><div class="seg drei" role="group" aria-label="Darstellung">${Object.entries(DARSTELLUNGEN).map(([k, t]) => `<button type="button" data-dar="${k}" aria-pressed="${k === aktuell}">${t}</button>`).join('')}</div></section>`;
+  const darstellung = `<section class="card"><h2>Darstellung</h2><div class="seg drei" role="group" aria-label="Darstellung">${Object.entries(DARSTELLUNGEN).map(([k, t]) => `<button type="button" data-dar="${k}" aria-pressed="${k === aktuell}">${t}</button>`).join('')}</div></section>`;
   const kopfteil = pflicht ? `<h1 style="font-size:1.4rem">Eigenes Passwort wählen</h1>
       <p>Sie haben sich mit einem Startpasswort angemeldet. Bitte wählen Sie jetzt ein eigenes Passwort, bevor es weitergeht.</p>`
     : `<button class="btn ghost" id="pwZurueck" type="button">‹ Zurück</button>
       <h1 style="font-size:1.4rem;margin-top:var(--s3)">Mein Konto</h1>
       <p>Deine Daten, dein Vertrag und dein Dienstplan. Hier änderst du Passwort und Darstellung.</p>
-      <section class="card"><h3>Meine Daten</h3><dl class="kv"><dt>Name</dt><dd>${esc(konto?.name ?? '–')}</dd><dt>Rolle</dt><dd>${esc(konto?.rolle ?? '–')}</dd><dt>E-Mail</dt><dd style="overflow-wrap:anywhere">${esc(konto?.email || '–')}</dd></dl></section>
+      <section class="card"><h2>Meine Daten</h2><dl class="kv"><dt>Name</dt><dd>${esc(konto?.name ?? '–')}</dd><dt>Rolle</dt><dd>${esc(konto?.rolle ?? '–')}</dd><dt>E-Mail</dt><dd style="overflow-wrap:anywhere">${esc(konto?.email || '–')}</dd></dl></section>
       ${vertragKarte}${planKarte}
       ${vertragKarte || planKarte ? '<p class="feldhinweis" style="margin-bottom:var(--s4)">Vertrag und Dienstplan pflegt die Leitung. Jede Änderung steht in der Historie.</p>' : ''}
       ${darstellung}
-      <h3 style="margin-top:var(--s4)">Passwort ändern</h3>
+      <h2 style="margin-top:var(--s4)">Passwort ändern</h2>
       <p>Ersetze dein Passwort durch ein eigenes. Es braucht mindestens 10 Zeichen. Danach meldest du dich wie gewohnt mit dem neuen Passwort an.</p>`;
   el.innerHTML = `
     <form class="login konto" id="pwForm" novalidate>

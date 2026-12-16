@@ -44,6 +44,8 @@ html{-webkit-text-size-adjust:100%;font-size:16px;scroll-padding-bottom:112px}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-1)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.25;margin:0 0 var(--s2)}
 h3{font-size:var(--fs-2)}
+small{font-size:1rem}
+.card h2,.konto h2{font-size:var(--fs-2);margin:0 0 var(--s2)} /* same look as h3: the page "Mein Konto" has no h2 above, so its sections are h2 */
 button,input,select{font:inherit;font-size:1rem;color:inherit}
 button{cursor:pointer}
 .muted{color:var(--muted)}
@@ -82,7 +84,7 @@ main.enter{animation:rein .18s var(--ease)}
 
 /* ---- cards and basics ---- */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s4);margin-bottom:var(--s3)}
-.card h3{margin-bottom:var(--s3)}
+.card h3,.card h2{margin-bottom:var(--s3)}
 .stack>*+*{margin-top:var(--s3)}
 .row{display:flex;gap:var(--s2);align-items:center}
 .lbl{display:block;margin:0 0 var(--s1);font-weight:600;color:var(--muted)}
@@ -274,6 +276,8 @@ button.wkbtn:active{background:var(--surface-2)}
   .sheet .bar #doPrint{order:-1}
   .sheet .bar .btn{width:100%}
   .sheet table.summe th,.sheet table.summe td{padding:6px;white-space:normal}
+  .sheet table.summe,.sheet table.summe tbody{display:block;width:100%} /* 320 px: label/value pairs one below the other, no sideways scrolling */
+  .sheet table.summe tr{display:grid;grid-template-columns:minmax(0,1fr) auto}
 }
 /* One A4 portrait page: 31 days + head, totals, note and signatures. Compact rows, no breaks. */
 @page{size:A4 portrait;margin:10mm}
@@ -370,7 +374,6 @@ details.zrbox[open]>summary{margin-bottom:var(--s3)}
 details.weitere{margin-top:var(--s3)}
 .res .kv.klein{margin-top:var(--s2);font-size:1rem}
 .res .kv.klein dd{font-weight:600}
-button.nurlesen,.btn.nurlesen{opacity:.5}
 
 .tagzeile dl.vier dd{text-align:left}
 .list .who-t small{white-space:normal} /* "23 offene Tage" must not be cut off */
@@ -387,7 +390,6 @@ details.weitere .card{border:0;padding:0;margin:0;background:none}
 .two .btn{white-space:nowrap}
 #zrVorschau{margin:var(--s2) 0 0}
 #zrVorschau+div{margin-top:var(--s2)!important}
-.offenhinweis{flex-wrap:nowrap;gap:var(--s2)}.offenhinweis>span:first-child{white-space:nowrap}.offenhinweis .link{white-space:nowrap}
 .msgline:empty{height:0}
 
 .feldhinweis{display:block;margin:var(--s1) 0 0;color:var(--muted);font-size:1rem;font-weight:400}
@@ -396,3 +398,4 @@ details.weitere .card{border:0;padding:0;margin:0;background:none}
 .seg.drei{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.drei button{padding:0 var(--s2)}
 .kv.plan dd{font-variant-numeric:tabular-nums}
+.offen-n{white-space:nowrap}

@@ -4,8 +4,9 @@
 // picker open when it is replaced), the reason field toggles, date fields stay inside the card,
 // the "Mein Konto" page, and the Monatsbogen without sideways scrolling.
 import { starte } from './browser-harness.mjs';
-const { schritt, ende } = await starte('demo=mitarbeitende&heute=2026-12-10', 9345, 360);
+const { schritt, ende } = await starte('demo=mitarbeitende&heute=2026-12-10', 9345, 320);
 
+await schritt('Offen-Zeile bricht bei 320 px um, nichts wird abgeschnitten', "await w(10)", "(()=>{const z=document.querySelector('.offenhinweis'),l=document.querySelector('.offenhinweis .link').getBoundingClientRect();return z.scrollWidth<=z.clientWidth+1&&l.right<=innerWidth&&l.left>=0})()");
 await schritt('Art-Auswahl bleibt dasselbe Element, Begründungsfeld erscheint', "window.__sel=document.querySelector('#a0');set('#a0','verfuegungszeit');await w(200)", "document.querySelector('#a0')===window.__sel&&document.querySelector('#a0').value==='verfuegungszeit'&&!document.querySelector('#nw0').hidden");
 await schritt('Begründung tippen, Art zurück auf Kernzeit: Feld bleibt, solange ein Text da ist', "set('#n0','Elterngespräche');set('#a0','kernzeit');await w(200)", "document.querySelector('#a0')===window.__sel&&!document.querySelector('#nw0').hidden");
 await schritt('Begründung leeren und Feld verlassen: Feld verschwindet', "set('#n0','');document.querySelector('#n0').dispatchEvent(new FocusEvent('focusout',{bubbles:true,relatedTarget:null}));await w(100)", "document.querySelector('#nw0').hidden&&document.querySelector('#a0')===window.__sel");
@@ -21,4 +22,6 @@ await schritt('Zurück führt in die App', "c('#pwZurueck');await w(800)", "docu
 await schritt('Monat: Stundenkonto als Hauptzahl, genau ein (i) auf der Seite', "c('[data-tab=monat]');await w(400)", "/Stundenkonto/.test(document.querySelector('.res .big').innerText)&&document.querySelectorAll('#inhalt .tip').length===1&&/Stand heute, mit Übertrag/.test(document.querySelector('.res .stand').innerText)");
 await schritt('Monatsbogen: Karten statt Tabelle, 16 px, kein Seitwärtsscrollen', "c('[data-tab=monat]');await w(400);c('#drucken');await w(400)", "(()=>{const s=document.querySelector('#sheet');const dd=document.querySelector('.tk-zahlen dd');const t=document.querySelector('table.tage');return getComputedStyle(t).display==='none'&&document.querySelectorAll('.tk').length>=28&&parseFloat(getComputedStyle(dd).fontSize)>=16&&s.scrollWidth<=s.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth})()");
 await schritt('Monatsbogen: Knöpfe untereinander und innerhalb des Blattes', "await w(50)", "(()=>{const b=[...document.querySelectorAll('.sheet .bar .btn')];const s=document.querySelector('#sheet').getBoundingClientRect();return b.length===2&&b.every(x=>{const r=x.getBoundingClientRect();return r.left>=s.left&&r.right<=s.right+0.5&&r.height>=44})})()");
+await schritt('Monatsbogen: Hintergrund ist inert, nach dem Schließen wieder normal und Fokus auf dem Knopf', "document.querySelector('#closePrint').click();await w(150)", "!document.querySelector('.shell').inert&&document.activeElement.id==='drucken'");
+await schritt('Beim Öffnen ist der Hintergrund inert', "document.querySelector('#drucken').click();await w(150)", "document.querySelector('.shell').inert===true&&!document.querySelector('#printOverlay').inert");
 ende();

@@ -31,13 +31,24 @@ export function oeffneBogen(ctx, subj, datum) {
     <p class="mute">Ausdruck vom ${datumDe(heuteIso())}. Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie. „Pause“ ist der automatisch abgezogene Teil.</p>
     <div class="sig"><div>Unterschrift Beschäftigte/r</div><div>Unterschrift Leitung</div></div>`;
   $('#printOverlay').classList.add('open');
+  hintergrundSperren(true);
   $('#closePrint').focus();
+}
+
+/** While the dialog is open the page behind it must not be reachable by keyboard or screen reader (inert). */
+function hintergrundSperren(an) {
+  for (const k of document.body.children) if (k.id !== 'printOverlay' && k.tagName !== 'SCRIPT') k.inert = an;
+}
+function schliesseBogen() {
+  $('#printOverlay').classList.remove('open');
+  hintergrundSperren(false);
+  $('#drucken')?.focus(); // back to the button that opened it
 }
 
 export function initDruck() {
   $('#sheet').addEventListener('click', (e) => {
-    if (e.target.id === 'closePrint') $('#printOverlay').classList.remove('open');
+    if (e.target.id === 'closePrint') schliesseBogen();
     if (e.target.id === 'doPrint') window.print();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#printOverlay').classList.remove('open'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#printOverlay').classList.contains('open')) schliesseBogen(); });
 }
