@@ -1,5 +1,5 @@
 // Screen "Woche" (Mon-Sun) for one person: per day target, actual, balance and the week total.
-import { $, tip, dauer, saldo, klasse, hideTip, esc } from './ui.js';
+import { $, dauer, saldo, klasse, hideTip, esc } from './ui.js';
 import { addTage, datumDe, datumKurz, minutenText } from './logik.js';
 import { wochenModell, wochenDetail, offeneTageInfo } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
@@ -9,9 +9,6 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
   const zeichne = () => {
     hideTip();
     const m = wochenModell(subj.daten, subj.profil, st.datum, ctx.heute);
-    const tiptext = m.laufend
-      ? `Laufende Woche: Das Soll zählt nur bis heute (${datumKurz(ctx.heute)}), spätere Tage zählen nicht. Vergangene Tage ohne Eintrag sind „offen“ und zählen mit Ist 0:00, heute erst ab morgen.`
-      : 'Vergangene Tage ohne Eintrag sind „offen“ und zählen mit Ist 0:00.';
     const offen = offeneTageInfo(subj.daten, subj.profil, ctx.heute);
     el.innerHTML = `
       ${offenHinweis(offen)}
@@ -21,7 +18,7 @@ export function renderWoche(el, ctx, subj, st, opt = {}) {
         <button class="icon" id="next" aria-label="Nächste Woche">›</button>
       </div></section>
       <section class="card wk">
-      <div class="wkhead"><span>Tag</span><span>Soll${tip(tiptext, 'Soll')}</span><span>Ist</span><span>+/−</span></div>
+      <div class="wkhead"><span>Tag</span><span>Soll</span><span>Ist</span><span>+/−</span></div>
       <div>${m.tage.map((t) => {
         const mk = `${t.datum === ctx.heute ? ' heute' : ''}${t.offen ? ' offen' : ''}`;
         // second line over the full width, wrapping: "Gearbeitet" is dropped where times are shown (the times say it)

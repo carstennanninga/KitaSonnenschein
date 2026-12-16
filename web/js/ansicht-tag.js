@@ -1,5 +1,5 @@
 // Screen "Tag": enter or change the times of one day (own data only).
-import { $, esc, tip, dauer, saldo, klasse, status, hideTip } from './ui.js';
+import { $, esc, dauer, saldo, klasse, status, hideTip } from './ui.js';
 import { ARTEN, ABWESENHEIT_ARTEN, ZEIT_ARTEN, ZEIT_ART_NAMEN, NOTIZ_MAX, addTage, datumDe, isoKw, pruefeBloecke, planBloecke, tagZustand, speicherMeldung } from './logik.js';
 import { tagVorschau, tagAusgangszustand, offeneTageInfo, mitAustritt } from './modelle.js';
 import { offenHinweis } from './offene-tage.js';
@@ -39,7 +39,7 @@ export function renderTag(el, ctx) {
       </section>
       <section class="card">
       <div class="fld">
-        <label class="lbl" for="art">Art des Tages${tip('Urlaub, Krank, Entlastungstag und Feiertag schreiben das Tagessoll gut. Freizeitausgleich baut Plusstunden ab. Fortbildung zählt mit den echten Stunden.', 'Art des Tages')}</label>
+        <label class="lbl" for="art">Art des Tages</label>
         <select id="art" class="full">${Object.entries(ARTEN).map(([k, v]) => `<option value="${k}"${k === 'feiertag' && !istFeiertag(D.datum) ? ' disabled' : ''}>${v}</option>`).join('')}</select>
       </div>
       <div class="blocksArea" id="blocks"></div>
@@ -96,8 +96,8 @@ export function renderTag(el, ctx) {
     karte.innerHTML = `${zustand ? `<p class="vorschlagtext"><strong>${zustand === 'vorschlag' ? 'Vorschlag – noch nicht gespeichert' : 'Noch nicht gespeichert'}</strong> <span>${zustand === 'vorschlag' ? 'Aus dem Dienstplan. Mit „Wie geplant“ oder „Speichern“ zählt der Tag.' : 'Mit „Speichern“ zählt der Tag.'}</span></p>` : ''}
       <dl class="vier">
         <div><dt>Gearbeitet</dt><dd id="ist">${v.festerTag ? '–' : dauer(v.bruttoTick)}</dd></div>
-        <div><dt>Pause${tip(v.pauseText, 'Pause')}</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd></div>
-        <div><dt>Soll${tip('Tagessoll = (Grundzeit + VZ) ÷ Arbeitstage, exakt gerechnet (daher z. B. 3:55:43 bei sieben Arbeitstagen). Die Verfügungszeit steckt im Soll, wird aber nicht täglich genommen: Wähle bei dem Zeitblock die Art „Verfügungszeit“. Die Woche zeigt, wie viel vorgesehen und eingetragen ist.', 'Soll')}</dt><dd>${dauer(bil.sollTick)}</dd></div>
+        <div><dt>Pause</dt><dd>${v.festerTag ? '–' : v.pauseTick ? `−${dauer(v.pauseTick)}` : '0:00'}</dd></div>
+        <div><dt>Soll</dt><dd>${dauer(bil.sollTick)}</dd></div>
         <div><dt>Plus/Minus</dt><dd class="${zustand ? 'muted' : klasse(diff)}">${zustand ? `(${saldo(diff)})` : saldo(diff)}</dd></div>
       </dl>`;
     // fixed-height status line: message > warning > hint

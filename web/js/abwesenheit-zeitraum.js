@@ -1,6 +1,6 @@
 // Absence as a period (F-38) and booking for another person (F-37). One card, used on the screen
 // "Tag" (own data) and in the person view of the Leitung (with the list of the person's absences).
-import { $, esc, tip, status } from './ui.js';
+import { $, esc, status } from './ui.js';
 import { ARTEN, ABWESENHEIT_ARTEN, zeitraumVorschau, ueberschneidungen, datumDe, SCHLIESSZEIT } from './logik.js';
 import { speichereZeitraum, loescheAbwesenheit } from './daten.js';
 
@@ -21,7 +21,7 @@ export function zeichneZeitraum(el, o) {
     const d = o.holeDaten();
     const liste = [...d.abwesenheiten].sort((a, b) => b.von.localeCompare(a.von));
     el.innerHTML = `
-      <h3>${esc(o.titel)}${tip('Ersetzt Abwesenheiten im Zeitraum, Zeiteinträge bleiben. Gutschrift nur an Diensttagen, Feiertage zählen nicht doppelt. Freizeitausgleich baut Plusstunden ab.', o.titel)}</h3>
+      <h3>${esc(o.titel)}</h3>
       <div class="fields">
         <div><label class="lbl" for="zrVon">Von</label><input type="date" id="zrVon" value="${W.von ?? ''}"${dis}></div>
         <div><label class="lbl" for="zrBis">Bis</label><input type="date" id="zrBis" value="${W.bis ?? ''}"${dis}></div>
