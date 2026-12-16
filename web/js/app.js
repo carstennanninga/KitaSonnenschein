@@ -2,7 +2,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { erzeugeApi } from './api.js';
 import { ladeProfil, ladeGrenzeMin, ladeVerfall, ladeDaten } from './daten.js';
-import { leereDaten } from './modelle.js';
+import { leereDaten, kontoSicht } from './modelle.js';
 import { heuteIso, esc } from './logik.js';
 import { $, initTooltips, hideTip } from './ui.js';
 import { initDruck } from './druck.js';
@@ -137,7 +137,8 @@ function zeigePasswortWahl(pflicht) {
   kopf(pflicht ? null : 'Mein Konto');
   renderPasswortWahl($('#inhalt'), api, {
     pflicht,
-    konto: pflicht || !ctx ? null : { name: `${ctx.profil.vorname} ${ctx.profil.nachname}`, rolle: ROLLEN[ctx.profil.rolle], email: api.sitzung()?.email },
+    konto: pflicht || !ctx ? null : { name: `${ctx.profil.vorname} ${ctx.profil.nachname}`, rolle: ROLLEN[ctx.profil.rolle], email: api.sitzung()?.email, beschaeftigtSeit: ctx.profil.startdatum, sicht: kontoSicht(ctx.daten, ctx.heute) },
+    abmeldenAlle: async () => { await api.abmeldenAlle(); ctx = null; zeigeLogin(); },
     fertig: () => hochfahren().catch((e) => { zeigeLogin(); $('#loginStatus').className = 'status bad'; $('#loginStatus').textContent = e.message; }),
     abbrechen: pflicht ? async () => { await api.abmelden(); ctx = null; zeigeLogin(); } : () => hochfahren().catch((e) => zeigeMeldung(e.message)),
   });

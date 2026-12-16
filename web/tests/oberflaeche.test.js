@@ -7,6 +7,8 @@ import {
   planeEintraege, planeAbwesenheit, beschreibeAenderung, datumDe, tageWort, tageText, planeDienstplan, planBloecke, planeSchliesszeit, gruppiereSchliesszeiten, zeitraumVorschau, ueberschneidungen,
 } from '../js/logik.js';
 import { tagZustand, speicherMeldung } from '../js/logik.js';
+import { kontoSicht, vertragText } from '../js/modelle.js';
+import { setzeDarstellung, ladeDarstellung, normalisiereDarstellung } from '../js/darstellung.js';
 import { vzWoche, wochenDetail, tagVorschau, tagAusgangszustand, wochenModell, monatsModell, saldoHeute, leereDaten, stammdatenAktuell } from '../js/modelle.js';
 import { formatDauer, formatSaldo } from '../js/rechenkern.js';
 import { erzeugeApi, filterZuParametern, fehlerText } from '../js/api.js';
@@ -637,5 +639,36 @@ describe('Aufräumen Teil A: Vorschlag, Lösch-Meldung', () => {
     assert.match(speicherMeldung({ hatteEintraege: true, bloecke: [], art: 'arbeit' }), /^Gelöscht/);
     assert.match(speicherMeldung({ hatteEintraege: true, bloecke: plan, art: 'arbeit' }), /^Gespeichert/);
     assert.match(speicherMeldung({ hatteEintraege: false, bloecke: [], art: 'arbeit' }), /^Gespeichert/);
+  });
+});
+
+describe('Mein Konto: Vertrag, Dienstplan, Darstellung', () => {
+  const daten = {
+    vertraege: [{ gueltig_ab: '2026-01-01', grundzeit_min: 1260, vz_min: 120 }, { gueltig_ab: '2027-02-01', grundzeit_min: 1200, vz_min: 120 }],
+    dienstplan: [1, 2, 3, 4, 5].map((w) => ({ gueltig_ab: '2026-01-01', wochentag: w, beginn: '08:00:00', ende: '13:00:00' })),
+  };
+  test('Vertragszeile nennt Gesamt, Grundzeit, Verfügungszeit und Arbeitstage', () => {
+    assert.equal(vertragText(daten.vertraege[0], 5), '23:00 h/Woche (Grundzeit 21:00 + Verfügungszeit 2:00), 5 Arbeitstage');
+    assert.match(vertragText(daten.vertraege[0], 1), /1 Arbeitstag$/);
+  });
+  test('aktueller und künftiger Vertrag, Wochenplan mit „frei“', () => {
+    const k = kontoSicht(daten, '2026-12-16');
+    assert.equal(k.aktuell.seit, '2026-01-01');
+    assert.match(k.aktuell.text, /^23:00 h\/Woche/);
+    assert.equal(k.kuenftig.ab, '2027-02-01');
+    assert.match(k.kuenftig.text, /^22:00 h\/Woche/);
+    assert.deepEqual(k.plan.map((z) => z.text), ['08:00–13:00', '08:00–13:00', '08:00–13:00', '08:00–13:00', '08:00–13:00', 'frei', 'frei']);
+  });
+  test('ohne Vertrag (z. B. Träger) gibt es keine Karten, keinen Fehler', () => {
+    assert.deepEqual(kontoSicht({ vertraege: [], dienstplan: [] }, '2026-12-16'), { aktuell: null, kuenftig: null, plan: null });
+  });
+  test('Darstellung wird gespeichert, auf <html> angewendet und beim Laden gelesen', () => {
+    const speicher = new Map(); const mock = { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => speicher.set(k, v), removeItem: (k) => speicher.delete(k) };
+    const wurzel = { dataset: {} };
+    assert.equal(setzeDarstellung('dunkel', { speicher: mock, wurzel }), 'dunkel');
+    assert.equal(wurzel.dataset.theme, 'dark'); assert.equal(ladeDarstellung(mock), 'dunkel');
+    setzeDarstellung('hell', { speicher: mock, wurzel }); assert.equal(wurzel.dataset.theme, 'light');
+    setzeDarstellung('geraet', { speicher: mock, wurzel }); assert.equal(wurzel.dataset.theme, undefined); assert.equal(ladeDarstellung(mock), 'geraet');
+    assert.equal(normalisiereDarstellung('quatsch'), 'geraet');
   });
 });

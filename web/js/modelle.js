@@ -6,7 +6,7 @@ import {
   monatsGrenzen, tageZwischen, formatDauer, TICKS_PRO_SEKUNDE, tagessoll, anzahlArbeitstage,
   offeneTage, endsaldo, nachAustritt, resturlaubMitUebertrag, STANDARD_VERFALL,
 } from './rechenkern.js';
-import { ABWESENHEIT_ARTEN, ARTEN, ZEIT_ART_NAMEN, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
+import { ABWESENHEIT_ARTEN, ARTEN, ZEIT_ART_NAMEN, WOCHENTAGE, minutenText, addTage, wochentagKurz, datumKurz, zeitKurz, isoKw, datumDe } from './logik.js';
 import { wochenstart } from './rechenkern.js';
 
 /** Core input of one person: rows of the tables, shaped like the migration. */
@@ -230,4 +230,42 @@ export function bogenModell(daten, profil, datum, heute, grenzeMin, verfall = ST
     return { datum: tag, label: `${wochentagKurz(tag)} ${datumDe(tag)}`, zeiten: zeiten || (offen ? 'offen' : ''), zaehlt, bil: b, offen };
   });
   return { zeilen, monat: monatsModell(roh, profil, datum, heute, grenzeMin, verfall) };
+}
+
+// ---------------------------------------------------------------------------
+// "Mein Konto": the own contract and duty roster, read only (same data the person already reads for week/month)
+// ---------------------------------------------------------------------------
+
+/** Text of one contract version: "23:00 h/Woche (Grundzeit 21:00 + Verfügungszeit 2:00), 5 Arbeitstage". */
+export function vertragText(v, arbeitstage) {
+  const vz = v.vz_min ?? 0;
+  return `${minutenText(v.grundzeit_min + vz)} h/Woche (Grundzeit ${minutenText(v.grundzeit_min)} + Verfügungszeit ${minutenText(vz)}), ${arbeitstage} ${arbeitstage === 1 ? 'Arbeitstag' : 'Arbeitstage'}`;
+}
+
+/** Working days of a version = distinct weekdays of the duty roster valid from its start. */
+const arbeitstageAb = (daten, datum) => new Set(dienstplanAm(daten.dienstplan, datum).map((d) => d.wochentag)).size;
+
+/**
+ * Contract and roster of one person for the page "Mein Konto".
+ * -> { aktuell: { text, seit } | null, kuenftig: { text, ab } | null, plan: [{ tag, text }] | null }
+ * Persons without a contract (Leitung/Traeger without own hours) give nulls, so the cards are left out.
+ */
+export function kontoSicht(daten, heute) {
+  const aktuell = vertragAm(daten.vertraege, heute);
+  const spaeter = [...daten.vertraege].filter((v) => v.gueltig_ab > heute).sort((a, b) => a.gueltig_ab.localeCompare(b.gueltig_ab))[0] ?? null;
+  const zeile = (v) => vertragText(v, arbeitstageAb(daten, v.gueltig_ab));
+  const aktuellDienst = dienstplanAm(daten.dienstplan, heute);
+  let plan = null;
+  if (aktuell || aktuellDienst.length) {
+    plan = WOCHENTAGE.map((tag, i) => {
+      const zeilen = aktuellDienst.filter((d) => d.wochentag === i + 1).sort((a, b) => String(a.beginn ?? '').localeCompare(String(b.beginn ?? '')));
+      const text = zeilen.length ? zeilen.map((d) => (d.beginn && d.ende ? `${zeitKurz(d.beginn)}–${zeitKurz(d.ende)}` : 'Dienst')).join(' + ') : 'frei';
+      return { tag, text };
+    });
+  }
+  return {
+    aktuell: aktuell ? { text: zeile(aktuell), seit: aktuell.gueltig_ab } : null,
+    kuenftig: spaeter ? { text: zeile(spaeter), ab: spaeter.gueltig_ab } : null,
+    plan,
+  };
 }

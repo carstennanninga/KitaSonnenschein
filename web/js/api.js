@@ -146,6 +146,13 @@ export function erzeugeApi({ url, anonKey, speicher = globalThis.localStorage, f
       sichern();
       if (t) await senden('/auth/v1/logout', { method: 'POST', token: t }).catch(() => {}); // local sign-out counts even if this fails
     },
+    /** Signs out on every device (all refresh tokens of the account), then locally. */
+    async abmeldenAlle() {
+      const t = sitz?.access_token;
+      sitz = null;
+      sichern();
+      if (t) await senden('/auth/v1/logout?scope=global', { method: 'POST', token: t }).catch(() => {});
+    },
     // "must choose an own password" flag: set by the Leitung in app_metadata, cannot be changed by the person
     sitzung: () => (sitz ? { userId: sitz.userId, email: jwtDaten(sitz.access_token).email ?? '', mussPasswortAendern: jwtDaten(sitz.access_token).app_metadata?.muss_passwort_aendern === true } : null),
 

@@ -2,6 +2,8 @@
 // and the own password change (forced after the first sign-in, voluntary any time).
 // All admin work goes through the Edge Function "konten" (api.funktion); no key lives here.
 import { $, esc, status } from './ui.js';
+import { DARSTELLUNGEN, ladeDarstellung, setzeDarstellung } from './darstellung.js';
+import { datumDe } from './logik.js';
 import { pruefeEigenesPasswort, gruppiereStartpasswort, pruefeKontoFormular, ROLLEN_AUSWAHL } from './konten.js';
 
 const KONTEN = 'konten';
@@ -138,26 +140,49 @@ export async function renderKontoPerson(el, ctx, p) {
  * Own password. pflicht = true: first sign-in with a start password, nothing else is shown
  * (no tabs); pflicht = false: voluntary change with a way back.
  */
-export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto = null }) {
-  // voluntary: the page "Mein Konto" (intro, read-only data, password section); forced: only the password form
+export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto = null, abmeldenAlle = null }) {
+  // voluntary: the page "Mein Konto" (data, contract, roster, appearance, password); forced: only the password form
+  const sicht = konto?.sicht ?? null;
+  const vertragKarte = sicht?.aktuell ? `<section class="card"><h3>Mein Vertrag</h3><dl class="kv"><dt>Wochenstunden</dt><dd>${esc(sicht.aktuell.text)}</dd><dt>Gilt seit</dt><dd>${datumDe(sicht.aktuell.seit)}</dd>${sicht.kuenftig ? `<dt>Ab ${datumDe(sicht.kuenftig.ab)}</dt><dd>${esc(sicht.kuenftig.text)}</dd>` : ''}${konto.beschaeftigtSeit ? `<dt>Beschäftigt seit</dt><dd>${datumDe(konto.beschaeftigtSeit)}</dd>` : ''}</dl></section>` : '';
+  const planKarte = sicht?.plan ? `<section class="card"><h3>Mein Dienstplan</h3><dl class="kv plan">${sicht.plan.map((z) => `<dt>${z.tag}</dt><dd class="${z.text === 'frei' ? 'muted' : ''}">${esc(z.text)}</dd>`).join('')}</dl></section>` : '';
+  const aktuell = ladeDarstellung();
+  const darstellung = `<section class="card"><h3>Darstellung</h3><div class="seg drei" role="group" aria-label="Darstellung">${Object.entries(DARSTELLUNGEN).map(([k, t]) => `<button type="button" data-dar="${k}" aria-pressed="${k === aktuell}">${t}</button>`).join('')}</div></section>`;
   const kopfteil = pflicht ? `<h1 style="font-size:1.4rem">Eigenes Passwort wählen</h1>
       <p>Sie haben sich mit einem Startpasswort angemeldet. Bitte wählen Sie jetzt ein eigenes Passwort, bevor es weitergeht.</p>`
     : `<button class="btn ghost" id="pwZurueck" type="button">‹ Zurück</button>
       <h1 style="font-size:1.4rem;margin-top:var(--s3)">Mein Konto</h1>
-      <p>Hier siehst du, mit welchem Konto du angemeldet bist, und kannst dein Passwort ändern.</p>
+      <p>Deine Daten, dein Vertrag und dein Dienstplan. Hier änderst du Passwort und Darstellung.</p>
       <section class="card"><h3>Meine Daten</h3><dl class="kv"><dt>Name</dt><dd>${esc(konto?.name ?? '–')}</dd><dt>Rolle</dt><dd>${esc(konto?.rolle ?? '–')}</dd><dt>E-Mail</dt><dd style="overflow-wrap:anywhere">${esc(konto?.email || '–')}</dd></dl></section>
+      ${vertragKarte}${planKarte}
+      ${vertragKarte || planKarte ? '<p class="feldhinweis" style="margin-bottom:var(--s4)">Vertrag und Dienstplan pflegt die Leitung. Jede Änderung steht in der Historie.</p>' : ''}
+      ${darstellung}
       <h3 style="margin-top:var(--s4)">Passwort ändern</h3>
       <p>Ersetze dein Passwort durch ein eigenes. Es braucht mindestens 10 Zeichen. Danach meldest du dich wie gewohnt mit dem neuen Passwort an.</p>`;
   el.innerHTML = `
-    <form class="login" id="pwForm" novalidate>
+    <form class="login konto" id="pwForm" novalidate>
       ${kopfteil}
       <div class="fld"><label class="lbl" for="pw1">Neues Passwort (mindestens 10 Zeichen)</label><input type="password" id="pw1" class="full" autocomplete="new-password"></div>
       <div class="fld"><label class="lbl" for="pw2">Neues Passwort wiederholen</label><input type="password" id="pw2" class="full" autocomplete="new-password"></div>
       <button class="btn full" id="pwSend" type="submit">Passwort speichern</button>
-      ${pflicht ? '<button class="btn ghost full" id="pwWeg" type="button" style="margin-top:12px">Abmelden</button>' : ''}
+      ${pflicht ? '<button class="btn ghost full" id="pwWeg" type="button" style="margin-top:12px">Abmelden</button>' : '<button class="btn ghost full" id="alleAb" type="button" style="margin-top:12px">Auf allen Geräten abmelden</button>'}
       <div class="status" id="pwStatus" role="status"></div>
     </form>`;
   (pflicht ? $('#pwWeg', el) : $('#pwZurueck', el)).onclick = abbrechen;
+  if (!pflicht) {
+    el.querySelector('.seg.drei').onclick = (e) => {
+      const b = e.target.closest('[data-dar]');
+      if (!b) return;
+      const w = setzeDarstellung(b.dataset.dar);
+      el.querySelectorAll('[data-dar]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.dar === w));
+    };
+    let sicher = false; // first tap asks, second tap signs out everywhere
+    $('#alleAb', el).onclick = async (e) => {
+      const st = $('#pwStatus', el);
+      if (!sicher) { sicher = true; e.target.textContent = 'Wirklich abmelden? Noch einmal tippen'; st.className = 'status'; st.textContent = 'Du wirst auf allen deinen Geräten abgemeldet, auch auf diesem.'; return; }
+      e.target.disabled = true;
+      try { await (abmeldenAlle ?? abbrechen)(); } catch (err) { e.target.disabled = false; sicher = false; e.target.textContent = 'Auf allen Geräten abmelden'; st.className = 'status bad'; st.textContent = err.message; }
+    };
+  }
   $('#pwForm', el).onsubmit = async (e) => {
     e.preventDefault();
     const st = $('#pwStatus', el);
@@ -169,5 +194,5 @@ export function renderPasswortWahl(el, api, { pflicht, fertig, abbrechen, konto 
       fertig();
     } catch (err) { $('#pwSend', el).disabled = false; st.className = 'status bad'; st.textContent = err.message; }
   };
-  $('#pw1', el).focus({ preventScroll: true });
+  if (pflicht) $('#pw1', el).focus({ preventScroll: true });
 }
