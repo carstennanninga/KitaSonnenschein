@@ -210,7 +210,7 @@ button.wkbtn:active{background:var(--surface-2)}
 .fields input{width:100%}
 .tsoll{display:flex;justify-content:space-between;align-items:center;height:60px;background:var(--accent-soft);border-radius:var(--r-m);padding:0 var(--s4);margin-top:var(--s3)}
 .tsoll strong{font-size:var(--fs-3)}
-.hist{height:12em;overflow:auto;margin:var(--s2) 0 0;padding:var(--s3) var(--s3) var(--s3) var(--s5);border-radius:var(--r-m);background:var(--surface-2)}
+.hist{max-height:14em;overflow:auto;list-style:none;margin:var(--s2) 0 0;padding:0;border-top:1px solid var(--line)}
 .hist li{margin-bottom:var(--s2)}
 .hol{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:14em;overflow:auto;border-top:1px solid var(--line)}
 .hol li.muted,.hist li.muted{min-height:0;padding:var(--s2) 0}
@@ -381,3 +381,4 @@ details.weitere .card{border:0;padding:0;margin:0;background:none}
 #zrVorschau{margin:var(--s2) 0 0}
 #zrVorschau+div{margin-top:var(--s2)!important}
 .offenhinweis{flex-wrap:nowrap;gap:var(--s2)}.offenhinweis>span:first-child{white-space:nowrap}.offenhinweis .link{white-space:nowrap}
+.msgline:empty{height:0}
