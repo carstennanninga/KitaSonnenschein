@@ -1,3 +1,5 @@
+> Stand 16.12.2026: Die Tooltips sind bis auf das (i) am Stundenkonto im Monat entfernt (Teil D der Oberflächen-Aufräumung); die Prüfung unten gilt nur noch historisch.
+
 # Prüfung der Info-Symbole (i)
 
 Anlass: Carsten wollte wissen, wo die (i) wirklich nötig sind und wo der Zusammenhang schnell klar ist.

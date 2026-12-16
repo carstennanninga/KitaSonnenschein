@@ -62,7 +62,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 3 · 0:29–0:44 · Zeit eintragen am Handy, „Wie geplant“
-- **Bild:** Handy hochkant (Bildschirmaufnahme im schmalen Fenster). Angemeldet als **Svenja Roth (Mitarbeitende)**. Reiter „Tag“ (Seitentitel „Zeit eintragen“), Datum **Freitag 11.12.2026**. Der Tag ist aus dem Dienstplan vorausgefüllt: Von 08:00 Bis 13:00. Die Ergebnisleiste zeigt Ist 5:00, Soll 5:24 mit der kleinen Zeile „davon Verfügungszeit 0:24“ (in der App vorhanden). Die Zeilen heißen in der App „Tag zeigt“ (= Ist), „Gearbeitet“, „Pause (automatisch)“, „Soll“, „davon Verfügungszeit“, „Plus/Minus“ (nicht „Saldo“): Plus/Minus -0:24.
+- **Bild:** Handy hochkant (Bildschirmaufnahme im schmalen Fenster). Angemeldet als **Svenja Roth (Mitarbeitende)**. Reiter „Tag“ (Seitentitel „Zeit eintragen“), Datum **Freitag 11.12.2026**. Der Tag ist aus dem Dienstplan vorausgefüllt: Von 08:00 Bis 13:00. Die Tageszeile zeigt vier Werte: „Gearbeitet“ 5:00, „Pause“ 0:00, „Soll“ 5:24, „Plus/Minus“ -0:24 (nicht „Saldo“). Solange der Tag nicht gespeichert ist, steht darüber „Vorschlag – noch nicht gespeichert“ und das Plus/Minus ist grau in Klammern.
 - **Klicks:** (1) Datum steht auf Fr 11.12. (2) Tippen auf **„Wie geplant“**. (3) Meldung „Wie geplant bestätigt.“ erscheint.
 - **Sprechertext (29 Wörter):**
   > Am Handy: Svenja hat am Freitag wie geplant gearbeitet. Ein Tipp auf „Wie geplant“. Soll 5:24, davon 24 Minuten Verfügungszeit. Die trägt sie getrennt ein, dazu gleich mehr.
@@ -72,18 +72,18 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 4 · 0:44–0:58 · Geteilter Dienst und Vertretung
-- **Bild:** Handy. Svenja, Reiter „Tag“, **Montag 07.12.2026**. Zwei Zeitblöcke: 08:00–13:00 und 14:00–17:00. Ergebnisleiste: Ist 8:00, Pause 0:00, Saldo +2:36.
+- **Bild:** Handy. Svenja, Reiter „Tag“, **Montag 07.12.2026**. Zwei Zeitblöcke: 08:00–13:00 und 14:00–17:00. Tageszeile: Gearbeitet 8:00, Pause 0:00, Plus/Minus +2:36.
 - **Klicks:** (1) Datum Mo 07.12. wählen. (2) Der Dienstplan füllt 08:00–13:00 vor. (3) „+ Weiteren Zeitblock“ (zweiter Block), Von 14:00, Bis 17:00 eintippen. (4) „Speichern“.
 - **Sprechertext (26 Wörter):**
   > Am Montag: geteilter Dienst, acht bis eins, dann als Vertretung zwei bis fünf. Zwei Zeitblöcke genügen, die Lücke zählt als Pause. Ergebnis: acht Stunden, 2:36 Plus.
-- **Einblendung:** „Geteilter Dienst + Vertretung“ · „Ist 8:00 · Saldo +2:36“.
+- **Einblendung:** „Geteilter Dienst + Vertretung“ · „Gearbeitet 8:00 · Plus/Minus +2:36“.
 - **Zahlen:** T-07 (8–13 + 14–17 = 8:00, Pausenabzug 0) und T-28 (Saldo +2:36).
 - **Hinweis:** Die Oberfläche kennt keine Auswahl „Vertretung“ (Abschnitt 9, Punkt 3). Auf dem Bild deshalb nichts als „Vertretung“ beschriften, nur im Sprechertext erwähnen.
 
 
 
 ### Szene 5 · 0:58–1:10 · Pause automatisch
-- **Bild:** Handy. Svenja, **Dienstag 08.12.2026**, ein Block 08:00–15:00. Die Ergebnisleiste zeigt Pause 0:30, Ist 6:30, Saldo +1:06.
+- **Bild:** Handy. Svenja, **Dienstag 08.12.2026**, ein Block 08:00–15:00. Die Tageszeile zeigt Gearbeitet 6:30 (brutto 7:00), Pause −0:30, Plus/Minus +1:06.
 - **Klicks:** (1) Datum Di 08.12. (2) Von 08:00, Bis 15:00 eintippen. (3) „Speichern“. Kein Pausenfeld ausfüllen (gibt es nicht).
 - **Sprechertext (21 Wörter):**
   > Am Dienstag arbeitet sie von acht bis drei durch. Die App zieht die Pause automatisch ab: 30 Minuten, es bleiben 6:30.
@@ -93,11 +93,11 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 6 · 1:10–1:20 · Urlaub und Krank
-- **Bild:** Handy. Svenja, **Mittwoch 09.12.2026**. „Art des Tages“ wird von „Gearbeitet“ auf „Urlaub“ gestellt, die Zeitfelder werden grau. Ergebnis: Ist 5:24, Soll 5:24, Saldo 0:00. Danach kurzer Schnitt auf Donnerstag 10.12.: Art „Krank“, gleiche Zahlen.
+- **Bild:** Handy. Svenja, **Mittwoch 09.12.2026**. „Art des Tages“ wird von „Gearbeitet“ auf „Urlaub“ gestellt, die Zeitfelder werden grau. Ergebnis: Soll 5:24, Plus/Minus 0:00. Danach kurzer Schnitt auf Donnerstag 10.12.: Art „Krank“, gleiche Zahlen.
 - **Klicks:** (1) Datum Mi 09.12. (2) „Art des Tages“ → „Urlaub“. (3) „Speichern“. (4) Datum auf Do 10.12., Art „Krank“, „Speichern“ (kann geschnitten werden, wenn die Zeit knapp ist; dann Do vorher anlegen).
 - **Sprechertext (18 Wörter):**
   > Mittwoch ist Urlaub, Donnerstag war Svenja krank. Die App schreibt das Tagessoll gut, 5:24, der Saldo bleibt null.
-- **Einblendung:** „Urlaub / Krank: Tagessoll wird gutgeschrieben“ · „Saldo 0:00“.
+- **Einblendung:** „Urlaub / Krank: Tagessoll wird gutgeschrieben“ · „Plus/Minus 0:00“.
 - **Zahlen:** T-17 (Urlaub), T-18 (Krank schreibt das Tagessoll gut).
 
 
@@ -113,7 +113,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 8 · 1:36–1:53 · Woche und Monat mit Übertrag
-- **Bild:** Handy. Svenja, Reiter „Woche“ (Seitentitel „Meine Woche“), Woche 07.–13.12.2026: Tagesliste Mo bis So mit den Spalten „Soll bis heute“, „Ist“, „+/−“, darunter die Zeile „Woche“: 27:00, 32:18, +5:18. Dann Reiter „Monat“ (Titel „Mein Monat“), Dezember 2026: Soll bis heute 27:00, Ist 32:18, „Plus/Minus im Monat“ +5:18, „Startsaldo“ +12:30, „Saldo heute“ +17:48 (die App nennt den Übertrag hier „Saldo heute“), Resturlaub 29 Tage, „Kein Hinweis (Grenze 40:00 h)“.
+- **Bild:** Handy. Svenja, Reiter „Woche“ (Seitentitel „Meine Woche“), Woche 07.–13.12.2026: Tagesliste Mo bis So mit den Spalten „Soll“, „Ist“, „+/−“, darunter die Zeile „Woche“: 27:00, 32:18, +5:18. Dann Reiter „Monat“ (Titel „Mein Monat“), Dezember 2026: oben groß das „Stundenkonto“ +17:48 („Stand heute, mit Übertrag“), klein darunter „Plus/Minus im Monat“ +5:18 und „Startsaldo“ +12:30, dann Soll bis heute 27:00 und Ist 32:18, Resturlaub 29 Tage. Ein Hinweiskasten erscheint nur, wenn die Grenze erreicht ist (bei Svenja nicht).
 - **Klicks:** (1) Reiter „Woche“ (öffnet auf der Woche von „heute“ = 07.–13.12.). (2) Reiter „Monat“, Dezember. Der Monat zeigt unten die Karte „Änderungshistorie“ (F-20); sie nicht ins Bild scrollen, oder bewusst kurz zeigen.
 - **Sprechertext (33 Wörter):**
   > Die Woche zeigt Soll 27 Stunden, gearbeitet 32:18. Den alten Stand von den Papierzetteln, 12:30, trägt die Leitung nur einmal beim Start ein. Ab dann rechnet die App den Übertrag selbst: jetzt 17:48.
@@ -133,7 +133,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 
 
 ### Szene 10 · 2:05–2:21 · Leitung bucht Krankmeldung für eine Person, offene Tage
-- **Bild:** PC. **Hanna Berger (Leitung)**, Reiter „Beschäftigte“. In der Liste steht bei **Lena Ott** „2 Tage noch offen“ (Do 10.12., Fr 11.12.). Lena öffnen, vierter Reiter „Abwesenheit“ (Reiter: Stammdaten · Abwesenheit · Woche · Monat), Karte „Abwesenheit buchen“: Art „Krank“, Von 10.12., Bis 11.12.2026, „Buchen“. Die Vorschau zeigt „2 Diensttage, 2 Krankheitstage“ (sinngemäß); Meldung „✓ Krank gebucht.“ (sinngemäß). Danach zeigt die Liste bei Lena 0 offene Tage.
+- **Bild:** PC. **Hanna Berger (Leitung)**, Reiter „Beschäftigte“. In der Liste steht bei **Lena Ott** „2 Tage offen“ (Do 10.12., Fr 11.12.). Lena öffnen, vierter Reiter „Abwesenheit“ (Reiter: Stammdaten · Abwesenheit · Woche · Monat), Karte „Abwesenheit buchen“: Art „Krank“, Von 10.12., Bis 11.12.2026, „Buchen“. Die Vorschau zeigt „2 Diensttage, 2 Krankheitstage“ (sinngemäß); Meldung „✓ Krank gebucht.“ (sinngemäß). Danach zeigt die Liste bei Lena 0 offene Tage.
 - **Klicks:** (1) Liste, Zeile Lena Ott mit der Zahl offener Tage zeigen. (2) Lena öffnen, Reiter „Abwesenheit“, Karte „Abwesenheit buchen“, Von, Bis, Art „Krank“, „Buchen“. Darunter erscheint die Liste „Gebuchte Abwesenheiten“ (Ändern, ×). (3) zurück zur Liste, Zahl ist 0.
 - **Sprechertext (30 Wörter):**
   > Lena hat sich telefonisch krank gemeldet, Donnerstag und Freitag. In der Liste stehen bei ihr zwei Tage noch offen. Die Leitung bucht die Krankheit für sie, als Zeitraum von bis.
@@ -160,7 +160,7 @@ Die Zeitmarken rechnen je Szene Sprechzeit (Wörter ÷ 130 × 60 s) plus rund 1,
 - **Demo-Daten:** keine vorab. Das Konto wird live angelegt und danach gesperrt (Aufräumen).
 
 ### Szene 13 · 2:44–2:55 (ohne Szene 12 2:31–2:42) · Monatsbogen drucken
-- **Bild:** PC. Leitung, bei Svenja der Knopf **„Monatsbogen drucken“**. Die Druckansicht „Monatsbogen Arbeitszeit“ mit Tagesliste (auf einer A4-Seite), Summen „Soll bis heute 27:00 · Ist 32:18 · Plus/Minus im Monat +5:18“, „Startsaldo +12:30“, „Saldo heute +17:48“ (im Dezember heißt es „Startsaldo“, ab Januar „Übertrag Vormonat"), Unterschriftszeilen, Hinweis „Ausdruck vom … Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie.“ Im Druckdialog „Als PDF sichern“ zeigen (nicht wirklich drucken).
+- **Bild:** PC. Leitung, bei Svenja der Knopf **„Monatsbogen drucken“**. Die Druckansicht „Monatsbogen Arbeitszeit“ mit Tagesliste (auf einer A4-Seite), Summen „Soll bis heute 27:00 · Ist 32:18 · Plus/Minus im Monat +5:18“, „Startsaldo +12:30“, „Stundenkonto heute +17:48“ (im Dezember heißt es „Startsaldo“, ab Januar „Übertrag Vormonat"), Unterschriftszeilen, Hinweis „Ausdruck vom … Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie.“ Im Druckdialog „Als PDF sichern“ zeigen (nicht wirklich drucken).
 - **Klicks:** (1) „Monatsbogen drucken“. (2) „Drucken / als PDF sichern“ (Dialog des Browsers einen Moment zeigen, dann abbrechen).
 - **Sprechertext (19 Wörter):**
   > Für die Ablage druckt die Leitung den Monatsbogen als PDF. Der digitale Stand gilt, der Ausdruck ist eine Kopie.
@@ -428,10 +428,10 @@ Zusätzlich zu Abschnitt 6.1 (Hanna, Svenja, Tom, Mira, Träger Frieda; unverän
 |---|---|---|---|
 | 3 bis 8 | wie 6.1 (Svenja) | Fr und Sa bei Svenja leer, Mo bis Do wie in 6.1 | Fr, Sa wieder leeren (Retake) |
 | 9 | wie 6.1 (Tom +40:00, Hinweis) | Hinweisgrenze 40:00 | – |
-| 10 | **Lena Ott**, Mitarbeitende, 25:00 + 2:00, Mo–Fr, Dienstzeiten 08:00–13:00, Urlaub 30, Startdatum 09.12.2026, Startsaldo 0:00. Eintrag nur Mi 09.12. 08:00–13:00 (5:00), **Do 10.12. und Fr 11.12. ohne Eintrag und ohne Abwesenheit** | Liste: bei Lena „2 Tage noch offen“, Saldo -11:12 | Die Krankbuchung für Lena löschen |
+| 10 | **Lena Ott**, Mitarbeitende, 25:00 + 2:00, Mo–Fr, Dienstzeiten 08:00–13:00, Urlaub 30, Startdatum 09.12.2026, Startsaldo 0:00. Eintrag nur Mi 09.12. 08:00–13:00 (5:00), **Do 10.12. und Fr 11.12. ohne Eintrag und ohne Abwesenheit** | Liste: bei Lena „2 Tage offen“, Saldo -11:12 | Die Krankbuchung für Lena löschen |
 | 11 | Leitung mit Recht auf Feiertage; Jahr 2027 | keine Feiertage 2027 gepflegt | Feiertage 2027 wieder löschen |
 | 12 (optional) | keine Vorab-Daten. Neues Konto Nele Brandt (`nele.brandt@example.org`, Mitarbeitende) wird live angelegt | – | Konto sperren |
 | 13, 14 | wie 6.1 | – | – |
 | 15 | Öffnungszeiten der erfundenen Kita (Mo–Fr 07:00–16:30) und ein Ausfall (z. B. „Mo 14.12.: Gruppe Sonne geschlossen“) im Widget; Beispielseite `widget-beispiel.html` (von kita-web gebaut, erfundene Kita-Homepage; `widget.html` ist die einbettbare Seite, die App selbst ist nicht einbettbar) | Öffnungszeiten und mindestens ein Ausfall eingetragen | Ausfall optional entfernen |
 
-**Erwartete Werte (Gegenprobe):** Lena vor der Buchung: Mi 5:00 (-0:24), Do und Fr offen (je -5:24), Übertrag -11:12, „2 Tage noch offen“. Nach der Buchung: Saldo -0:24, 0 offen. Alle anderen Personen wie in 6.1.
+**Erwartete Werte (Gegenprobe):** Lena vor der Buchung: Mi 5:00 (-0:24), Do und Fr offen (je -5:24), Übertrag -11:12, „2 Tage offen“. Nach der Buchung: Saldo -0:24, 0 offen. Alle anderen Personen wie in 6.1.

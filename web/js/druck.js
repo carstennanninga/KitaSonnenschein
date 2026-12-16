@@ -26,7 +26,7 @@ export function oeffneBogen(ctx, subj, datum) {
     <table class="summe"><tbody>
       <tr><th>Soll${m.laufend ? ' bis heute' : ''}</th><td class="num">${dauer(m.sollTick)}</td><th>Ist</th><td class="num">${dauer(m.istTick)}</td></tr>
       <tr><th>Plus/Minus im Monat</th><td class="num">${saldo(m.monatSaldoTick)}</td><th>${m.uebertragAusStart ? 'Startsaldo' : 'Übertrag Vormonat'}</th><td class="num">${saldo(m.uebertragTick)}</td></tr>
-      <tr><th colspan="3">Saldo ${m.laufend ? 'heute' : 'Ende des Monats'}</th><td class="num"><strong>${saldo(m.saldoTick)}</strong></td></tr>
+      <tr><th colspan="3">Stundenkonto ${m.laufend ? 'heute' : 'Ende des Monats'}</th><td class="num"><strong>${saldo(m.saldoTick)}</strong></td></tr>
     </tbody></table>
     <p class="mute">Ausdruck vom ${datumDe(heuteIso())}. Der digitale Stand ist führend, dieser Ausdruck ist eine Kopie. „Pause“ ist der automatisch abgezogene Teil.</p>
     <div class="sig"><div>Unterschrift Beschäftigte/r</div><div>Unterschrift Leitung</div></div>`;

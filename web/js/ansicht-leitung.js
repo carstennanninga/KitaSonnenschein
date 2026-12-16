@@ -72,6 +72,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
     <div class="seg" role="group" aria-label="Filter">
       <button aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
       <button aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
+    <p class="listenkopf">Name <span>Stundenkonto</span></p>
     <ul class="list" id="liste"></ul>
     <details class="ausgeschieden" id="ausBereich"${ausgeschiedene(ctx).length ? '' : ' hidden'}${L.ausOffen ? ' open' : ''}><summary>Ausgeschieden (${ausgeschiedene(ctx).length})</summary>
       <ul class="list" id="listeAus"></ul></details>
@@ -119,7 +120,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
     $('#liste', el).innerHTML = zeilen.length ? zeilen.map(({ p, saldoTick, hinweis, vertrag, offen }) => `
       <li><button data-id="${p.id}" aria-current="${p.id === L.id}"><span class="avatar" aria-hidden="true">${esc(initialen(p))}</span>
         <span class="who-t"><strong>${esc(p.vorname)} ${esc(p.nachname)}</strong><small>${vertrag ? `${minutenText(vertrag.grundzeit_min + vertrag.vz_min)} h/Woche` : 'noch keine Stammdaten'}${offen ? ` · <span class="offen-n">${offenKurz(offen)}</span>` : ''}</small></span>
-        <span class="badge ${hinweis ? 'warn' : klasse(saldoTick)}"${hinweis ? ' title="Hinweisgrenze erreicht"' : ''}>${hinweis ? '⚠ ' : ''}${saldo(saldoTick)}</span></button></li>`).join('')
+        <span class="badge ${hinweis ? 'warn' : klasse(saldoTick)}" title="${hinweis ? 'Stundenkonto, Hinweisgrenze erreicht' : 'Stundenkonto'}">${hinweis ? '⚠ ' : ''}${saldo(saldoTick)}</span></button></li>`).join('')
       : `<li class="none">${L.filter === 'hinweis' ? `Niemand ab ${minutenText(ctx.grenzeMin)} h Plus.` : 'Noch keine Beschäftigten angelegt.'}</li>`;
   };
   const zeichneAus = () => {

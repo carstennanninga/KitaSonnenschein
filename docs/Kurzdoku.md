@@ -52,6 +52,7 @@ Vollständig: [Anforderungsanalyse](analyse/Anforderungsanalyse.md), [Testfälle
 - **Keine Transaktion:** Ein Tag besteht aus mehreren Schreibvorgängen. Bei Verbindungsabbruch kann er teilweise gespeichert sein; die Person speichert ihn neu.
 - **Nicht enthalten:** Eintragen ohne Internet, halbe Abwesenheitstage, Einträge über Mitternacht (Ausweg: zwei Einträge), eigene Datensicherung.
 - **Offen bei der Kita:** Aufbewahrungsfrist, Zählung der Sommerschließung (A1).
+- **Begriffe:** „Stundenkonto“ ist der Stand mit Übertrag (Monat, Monatsbogen, Leitungsliste); „Plus/Minus“ gilt für einen Tag oder Monat. Es gibt nur noch ein (i), an der Hauptzahl im Monat.
 - **Ausblick (nicht gebaut):** Monatsübersicht für den Träger, „Wer fehlt heute?“.
 
 ## 5 KI-Nutzung
