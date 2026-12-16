@@ -341,3 +341,7 @@ button.wkbtn:active{background:var(--surface-2)}
 /* iOS date fields have an intrinsic minimum width: let them shrink, and stack Von/Bis on narrow phones */
 input[type=date]{min-width:0;max-width:100%}
 @media (max-width:420px){.fields:has(input[type=date]){grid-template-columns:minmax(0,1fr)}}
+/* "Einrichtung": settings folded away below the list of people */
+details.einrichtung{margin-top:var(--s4)}
+details.einrichtung>summary{min-height:48px;display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;font-weight:700;cursor:pointer}
+details.einrichtung>summary small{font-weight:400;color:var(--muted)}

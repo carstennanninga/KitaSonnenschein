@@ -68,7 +68,15 @@ function zeigeListe(el, ctx, L, nurLesen) {
   hideTip();
   const dis = nurLesen ? ' disabled' : '';
   el.innerHTML = `
-    <section class="card">
+    ${nurLesen ? '' : '<button class="btn full" id="kNeu" style="margin-bottom:12px">+ Neue Person anlegen</button>'}
+    <div class="seg" role="group" aria-label="Filter">
+      <button aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
+      <button aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
+    <ul class="list" id="liste"></ul>
+    <details class="ausgeschieden" id="ausBereich"${ausgeschiedene(ctx).length ? '' : ' hidden'}${L.ausOffen ? ' open' : ''}><summary>Ausgeschieden (${ausgeschiedene(ctx).length})</summary>
+      <ul class="list" id="listeAus"></ul></details>
+    <details class="einrichtung" id="einrichtung"${L.einrichtungOffen ? ' open' : ''}><summary>Einrichtung <small>Hinweisgrenze, Feiertage, Schließzeiten, Öffnungszeiten</small></summary>
+    <section class="card" style="margin-top:12px">
       <div class="setrow"><label for="grenze" class="lbl">Hinweis ab (Plusstunden)${tip('Ab diesem Saldo erscheint der Hinweis, auch in der Monatsansicht der Beschäftigten. Gilt für alle.', 'Hinweisgrenze')}</label>
         <input type="text" id="grenze" inputmode="numeric" value="${minutenText(ctx.grenzeMin)}" aria-label="Hinweisgrenze in Stunden und Minuten"${dis}>
         <button class="btn ghost" id="grenzeSpeichern"${dis}>Übernehmen</button></div>
@@ -78,13 +86,6 @@ function zeigeListe(el, ctx, L, nurLesen) {
         <button class="btn ghost" id="verfallSpeichern"${dis}>Übernehmen</button></div>
       <div class="msgline" id="vmsg" role="status"></div>
     </section>
-    ${nurLesen ? '' : '<button class="btn full" id="kNeu" style="margin-bottom:12px">+ Neue Person anlegen</button>'}
-    <div class="seg" role="group" aria-label="Filter">
-      <button aria-pressed="${L.filter === 'alle'}" data-f="alle">Alle (${personen(ctx).length})</button>
-      <button aria-pressed="${L.filter === 'hinweis'}" data-f="hinweis">Mit Hinweis</button></div>
-    <ul class="list" id="liste"></ul>
-    <details class="ausgeschieden" id="ausBereich"${ausgeschiedene(ctx).length ? '' : ' hidden'}${L.ausOffen ? ' open' : ''}><summary>Ausgeschieden (${ausgeschiedene(ctx).length})</summary>
-      <ul class="list" id="listeAus"></ul></details>
     <section class="card" style="margin-top:16px">
       <h3>Feiertage${tip('Feiertage an Arbeitstagen schreiben das Tagessoll gut, an dienstfreien Tagen nicht.', 'Feiertage')}</h3>
       <div class="fields"><div><label class="lbl" for="fhDatum">Datum</label><input type="date" id="fhDatum"${dis}></div>
@@ -110,7 +111,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
       <h4 class="sub-h">Gebuchte Schließzeiten</h4>
       <ul class="hol" id="szListe"></ul>
     </section>
-    ${oeffnungPflegeHtml()}`;
+    ${oeffnungPflegeHtml()}</details>`;
   zeigeOeffnungPflege($('#oeffBox', el), ctx, nurLesen);
   const zeichneListe = () => {
     const zeilen = personen(ctx).map((p) => ({ p, ...stand(ctx, p) })).filter((z) => L.filter === 'alle' || z.hinweis);
@@ -129,6 +130,7 @@ function zeigeListe(el, ctx, L, nurLesen) {
     }).join('');
   };
   $('#ausBereich', el).ontoggle = (e) => { L.ausOffen = e.target.open; };
+  $('#einrichtung', el).ontoggle = (e) => { L.einrichtungOffen = e.target.open; };
   const zeichneFeiertage = () => {
     const f = [...ctx.alle.feiertage].sort((a, b) => b.datum.localeCompare(a.datum));
     $('#fhListe', el).innerHTML = f.length ? f.map((x) => `<li><span>${datumDe(x.datum)} · ${esc(x.bezeichnung)}</span><button class="icon" data-fh="${x.datum}" aria-label="Feiertag ${datumDe(x.datum)} löschen"${dis}>×</button></li>`).join('') : '<li class="muted">Keine Feiertage eingetragen.</li>';
