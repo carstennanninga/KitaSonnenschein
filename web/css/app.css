@@ -25,17 +25,28 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme=light]){
-    --bg:#0D241F; --surface:#12302A; --surface-2:#1B3F37; --text:#E6EEE3; --muted:#B3C5B9;
-    --line:#2C4D44; --border:#7C9D90;
-    --accent:#DDE6DA; --on-accent:#12302A; --accent-soft:#1F4A40;
-    --bar-bg:#12302A; --bar-text:#E6EEE3; --bar-muted:#B3C5B9;
+    --bg:#131715;
+    --surface:#1d2220;
+    --surface-2:#272d2a;
+    --text:#eef2ee;
+    --muted:#aab4ae;
+    --line:#2f3633;
+    --border:#7f8a84;
+    --accent:#6fd0b3;
+    --on-accent:#0c1f19;
+    --accent-soft:#1f3a31;
+    --bar-bg:#1d2220;
+    --bar-text:#eef2ee;
+    --bar-muted:#aab4ae;
     --ring:#E0A526;
-    --plus:#8FE0A8; --minus:#FF8A7A;
-    --warn-bg:#4A3A0C; --warn-text:#FFE7A6;
+    --plus:#7fd99b;
+    --minus:#FF8A7A;
+    --warn-bg:#4a3a0c;
+    --warn-text:#ffe7a6;
     --shadow-2:0 4px 22px rgba(0,0,0,.55);
   }
 }
-:root[data-theme=dark]{color-scheme:dark;--bg:#0D241F; --surface:#12302A; --surface-2:#1B3F37; --text:#E6EEE3; --muted:#B3C5B9; --line:#2C4D44; --border:#7C9D90; --accent:#DDE6DA; --on-accent:#12302A; --accent-soft:#1F4A40; --bar-bg:#12302A; --bar-text:#E6EEE3; --bar-muted:#B3C5B9; --ring:#E0A526; --plus:#8FE0A8; --minus:#FF8A7A; --warn-bg:#4A3A0C; --warn-text:#FFE7A6;
+:root[data-theme=dark]{color-scheme:dark;--bg:#131715; --surface:#1d2220; --surface-2:#272d2a; --text:#eef2ee; --muted:#aab4ae; --line:#2f3633; --border:#7f8a84; --accent:#6fd0b3; --on-accent:#0c1f19; --accent-soft:#1f3a31; --bar-bg:#1d2220; --bar-text:#eef2ee; --bar-muted:#aab4ae; --ring:#E0A526; --plus:#7fd99b; --minus:#FF8A7A; --warn-bg:#4a3a0c; --warn-text:#ffe7a6;
   --shadow-2:0 4px 22px rgba(0,0,0,.55);}
 :root[data-theme=light]{color-scheme:light}
 
@@ -402,4 +413,4 @@ details.weitere .card{border:0;padding:0;margin:0;background:none}
 
 /* Waldgruen bar: its buttons are drawn light-on-dark */
 .appbar .icon{background:transparent;color:var(--bar-text);border-color:var(--bar-muted)}
-.appbar .avatar{background:#DDE6DA;color:#12302A}
+.appbar .avatar{background:var(--accent-soft);color:var(--accent)}
